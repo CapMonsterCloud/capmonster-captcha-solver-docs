@@ -42,18 +42,29 @@ const LOCALES = {
 };
 
 // Category metadata - controls grouping and order in llms.txt.
-// Keys match the top-level directory names in your docs tree.
-// Add/edit as your tree evolves.
+// Keys match the top-level directory (or top-level file) names in the docs tree.
+// The order is the one an agent needs, not the site menu: where to start, how to connect (MCP), the API,
+// then the captcha types (what it came for), integrations and the extension; secondary pages go last under
+// "Optional" (the llms.txt convention for sections that can be skipped when context is short).
 const CATEGORY_META = {
   overview:            { label: 'Getting started',  order: 1 },
   'getting-start':     { label: 'Getting started',  order: 2 },
-  api:                 { label: 'API Reference',    order: 3 },
-  methods:             { label: 'API Reference',    order: 4 },
+  mcp:                 { label: 'MCP',              order: 3 },
+  api:                 { label: 'API Reference',    order: 4 },
   captchas:            { label: 'Captcha types',    order: 5 },
   'external-services': { label: 'Integrations',     order: 6 },
   extension:           { label: 'Browser extension',order: 7 },
-  news:                { label: 'Updates',          order: 8 },
   faq:                 { label: 'Optional',         order: 90 },
+  bonuses:             { label: 'Optional',         order: 91 },
+  news:                { label: 'Optional',         order: 92 },
+};
+
+// Order of pages inside a section follows the site menu: `sidebar_position` of a page and `position` of a folder's
+// _category_.json, level by level, so a folder stays one block (ImageToText pages are not interleaved with
+// reCAPTCHA pages). Folders listed here move: the ComplexImage modules are ten niche pages, they go to the end.
+// Keys are folder paths relative to the docs root.
+const FOLDER_POSITION_OVERRIDES = {
+  'captchas/compleximage': 900,
 };
 
 // Skip these paths entirely
@@ -106,6 +117,123 @@ const COMPONENT_TEXT = {
     },
   },
 };
+
+// --- USER-AGENT PLACEHOLDER (text for agents only) --------------------
+// In the HTML the literal `userAgentPlaceholder` is replaced in the browser by
+// src/theme/Layout/useReplaceUserAgent.ts. Plain-text files have no such script, so an
+// agent that copies an example would send the literal. Here the placeholder becomes an
+// obvious marker and the description of the parameter gets the rule for getting the real
+// value. The MDX sources and the HTML pages are not touched.
+const UA_PLACEHOLDER = 'userAgentPlaceholder';
+const UA_MARKER = '<CURRENT_USER_AGENT>';
+const UA_SOURCE_URL = 'https://capmonster.cloud/api/useragent/actual';
+
+const UA_TEXT = {
+  en: {
+    // replaces "Use the current value supported by CapMonster Cloud: `userAgentPlaceholder`"
+    // together with the sentence that follows it ("You can get the latest value at: <url>")
+    rule:
+      `Use the current value supported by CapMonster Cloud (the examples show it as \`${UA_MARKER}\`). ` +
+      `Get it right before the request: GET ${UA_SOURCE_URL} (plain text) or the MCP tool \`get_actual_user_agent\`. ` +
+      'Use the same value for the page load, the task and the submit. ' +
+      'Never hardcode it and never send the marker literally.',
+    // one line at the top of every page whose examples contain the marker
+    legend:
+      `> \`${UA_MARKER}\` in the examples stands for the current User-Agent. Get it from ${UA_SOURCE_URL} ` +
+      'right before each run (or with the MCP tool `get_actual_user_agent`) and never send the marker literally.',
+  },
+  ru: {
+    rule:
+      `Используйте текущее значение, поддерживаемое CapMonster Cloud (в примерах оно показано как \`${UA_MARKER}\`). ` +
+      `Получите его непосредственно перед запросом: GET ${UA_SOURCE_URL} (обычный текст) или инструмент MCP \`get_actual_user_agent\`. ` +
+      'Используйте одно и то же значение при загрузке страницы, в задаче и при отправке результата. ' +
+      'Не фиксируйте его в коде и не отправляйте маркер буквально.',
+    legend:
+      `> \`${UA_MARKER}\` в примерах обозначает текущий User-Agent. Получайте его с ${UA_SOURCE_URL} ` +
+      'непосредственно перед каждым запуском (или инструментом MCP `get_actual_user_agent`) и не отправляйте маркер буквально.',
+  },
+};
+
+// The sentence(s) in a parameter description, in every wording used in the docs (en and ru):
+//   "... CapMonster Cloud: `userAgentPlaceholder`" optionally followed on the next line by
+//   "You can get the latest value at: [url](url)."
+const UA_DESCRIPTION_RE = new RegExp(
+  '([^\\n.`]*?)CapMonster Cloud:\\s*`' + UA_PLACEHOLDER + '`' +
+  '(?:[ \\t]*\\n+[ \\t]*[^\\n]*?\\[https://capmonster\\.cloud/api/useragent/actual\\]\\([^)\\n]*\\)\\.?)?',
+  'g'
+);
+
+/**
+ * Markdown for agents: no literal `userAgentPlaceholder` is left.
+ * 1. Parameter descriptions get the rule (where to take the value and how to use it).
+ * 2. Everything else (JSON and SDK examples, headers, other wordings) gets the marker.
+ */
+function rewriteUserAgentPlaceholder(markdown, locale) {
+  const text = UA_TEXT[locale] || UA_TEXT.en;
+  return markdown
+    .replace(UA_DESCRIPTION_RE, (_, lead) => `${lead.match(/^\s*/)[0]}${text.rule}`)
+    .split(UA_PLACEHOLDER).join(UA_MARKER);
+}
+
+// --- TASK TYPE NAMES (text for agents only) ---------------------------
+// The page titles and meta descriptions are SEO text for people and search engines and still say
+// `NoCaptchaTask` / `reCAPTCHAV2Task`, while the API type (and the examples on the page) is
+// `RecaptchaV2Task`. An agent that reads the title would pick the old name. The HTML (its <title>,
+// meta tags, headings) is not touched; only the title and description that go into the text files are
+// corrected here. Add a pair when another page shows an old name; verify-llms.mjs fails on the old names.
+const TASK_TYPE_FIXES = [
+  [/\bNoCaptchaTask(Proxyless)?\b/g, 'RecaptchaV2Task$1'],
+  [/\breCAPTCHAV2Task\b/g, 'RecaptchaV2Task'],
+];
+const fixTaskTypeNames = (text) => TASK_TYPE_FIXES.reduce((t, [re, to]) => t.replace(re, to), text || '');
+
+// --- PAGE DESCRIPTIONS (text for agents only) ---------------------------
+// The description of a page goes into llms.txt (after the link) and under the title of the page's .txt.
+// Longer than ~300 characters means an index that costs context for little: cut at a word boundary.
+const DESCRIPTION_MAX = 300;
+function shortenDescription(text) {
+  const t = (text || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= DESCRIPTION_MAX) return t;
+  const cut = t.slice(0, DESCRIPTION_MAX - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), DESCRIPTION_MAX / 2)).replace(/[\s,;:.\-–—]+$/, '')}…`;
+}
+
+// --- AGENT INSTRUCTIONS (agents only, never in the HTML) ---------------
+// Short block shown after the description of every page (and in llms.txt / llms-full.txt)
+// so that an agent that lands on any page sees the rules that hold for all of them.
+// Rules: at most 8 lines, true for every page, no facts that change often (no prices, versions,
+// timings), English, imperative, links only absolute. Do not rank the ways to integrate:
+// MCP and SDK do different jobs (solve in the session / solve from the user's code).
+// The single place to edit it; scripts/verify-llms.mjs checks its shape.
+// Package names: keep in sync with docs/getting-start.mdx ("Примеры кода") and the SDK repositories.
+const SDK_PACKAGES = [
+  'Python `capmonstercloudclient` (PyPI)',
+  'Node.js `@zennolab_com/capmonstercloud-client` (npm)',
+  'C# `Zennolab.CapMonsterCloud.Client` (NuGet)',
+  'Go `github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2`',
+  'PHP `capmonstercloud/capmonster-client` (Packagist)',
+  'Rust `capmonstercloud-client` (crates.io)',
+];
+
+/**
+ * @param {string} siteUrl   site origin, no trailing slash
+ * @param {string} mcpTxtUrl absolute URL of the MCP page as .txt
+ * @param {boolean} withIndex add the pointer to llms.txt (per-page files only: llms.txt and llms-full.txt are the index)
+ */
+function buildAgentInstructions(siteUrl, mcpTxtUrl, withIndex) {
+  return [
+    ...(withIndex ? [`> **Documentation index:** all pages with descriptions: ${siteUrl}/llms.txt`, '>'] : []),
+    '> **Agent Instructions**',
+    `> - Solving a captcha in this session: use the CapMonster MCP tools if they are connected (setup: ${mcpTxtUrl}).`,
+    '> - Solving it from the user\'s code: use the official SDK for the project\'s language, not hand-written REST: ' +
+      SDK_PACKAGES.join(', ') + '. Use REST only if no SDK fits the stack.',
+    '> - Read the API key from the `CAPMONSTER_API_KEY` environment variable; never hardcode it or put it in client-side code.',
+    '> - Take task type names from the `type` field of the request examples in the docs, not from page URLs or file names (some are old slugs such as no-captcha-task); never guess a name.',
+    `> - Use one current User-Agent for the whole flow: get it from ${UA_SOURCE_URL} (or the MCP tool \`get_actual_user_agent\`), ` +
+      'load the page with it, pass it as `userAgent` in the task where the type accepts it, and send the token with it. ' +
+      "If the solution returns its own `userAgent`, use that instead; if the user has their own browser, use theirs. Never invent one.",
+  ];
+}
 
 // --- CLI --------------------------------------------------------------
 
@@ -557,6 +685,44 @@ async function fetchPrices() {
 
 // --- MAIN -------------------------------------------------------------
 
+/** `position` from each folder's _category_.json (and FOLDER_POSITION_OVERRIDES), keyed by folder path relative to the docs root. */
+async function loadFolderPositions(rootDir, pages) {
+  const dirs = new Set();
+  for (const p of pages) {
+    const parts = p.file.split('/').slice(0, -1);
+    for (let i = 1; i <= parts.length; i++) dirs.add(parts.slice(0, i).join('/'));
+  }
+  const out = new Map();
+  for (const dir of dirs) {
+    let pos = 999;
+    for (const name of ['_category_.json']) {
+      try {
+        const j = JSON.parse((await fs.readFile(path.join(rootDir, dir, name), 'utf-8')).replace(/^\uFEFF/, ''));
+        if (typeof j.position === 'number') pos = j.position;
+      } catch { /* no category file or not valid JSON: the folder keeps 999 */ }
+    }
+    out.set(dir, FOLDER_POSITION_OVERRIDES[dir] ?? pos);
+  }
+  return out;
+}
+
+/** [[position, name], ...] for the levels below the top-level section: folders by their position, the page by its own. */
+function pageSortKey(p, folderPos) {
+  const parts = p.file.split('/');
+  const key = [];
+  for (let i = 1; i < parts.length - 1; i++) key.push([folderPos.get(parts.slice(0, i + 1).join('/')) ?? 999, parts[i]]);
+  key.push([p.position, parts[parts.length - 1]]);
+  return key;
+}
+
+function compareSortKeys(a, b) {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a[i][0] !== b[i][0]) return a[i][0] - b[i][0];
+    if (a[i][1] !== b[i][1]) return a[i][1].localeCompare(b[i][1]);
+  }
+  return a.length - b.length;
+}
+
 async function main() {
   const rootDir = path.resolve(cfg.docsDir);
   console.log(`Reading docs from: ${path.relative(process.cwd(), rootDir) || '.'}`);
@@ -591,14 +757,17 @@ async function main() {
         continue;
       }
 
-      const markdown = mdxToMarkdown(content, ctx);
+      const markdown = rewriteUserAgentPlaceholder(mdxToMarkdown(content, ctx), values.locale);
       const baseName = path.basename(file, path.extname(file));
-      const title =
+      const title = fixTaskTypeNames(
         frontmatter.title ||
         extractH1(markdown) ||
         frontmatter.sidebar_label ||
-        humanize(baseName);
-      const description = frontmatter.description || firstParagraph(markdown);
+        humanize(baseName));
+      // `llms_description` (frontmatter, optional) is written for agents: what is on the page and when to open it.
+      // Docusaurus ignores unknown frontmatter keys, so the HTML and the SEO description are untouched.
+      const description = shortenDescription(fixTaskTypeNames(
+        frontmatter.llms_description || frontmatter.description || firstParagraph(markdown)));
       const url = buildUrl(file, rootDir, frontmatter);
       const cat = getCategory(file, rootDir);
       const position =
@@ -611,6 +780,7 @@ async function main() {
         url, title, description,
         category: cat, position,
         markdown,
+        uaLegend: markdown.includes(UA_MARKER),
         content: null, // filled below, once every page URL is known
       });
 
@@ -636,16 +806,20 @@ async function main() {
       pageUrl: p.url,
       knownUrls,
     });
+    // pages whose examples carry the marker explain it once, at the top
+    if (p.uaLegend) p.content = `${(UA_TEXT[values.locale] || UA_TEXT.en).legend}\n\n${p.content}`;
     delete p.markdown;
+    delete p.uaLegend;
   }
 
-  // Sort: category order -> sidebar_position -> title
-  pages.sort(
-    (a, b) =>
-      a.category.order - b.category.order ||
-      a.position - b.position ||
-      a.title.localeCompare(b.title)
-  );
+  // Sort: category order -> position at each folder level (menu order) -> title
+  const folderPos = await loadFolderPositions(rootDir, pages);
+  for (const p of pages) p.sortKey = pageSortKey(p, folderPos);
+  pages.sort((a, b) => a.category.order - b.category.order || compareSortKeys(a.sortKey, b.sortKey) || a.title.localeCompare(b.title));
+
+  // A top-level folder or file that CATEGORY_META does not know lands in the middle of llms.txt: say so.
+  const unknown = [...new Set(pages.filter((p) => !CATEGORY_META[p.category.key]).map((p) => p.category.key))];
+  if (unknown.length) console.warn(`WARN: not in CATEGORY_META (sorted with order 50, label from the name): ${unknown.join(', ')}`);
 
   console.log(`Processed ${pages.length} pages`);
 
@@ -656,6 +830,11 @@ async function main() {
     groups.get(p.category.label).push(p);
   }
 
+  // Same text everywhere; the per-page files also get the pointer to the index (llms.txt itself is the index).
+  const mcpTxtUrl = `${siteUrl}${cfg.urlPrefix}/mcp.txt`;
+  const agentBlock = buildAgentInstructions(siteUrl, mcpTxtUrl, false);
+  const agentBlockPage = buildAgentInstructions(siteUrl, mcpTxtUrl, true);
+
   const llmsTxt =
     [
       `# ${PRODUCT_NAME}`,
@@ -664,6 +843,8 @@ async function main() {
       '',
       `Documentation site: ${siteUrl}/`,
       `Full text dump: ${siteUrl}/llms-full.txt`,
+      '',
+      ...agentBlock,
       '',
       ...[...groups.entries()].flatMap(([label, items]) => [
         `## ${label}`,
@@ -687,6 +868,8 @@ async function main() {
       `Pages: ${pages.length}`,
       '',
       `> ${TAGLINE}`,
+      '',
+      ...agentBlock,
       '',
       ...pages.flatMap((p) => [
         SEP,
@@ -727,6 +910,8 @@ async function main() {
       '',
       `URL: ${p.url}`,
       ...(p.description ? [`> ${p.description}`, ''] : []),
+      '',
+      ...agentBlockPage,
       '',
       p.content,
       '',

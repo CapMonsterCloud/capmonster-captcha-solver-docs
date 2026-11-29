@@ -125,6 +125,19 @@ Alongside the HTML pages the build publishes plain-text copies of the documentat
 
 They are generated from the English MDX sources on every build by `scripts/generate-llms.mjs` (output is git-ignored), so they are always in sync with the deployed pages. Content that lives in React components rather than MDX (`<McpNotice/>`, `<PriceBlock/>`, `<BlogLink/>`) is rendered to text by that script — if you add a new content-bearing component, teach the script about it too.
 
+**What the text files add for agents** (nothing of this is visible on the HTML pages):
+
+- The HTML replaces the literal `userAgentPlaceholder` in the browser (`src/theme/Layout/useReplaceUserAgent.ts`). A plain-text file has no such script, so `scripts/generate-llms.mjs` rewrites it: in parameter descriptions it becomes the rule "get the current value from `https://capmonster.cloud/api/useragent/actual` (or the MCP tool `get_actual_user_agent`) right before the request", and in examples (JSON, SDK code, headers) it becomes the marker `<CURRENT_USER_AGENT>`. A page with the marker starts with a one-line legend. The MDX sources are not changed; a new wording of the sentence still gets the marker, never the raw placeholder.
+- Every page, `llms.txt` and `llms-full.txt` carry a short **Agent Instructions** block (`buildAgentInstructions` and `SDK_PACKAGES` in `scripts/generate-llms.mjs`, the only place to edit it): when to use the MCP tools and when the official SDK, where the API key comes from, where to take task type names (the examples, not page titles), and the single User-Agent rule. Per-page files also start with a pointer to `llms.txt`. If an SDK package is renamed, change `SDK_PACKAGES` and the checklist in `scripts/verify-llms.mjs`.
+
+- Titles and descriptions in the text files show the API task type, not the old SEO wording (`TASK_TYPE_FIXES`: `NoCaptchaTask`/`reCAPTCHAV2Task` -> `RecaptchaV2Task`). The HTML `<title>` and meta tags are not touched.
+
+- A page may carry an optional `llms_description` in its frontmatter: one or two sentences for agents (what is on the page, when to open it). It replaces `description` in `llms.txt` (after the link) and under the title of the page's `.txt`; without it `description` is used, and anything over ~300 characters is cut at a word boundary. Docusaurus ignores unknown frontmatter keys, so the HTML, `<meta name="description">` and SEO are unchanged.
+
+- Page order in `llms.txt` is set for agents, not copied from the site menu: sections in `CATEGORY_META` (Getting started, MCP, API Reference, Captcha types, Integrations, Browser extension, then Optional: FAQ, bonuses, updates), pages inside a section by menu order level by level (`sidebar_position` of a page, `position` of a folder's `_category_.json`), so a folder stays one block. The ten ComplexImage modules are moved to the end of the captcha types (`FOLDER_POSITION_OVERRIDES`). A new top-level folder must be added to `CATEGORY_META`: the generator warns when one is missing.
+
+`npm run verify-llms` fails if a literal `userAgentPlaceholder` is left anywhere, if the marker appears without the link to the current User-Agent, or if the Agent Instructions block is missing, longer than 8 lines, different between files, lacks the API key variable, the SDK package names or the MCP link, mentions prices/versions/timings, or shows up in an HTML page.
+
 To check locally:
 
 ```bash
