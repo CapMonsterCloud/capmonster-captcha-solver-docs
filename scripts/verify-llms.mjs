@@ -66,6 +66,8 @@ const UA_PLACEHOLDER_RE = /userAgentPlaceholder/i;
 const UA_MARKER = '<CURRENT_USER_AGENT>';
 const UA_SOURCE_URL = 'https://capmonster.cloud/api/useragent/actual';
 const AGENT_BLOCK = '**Agent Instructions**';
+// What generate-llms.mjs writes for a <RemotePrompt/> (COMPONENT_TEXT.promptIntro): the text, or only the link.
+const PROMPT_INTRO = { en: 'Prompt for the AI agent', ru: 'Промпт для ИИ-агента' }[values.locale] || 'Prompt for the AI agent';
 // Task type names the API no longer uses (titles and descriptions used to show them); the right one is RecaptchaV2Task.
 const STALE_TASK_TYPES_RE = /\b(?:NoCaptchaTask(?:Proxyless)?|reCAPTCHAV2Task)\b/;
 
@@ -153,6 +155,21 @@ async function docsWithoutLlmsDescription(rootDir) {
   return out;
 }
 
+/** How many <RemotePrompt/> a publishable source doc has (outside code and comments). */
+async function countRemotePrompts(rootDir) {
+  const files = await walk(rootDir, (f) => /\.(md|mdx)$/i.test(f));
+  let n = 0;
+  for (const f of files) {
+    const rel = path.relative(rootDir, f).replace(/\\/g, '/');
+    if (/(^|\/)_/.test(rel)) continue;
+    const raw = (await fs.readFile(f, 'utf-8')).replace(/^\uFEFF/, '');
+    if (/^---\r?\n[\s\S]*?^draft:\s*true\s*$[\s\S]*?\r?\n---/m.test(raw)) continue;
+    const text = raw.replace(/```[\s\S]*?```/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/<!--[\s\S]*?-->/g, '');
+    n += (text.match(/<RemotePrompt\b/g) || []).length;
+  }
+  return n;
+}
+
 async function countSourceDocs(rootDir) {
   const files = await walk(rootDir, (f) => /\.(md|mdx)$/i.test(f));
   let n = 0;
@@ -201,6 +218,8 @@ async function main() {
   if (txtFiles.length === 0) fail(`no per-page .txt files under ${path.relative(buildDir, pagesDir)}`);
   let bodyLinks = 0;
   let pagesWithPrice = 0;
+  let promptsFound = 0;
+  let promptsInlined = 0;
 
   for (const f of txtFiles) {
     const rel = path.relative(buildDir, f).replace(/\\/g, '/');
@@ -239,6 +258,15 @@ async function main() {
       if (m) fail(`${rel}: raw MDX leftover (${what}): ${m[0].slice(0, 80).replace(/\s+/g, ' ')}`);
     }
 
+    // 5b. layout leftovers: a link from the site root has no host outside the site; a fence indented 4+ spaces is
+    //     an indented code block, not a fence (the converter dedents tab bodies).
+    const rootLink = body.match(/\]\(\/[^)\s]*\)/);
+    if (rootLink) fail(`${rel}: link from the site root without a host: ${rootLink[0]}`);
+    const indentedFence = txt.replace(/^`{3,}[^\n]*\n[\s\S]*?^`{3,}[ \t]*$/gm, '').match(/^ {4,}```.*$/m);
+    if (indentedFence) fail(`${rel}: code fence indented 4+ spaces (reads as an indented code block): ${indentedFence[0].trim()}`);
+    promptsFound += (txt.match(new RegExp(`^${escapeRe(PROMPT_INTRO)}(?: \\(|:)`, 'gm')) || []).length;
+    promptsInlined += (txt.match(new RegExp(`^${escapeRe(PROMPT_INTRO)} \\(`, 'gm')) || []).length;
+
     // 6. agent-facing text
     checkAgentText(txt, rel);
   }
@@ -255,6 +283,11 @@ async function main() {
   if (srcCount !== txtFiles.length)
     fail(`page count mismatch: ${srcCount} publishable source docs vs ${txtFiles.length} per-page .txt files`);
 
+  // 4b. every <RemotePrompt/> in the sources reaches the .txt (text, or at least the link); the HTML loads them in the browser
+  const srcPrompts = await countRemotePrompts(path.resolve(cfg.docsDir));
+  if (promptsFound < srcPrompts) fail(`${srcPrompts} <RemotePrompt/> in the sources but only ${promptsFound} in the .txt files (a prompt tab would be empty)`);
+  else if (promptsInlined < srcPrompts) warn(`${srcPrompts - promptsInlined} of ${srcPrompts} prompt(s) are only a link in the .txt (the raw GitHub file was unavailable during the build)`);
+
   // llms_description: the agent-facing one-liner of each page (K5). A reminder, not a failure.
   const noLlmsDesc = await docsWithoutLlmsDescription(path.resolve(cfg.docsDir));
   if (noLlmsDesc.length)
@@ -268,7 +301,7 @@ async function main() {
   // --- report
   console.log(
     `Checked ${txtFiles.length} per-page .txt files, ${linked} llms.txt links, ${bodyLinks} in-body links, ` +
-    `${srcCount} source docs, ${pagesWithPrice} pages with prices`
+    `${srcCount} source docs, ${pagesWithPrice} pages with prices, ${promptsInlined}/${srcPrompts} prompts inlined`
   );
   for (const w of warnings) console.warn(`WARN: ${w}`);
   if (problems.length) {

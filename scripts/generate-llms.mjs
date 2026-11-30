@@ -88,6 +88,7 @@ const COMPONENT_TEXT = {
     mcpTitle: 'CapMonster Cloud MCP',
     mcpText: 'CapMonster Cloud MCP can also be used to detect and solve CAPTCHA.',
     mcpLink: 'Learn more about MCP',
+    promptIntro: 'Prompt for the AI agent',
     moreBlogInfo: 'More on the topic in our blog',
     fullPriceText: 'View full price',
     pricesPageUrl: 'https://capmonster.cloud/en/prices/',
@@ -104,6 +105,7 @@ const COMPONENT_TEXT = {
     mcpTitle: 'CapMonster Cloud MCP',
     mcpText: 'Для распознавания и решения CAPTCHA также можно использовать CapMonster Cloud MCP.',
     mcpLink: 'Подробнее о работе с MCP',
+    promptIntro: 'Промпт для ИИ-агента',
     moreBlogInfo: 'Ещё больше по теме в нашем блоге',
     fullPriceText: 'Посмотреть полный прайс',
     pricesPageUrl: 'https://capmonster.cloud/ru/prices/',
@@ -243,6 +245,7 @@ const { values } = parseArgs({
     out:        { type: 'string',  default: 'static' },
     'site-url': { type: 'string',  default: SITE_URL },
     'no-prices': { type: 'boolean', default: false },
+    'no-remote-prompts': { type: 'boolean', default: false },
     verbose:    { type: 'boolean', default: false },
     help:       { type: 'boolean', short: 'h', default: false },
   },
@@ -257,6 +260,7 @@ Options:
   --out=<dir>           Output directory (default: static)
   --site-url=<url>      Override site URL
   --no-prices           Do not fetch prices for <PriceBlock/> (offline / deterministic output)
+  --no-remote-prompts   Do not fetch <RemotePrompt/> texts (the .txt then carries the link only)
   --verbose             Print each processed file
   --help                Show this help
 `);
@@ -305,6 +309,102 @@ function parseFrontmatter(raw) {
 
 // --- MDX -> MARKDOWN --------------------------------------------------
 
+// --- CONTAINERS (tabs, details, wrappers) ----------------------------
+// The MDX sources wrap content in <TabItem>, <details>, <MethodItem> and a few <div>-like wrappers, indented as JSX.
+// Markdown reads 4+ spaces of indent as a code block, so each body is dedented. Tabs and details become headings:
+// a tab or details inside another one gets a deeper heading level (####, #####, ######), so "Python" > "Show code"
+// keeps its hierarchy. Handled by a small scanner with a stack, because a regex cannot tell nested tags apart.
+const CONTAINER_TAGS = 'TabItem|details|MethodItem|MethodDescription|ImageWrap|ImagesLayout|Tabs|div';
+const CONTAINER_TAG_RE = new RegExp(`<(${CONTAINER_TAGS})\\b([^>]*)>|<\\/(${CONTAINER_TAGS})>`, 'g');
+
+/** Remove the indentation shared by all non-empty lines (the first line is the rest of the opening tag's line). */
+function dedentBody(body) {
+  const lines = body.split('\n');
+  let min = Infinity;
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    min = Math.min(min, lines[i].match(/^[ \t]*/)[0].length);
+  }
+  if (!Number.isFinite(min) || min === 0) return body;
+  return lines.map((l, i) => (i === 0 ? l : l.replace(new RegExp(`^[ \\t]{0,${min}}`), ''))).join('\n');
+}
+
+/** Alt text is escaped in the MDX source where MDX would read it as code (\{ \< \*); this undoes that. */
+const unescapeAlt = (alt) => alt.replace(/\\([\\`*_{}<>\[\]()#+\-.!|~&])/g, '$1').trim();
+
+const attr = (attrs, name) => (attrs.match(new RegExp(`\\b${name}=["']([^"']*)["']`)) || [])[1];
+
+function renderContainer(node, body, depth, stash) {
+  const name = node.name;
+  const level = Math.min(4 + depth, 6);
+  const head = (title) => `\n${'#'.repeat(level)} ${title.replace(/\s+/g, ' ').trim()}\n\n`;
+  const block = (text) => `\n${text.trim()}\n`;
+
+  if (name === 'TabItem') {
+    const label = attr(node.attrs, 'label');
+    const inner = convertContainers(dedentBody(body), label ? depth + 1 : depth, stash);
+    return label ? `${head(label)}${inner.trim()}\n` : block(inner);
+  }
+  if (name === 'details') {
+    const sm = body.match(/^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/);
+    const rest = sm ? body.slice(sm[0].length) : body;
+    const inner = convertContainers(dedentBody(rest), sm ? depth + 1 : depth, stash);
+    return sm ? `${head(sm[1])}${inner.trim()}\n` : block(inner);
+  }
+  const inner = convertContainers(dedentBody(body), depth, stash);
+  if (name === 'MethodItem') {
+    // The HTML shows the HTTP method as a badge before the address (default POST); the code block alone lacks it.
+    const method = attr(node.attrs, 'type') || 'POST';
+    const only = inner.trim().match(/^\x00STASH_(\d+)\x00$/);
+    const m = only && stash[Number(only[1])].match(/^(```\w*\n)(https?:\/\/\S+)(\n```)$/);
+    if (m) {
+      stash[Number(only[1])] = `${m[1]}${method} ${m[2]}${m[3]}`;
+      return block(inner);
+    }
+    return `\n**${method}**\n${block(inner)}`;
+  }
+  if (name === 'ImageWrap') {
+    // The caption names the captcha variant on the picture ("Puzzle", "Slider"); the picture itself is dropped.
+    const title = attr(node.attrs, 'title');
+    if (!title) return block(inner);
+    const alts = [...inner.matchAll(/!\[([^\]]*)\]\([^)]*\)/g)].map((m) => unescapeAlt(m[1])).filter(Boolean);
+    const text = inner.replace(/!\[[^\]]*\]\([^)]*\)\s*/g, '');
+    const lines = alts.length ? alts.map((a) => `[Image: ${title}: ${a}]`) : [`[Image: ${title}]`];
+    return `\n${lines.join('\n')}\n${block(text)}`;
+  }
+  return block(inner); // Tabs, MethodDescription, ImagesLayout, div: only the wrapper goes
+}
+
+function convertContainers(src, depth, stash) {
+  const re = new RegExp(CONTAINER_TAG_RE.source, 'g');
+  const stack = [];
+  let out = '';
+  let last = 0;
+  let m;
+  while ((m = re.exec(src))) {
+    if (m[1]) {
+      if (m[2].trimEnd().endsWith('/')) continue; // self-closing
+      if (stack.length === 0) {
+        out += src.slice(last, m.index);
+        last = m.index; // stays here until the container closes: an unbalanced one is kept as it is
+      }
+      stack.push({ name: m[1], attrs: m[2], bodyStart: re.lastIndex });
+    } else {
+      let k = stack.length - 1;
+      while (k >= 0 && stack[k].name !== m[3]) k--;
+      if (k < 0) continue; // stray closing tag
+      const node = stack[k];
+      stack.length = k;
+      if (stack.length === 0) {
+        out += renderContainer(node, src.slice(node.bodyStart, m.index), depth, stash);
+        last = re.lastIndex;
+      }
+    }
+  }
+  return out + src.slice(last);
+}
+
+
 /**
  * Strip MDX-specific syntax, keep readable markdown for an LLM.
  *
@@ -315,18 +415,49 @@ function parseFrontmatter(raw) {
 function mdxToMarkdown(content, ctx) {
   // --- Protect code blocks from being touched by other regexes -------
   const stash = [];
+  const fences = new Set(); // stash indexes that hold a fenced block
   const STASH = (s) => {
     const i = stash.push(s) - 1;
     return `\x00STASH_${i}\x00`;
   };
 
   let result = content;
-  result = result.replace(/```[\s\S]*?```/g, (m) => STASH(m));  // fenced
+  // A fence indented by N spaces (inside <TabItem> or <MethodItem>) loses up to N spaces from each of its lines
+  // (CommonMark), so the code looks the same in the HTML and here; the fence itself is re-indented later.
+  result = result.replace(/```[\s\S]*?```/g, (m, offset, whole) => {
+    const lineStart = whole.lastIndexOf('\n', offset - 1) + 1;
+    const lead = whole.slice(lineStart, offset);
+    const indent = /^[ \t]*$/.test(lead) ? lead.length : 0;
+    const text = indent
+      ? m.split('\n').map((l, j) => (j === 0 ? l : l.replace(new RegExp(`^[ \\t]{0,${indent}}`), ''))).join('\n')
+      : m;
+    const token = STASH(text);
+    fences.add(Number(token.match(/\d+/)[0]));
+    return token;
+  });
   result = result.replace(/`[^`\n]+`/g, (m) => STASH(m));       // inline
 
   // 1. Remove import/export statements at line start
   result = result.replace(/^import\s+[^;\n]+;?\s*$/gm, '');
   result = result.replace(/^export\s+(?:const|let|var|default|function|\{)[\s\S]*?(?=^[#\w<>\n]|$)/gm, '');
+
+  // 1b. MDX and HTML comments first: a commented-out <TabItem> must not unbalance the containers below.
+  result = result.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+  result = result.replace(/<!--[\s\S]*?-->/g, '');
+
+  // 1c. Tabs, details, method blocks, image wrappers: nesting-aware, dedented, tab names become headings.
+  result = convertContainers(result, 0, stash);
+
+  // 1d. <RemotePrompt url="..." />: the HTML loads this text in the browser; the .txt carries it (or at least the link).
+  result = result.replace(/<RemotePrompt\b[^>]*?\burl=["']([^"']+)["'][^>]*\/>/g, (_, url) => {
+    const text = ctx.prompts && ctx.prompts.get(url);
+    if (!text) return `\n${ctx.text.promptIntro}: ${url}\n`;
+    const run = Math.max(2, ...(text.match(/`+/g) || []).map((r) => r.length)) + 1;
+    const fence = '`'.repeat(run);
+    const token = STASH(`${fence}text\n${text.trim()}\n${fence}`);
+    fences.add(Number(token.match(/\d+/)[0]));
+    return `\n${ctx.text.promptIntro} (${url}):\n\n${token}\n`;
+  });
 
   // 2. <ParamItem title="X" required type="Y" /> -> **X** (Y, required):
   //    Must run before generic self-closing JSX strip so we keep the metadata.
@@ -406,18 +537,7 @@ function mdxToMarkdown(content, ctx) {
   // Drop any leftover ::: markers (e.g. from nested or malformed admonitions)
   result = result.replace(/^[ \t]*:::.*$/gm, '');
 
-  // 4. <Tabs>/<TabItem> -> #### headings
-  result = result.replace(
-    /<TabItem[^>]*\blabel=["']([^"']+)["'][^>]*>([\s\S]*?)<\/TabItem>/g,
-    (_, label, body) => `\n#### ${label.trim()}\n\n${body.trim()}\n`
-  );
-  result = result.replace(/<\/?Tabs[^>]*>/g, '');
-
-  // 5. <details><summary>X</summary>Y</details> -> #### X\nY
-  result = result.replace(
-    /<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g,
-    (_, summary, body) => `\n#### ${summary.trim()}\n\n${body.trim()}\n`
-  );
+  // 4-5. <Tabs>/<TabItem>/<details> are handled by convertContainers() above.
 
   // 6. HTML block elements -> convert to readable text, don't drop content
   //    <br> / <br /> -> newline
@@ -464,15 +584,17 @@ function mdxToMarkdown(content, ctx) {
     result = result.replace(/<([A-Z][\w.]*)\b[^>]*>([\s\S]*?)<\/\1>/g, '$2');
   } while (result !== prev);
 
-  // 8. MDX comments {/* ... */} and HTML comments
-  result = result.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
-  result = result.replace(/<!--[\s\S]*?-->/g, '');
+  // 8. (comments are removed in step 1b)
 
   // 9. Standalone JSX expressions on their own line -> best effort
   result = result.replace(/^\s*\{[^{}\n]+\}\s*$/gm, '');
 
-  // 10. Strip all images - LLMs cannot see them and paths are meaningless in plain text
-  result = result.replace(/!\[[^\]]*\]\([^)]*\)\s*/g, '');
+  // 10. Images: an agent cannot see them. A description (alt) is kept as "[Image: ...]" so the reader knows
+  //     a picture is there; an image without alt leaves nothing (see the summary printed by main()).
+  //     A picture that is a link ([![alt](img)](url)) keeps the link: the target is often the file itself.
+  //     Alt text is escaped in the source where MDX would read it as code (\{ \< \*): unescapeAlt() undoes that.
+  result = result.replace(/\[!\[([^\]]*)\]\([^)]*\)\]\(([^)\s]+)\)/g, (_, alt, url) => `[${unescapeAlt(alt) ? `Image: ${unescapeAlt(alt)}` : 'Image'}](${url})`);
+  result = result.replace(/!\[([^\]]*)\]\([^)]*\)\s*/g, (_, alt) => (unescapeAlt(alt) ? `[Image: ${unescapeAlt(alt)}]\n\n` : ''));
 
   // 11. Strip trailing whitespace (indented JSX children leave whitespace-only
   //     lines behind), then collapse excess blank lines.
@@ -480,6 +602,14 @@ function mdxToMarkdown(content, ctx) {
   result = result.replace(/\n{3,}/g, '\n\n');
 
   // --- Restore stashed code blocks ----------------------------------
+  // A fence that is still indented 4+ spaces would be an indented code block, not a fence: move it to column 0.
+  // A fence indented 1-3 spaces (list continuation) stays, and its lines get the same indent back.
+  result = result.replace(/^([ \t]*)\x00STASH_(\d+)\x00[ \t]*$/gm, (m, indent, i) => {
+    const text = stash[Number(i)];
+    if (!fences.has(Number(i)) || !indent) return m;
+    if (indent.length >= 4) return text;
+    return indent + text.split('\n').map((l, j) => (j === 0 || !l ? l : indent + l)).join('\n');
+  });
   result = result.replace(/\x00STASH_(\d+)\x00/g, (_, i) => stash[Number(i)]);
 
   return result.trim();
@@ -544,9 +674,11 @@ function fixDocLinks(content, { siteUrl, urlPrefix, sourceFileRel, pageUrl, know
 
   // Canonical page URL -> ".txt" only when we generate that page. Category
   // (generated-index) pages have no .txt, so they keep their page URL.
+  // Category pages (/docs/captchas/, /docs/category/api/) are menus with no text twin: their text form is llms.txt.
+  const indexUrl = `${siteUrl}${urlPrefix.replace(/\/docs$/, '')}/llms.txt`;
   const toTarget = (absNoSlash, anchor) => {
     const page = `${absNoSlash}/`;
-    return knownUrls.has(page) ? `${absNoSlash}.txt${anchor}` : `${page}${anchor}`;
+    return knownUrls.has(page) ? `${absNoSlash}.txt${anchor}` : indexUrl;
   };
 
   // Resolve `rel` against `base`, clamp into this locale's docs prefix and return
@@ -563,6 +695,10 @@ function fixDocLinks(content, { siteUrl, urlPrefix, sourceFileRel, pageUrl, know
       return null;
     }
   };
+
+  // 0. Links from the site root (](/docs/api/methods/create-task)): a file read outside the site has no host to
+  //    resolve them against, so they get the full address first and then go through rule 1 like any other.
+  content = content.replace(/\]\((\/(?!\/)[^)\s]*)\)/g, (m, href) => `](${siteUrl}${href})`);
 
   // 1. Absolute links into this locale's docs (https://docs.capmonster.cloud/docs/...)
   content = content.replace(
@@ -683,6 +819,28 @@ async function fetchPrices() {
   }
 }
 
+// <RemotePrompt url="..."/> loads its text in the browser; the .txt gets the same text, fetched here once per URL.
+// Only the team's own GitHub raw files are fetched (a page source must not make the build reach arbitrary hosts).
+const PROMPT_URL_PREFIX = 'https://raw.githubusercontent.com/CapMonsterCloud/';
+const PROMPT_MAX_BYTES = 64 * 1024;
+async function fetchRemotePrompts(urls) {
+  const map = new Map();
+  for (const url of urls) {
+    try {
+      if (!url.startsWith(PROMPT_URL_PREFIX)) throw new Error('not a CapMonsterCloud raw GitHub URL');
+      const res = await fetch(url, { signal: AbortSignal.timeout(PRICES_TIMEOUT_MS) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      if (!text.trim() || text.length > PROMPT_MAX_BYTES) throw new Error('empty or too large');
+      map.set(url, text);
+    } catch (e) {
+      console.log(`WARN: prompt ${url} not inlined (${e.message}); the .txt will carry the link only`);
+    }
+  }
+  if (map.size) console.log(`Fetched ${map.size} remote prompt(s)`);
+  return map;
+}
+
 // --- MAIN -------------------------------------------------------------
 
 /** `position` from each folder's _category_.json (and FOLDER_POSITION_OVERRIDES), keyed by folder path relative to the docs root. */
@@ -738,14 +896,23 @@ async function main() {
   const files = await walkDocs(rootDir);
   console.log(`Found ${files.length} MDX/MD files`);
 
+  // Remote prompts: collect the URLs from all sources, fetch each once.
+  const promptUrls = new Set();
+  for (const file of files) {
+    const src = await fs.readFile(file, 'utf-8');
+    for (const m of src.matchAll(/<RemotePrompt\b[^>]*?\burl=["']([^"']+)["']/g)) promptUrls.add(m[1]);
+  }
+
   const ctx = {
     text: COMPONENT_TEXT[values.locale] || COMPONENT_TEXT.en,
     prices: values['no-prices'] ? null : await fetchPrices(),
+    prompts: values['no-remote-prompts'] ? null : await fetchRemotePrompts(promptUrls),
     // page URL on purpose: fixDocLinks() rewrites it to the .txt URL like any other doc link
     mcpUrl: `${siteUrl}${cfg.urlPrefix}/mcp/`,
   };
 
   const pages = [];
+  const noAlt = new Map(); // page -> images without alt text (the .txt has nothing to say about them)
   for (const file of files) {
     try {
       // Strip BOM and normalise CRLF so output is identical on Windows and Linux builds.
@@ -757,6 +924,8 @@ async function main() {
         continue;
       }
 
+      const imagesWithoutAlt = (content.replace(/```[\s\S]*?```/g, '').match(/!\[\s*\]\(/g) || []).length;
+      if (imagesWithoutAlt) noAlt.set(path.relative(rootDir, file).replace(/\\/g, '/'), imagesWithoutAlt);
       const markdown = rewriteUserAgentPlaceholder(mdxToMarkdown(content, ctx), values.locale);
       const baseName = path.basename(file, path.extname(file));
       const title = fixTaskTypeNames(
@@ -822,6 +991,11 @@ async function main() {
   if (unknown.length) console.warn(`WARN: not in CATEGORY_META (sorted with order 50, label from the name): ${unknown.join(', ')}`);
 
   console.log(`Processed ${pages.length} pages`);
+  if (noAlt.size) {
+    const total = [...noAlt.values()].reduce((a, b) => a + b, 0);
+    console.log(`NOTE: ${total} image(s) on ${noAlt.size} page(s) have no alt text; agents get nothing for them (add alt, task K6)`);
+    if (values.verbose) for (const [f, n] of noAlt) console.log(`   ${n} x ${f}`);
+  }
 
   // --- llms.txt ------------------------------------------------------
   const groups = new Map();
