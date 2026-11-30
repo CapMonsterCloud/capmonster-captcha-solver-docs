@@ -20,6 +20,12 @@
  *      source docs (non-draft .md/.mdx outside "_" folders).
  *   5. No per-page .txt still contains raw MDX: import lines, unstripped JSX
  *      components, admonition markers or MDX comments.
+ *   6. Text for agents: no literal `userAgentPlaceholder` is left (the HTML
+ *      replaces it in the browser, a plain-text file cannot), the replacement
+ *      marker is always accompanied by the link to the current User-Agent, and
+ *      every file carries the Agent Instructions block (same text everywhere, at most 8 lines, SDK
+ *      package names, API key variable, links resolve, no frequently changing facts, never in the HTML);
+ *      no outdated task type names (NoCaptchaTask, reCAPTCHAV2Task) in titles and descriptions.
  */
 
 import fs from 'node:fs/promises';
@@ -55,6 +61,56 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const DOC_LINK_RE = new RegExp(`\\]\\((${escapeRe(SITE_URL)}(${escapeRe(cfg.urlPrefix)}(?:/[^)#?\\s]*)?))(?:[#?][^)]*)?\\)`, 'g');
 // A rendered <PriceBlock/> line, e.g. "$0.9 / 1000 tokens"
 const PRICE_LINE_RE = /\$\d+(?:\.\d+)? \/ 1000 /;
+// Keep in sync with scripts/generate-llms.mjs (UA_PLACEHOLDER, UA_MARKER, UA_SOURCE_URL, AGENT_INSTRUCTIONS)
+const UA_PLACEHOLDER_RE = /userAgentPlaceholder/i;
+const UA_MARKER = '<CURRENT_USER_AGENT>';
+const UA_SOURCE_URL = 'https://capmonster.cloud/api/useragent/actual';
+const AGENT_BLOCK = '**Agent Instructions**';
+// Task type names the API no longer uses (titles and descriptions used to show them); the right one is RecaptchaV2Task.
+const STALE_TASK_TYPES_RE = /\b(?:NoCaptchaTask(?:Proxyless)?|reCAPTCHAV2Task)\b/;
+
+/** Agent-facing text rules (check 6) for one file; `rel` names the file in messages. */
+// What the Agent Instructions block must say (the text lives in generate-llms.mjs, one place).
+const BLOCK_MAX_LINES = 8;
+const BLOCK_MUST_CONTAIN = [
+  'CAPMONSTER_API_KEY', UA_SOURCE_URL, `${SITE_URL}${cfg.urlPrefix}/mcp.txt`,
+  // official SDK package names (keep in sync with docs/getting-start.mdx)
+  'capmonstercloudclient', '@zennolab_com/capmonstercloud-client', 'Zennolab.CapMonsterCloud.Client',
+  'github.com/CapMonsterCloud/capmonster-go-captcha-solver', 'capmonstercloud/capmonster-client', 'capmonstercloud-client',
+];
+// Things that change often must not live in a block that is repeated on every page.
+const BLOCK_VOLATILE_RE = /\$\d|\bv?\d+\.\d+\.\d+\b|\b\d+\s?(?:ms|seconds?|sec)\b/i;
+let firstBlock = null;
+
+/** The Agent Instructions block of a file: the blockquote lines from the header to the first non-quote line. */
+function extractAgentBlock(txt) {
+  const lines = txt.split('\n');
+  const start = lines.findIndex((l) => l.trim() === `> ${AGENT_BLOCK}`);
+  if (start < 0) return null;
+  const out = [];
+  for (let i = start; i < lines.length && lines[i].startsWith('>'); i++) out.push(lines[i]);
+  return out;
+}
+
+function checkAgentText(txt, rel) {
+  if (UA_PLACEHOLDER_RE.test(txt))
+    fail(`${rel}: literal userAgentPlaceholder left (the HTML replaces it in the browser; an agent would send it as is)`);
+  if (txt.includes(UA_MARKER) && !txt.includes(UA_SOURCE_URL))
+    fail(`${rel}: contains ${UA_MARKER} but no link to ${UA_SOURCE_URL} explaining where the value comes from`);
+  const stale = txt.match(STALE_TASK_TYPES_RE);
+  if (stale) fail(`${rel}: outdated task type name "${stale[0]}" (the API type is RecaptchaV2Task); see TASK_TYPE_FIXES in generate-llms.mjs`);
+  const block = extractAgentBlock(txt);
+  if (!block) return fail(`${rel}: no "Agent Instructions" block`);
+  const text = block.join('\n');
+  if (block.length > BLOCK_MAX_LINES) fail(`${rel}: Agent Instructions block is ${block.length} lines (max ${BLOCK_MAX_LINES}); it is repeated on every page`);
+  for (const need of BLOCK_MUST_CONTAIN)
+    if (!text.includes(need)) fail(`${rel}: Agent Instructions block lacks "${need}"`);
+  const volatile = text.match(BLOCK_VOLATILE_RE);
+  if (volatile) fail(`${rel}: Agent Instructions block has a fact that changes often ("${volatile[0]}")`);
+  // one text everywhere: a page that differs means the block was edited by hand or built twice
+  if (firstBlock === null) firstBlock = { rel, text };
+  else if (firstBlock.text !== text) fail(`${rel}: Agent Instructions block differs from the one in ${firstBlock.rel}`);
+}
 
 /** Check that a doc link target exists in the build: foo.txt as a file, /foo/ as foo/index.html. */
 async function checkDocLink(urlPath, where) {
@@ -78,6 +134,21 @@ async function walk(dir, pred) {
     const full = path.join(dir, e.name);
     if (e.isDirectory()) out.push(...await walk(full, pred));
     else if (pred(full)) out.push(full);
+  }
+  return out;
+}
+
+/** Publishable source docs without llms_description (a hint to write one; not a failure). */
+async function docsWithoutLlmsDescription(rootDir) {
+  const files = await walk(rootDir, (f) => /\.(md|mdx)$/i.test(f));
+  const out = [];
+  for (const f of files) {
+    const rel = path.relative(rootDir, f).replace(/\\/g, '/');
+    if (/(^|\/)_/.test(rel)) continue;
+    const raw = (await fs.readFile(f, 'utf-8')).replace(/^\uFEFF/, '');
+    const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!fm || /^draft:\s*true\s*$/m.test(fm[1])) continue;
+    if (!/^llms_description:\s*\S/m.test(fm[1])) out.push(rel);
   }
   return out;
 }
@@ -109,6 +180,7 @@ async function main() {
     if (!(await exists(p))) { fail(`missing ${path.relative(buildDir, p)}`); continue; }
     const size = (await fs.stat(p)).size;
     if (size < min) fail(`${path.relative(buildDir, p)} is suspiciously small (${size} B < ${min} B)`);
+    checkAgentText(await fs.readFile(p, 'utf-8'), path.relative(buildDir, p));
   }
 
   // 2. every link in llms.txt resolves to a built file
@@ -166,12 +238,27 @@ async function main() {
       const m = body.match(re);
       if (m) fail(`${rel}: raw MDX leftover (${what}): ${m[0].slice(0, 80).replace(/\s+/g, ' ')}`);
     }
+
+    // 6. agent-facing text
+    checkAgentText(txt, rel);
+  }
+
+  // 7. the block's MCP link resolves, and the block never reaches the HTML pages for people
+  if (!(await exists(path.join(buildDir, cfg.urlPrefix.replace(/^\//, ''), 'mcp.txt')))) fail('Agent Instructions link to mcp.txt but that file is not in the build');
+  const htmlFiles = await walk(buildDir, (f) => f.endsWith('.html'));
+  for (const f of htmlFiles) {
+    if ((await fs.readFile(f, 'utf-8')).includes(AGENT_BLOCK)) fail(`${path.relative(buildDir, f)}: HTML contains the Agent Instructions block (agents only)`);
   }
 
   // 4. count parity with source docs
   const srcCount = await countSourceDocs(path.resolve(cfg.docsDir));
   if (srcCount !== txtFiles.length)
     fail(`page count mismatch: ${srcCount} publishable source docs vs ${txtFiles.length} per-page .txt files`);
+
+  // llms_description: the agent-facing one-liner of each page (K5). A reminder, not a failure.
+  const noLlmsDesc = await docsWithoutLlmsDescription(path.resolve(cfg.docsDir));
+  if (noLlmsDesc.length)
+    warn(`${noLlmsDesc.length} page(s) have no llms_description in the frontmatter (llms.txt falls back to the SEO description): ${noLlmsDesc.slice(0, 5).join(', ')}${noLlmsDesc.length > 5 ? ', ...' : ''}`);
 
   // Prices are baked in at build time from a live endpoint. A hiccup there
   // must not fail the build, but it should not go unnoticed either.
