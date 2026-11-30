@@ -26,7 +26,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/binance/binance.png)
+![Example of a Binance captcha: a 3x3 grid of noisy photos with the prompt “Please select all images with bicycle”, a close icon, a refresh icon and a yellow “Next” button.](./images/binance/binance.png)
 
 :::warning **Attention!**
 * CapMonster Cloud uses built-in proxies by default — their cost is already included in the service. You only need to specify your own proxies in cases where the website does not accept the token or access to the built-in services is restricted.
@@ -215,28 +215,28 @@ For example, the parameters:
 bizCode: "CMC_register",
 securityId: "09295759baca4d4fbeae80d9ffeaefd8"
 
-![](./images/binance/binance1.png) 
+![Chrome DevTools, Network tab: the “signUp” request is open on the Preview tab; the data object contains bizCode “CMC_register” and securityId (a 32-character hex value, highlighted), type “binance”. The securityId is the validateId.](./images/binance/binance1.png) 
 
 or 
 
 bizId: "CMC_register",
 securityCheckResponseValidateId: "09295759baca4d4fbeae80d9ffeaefd8"
 
-![](./images/binance/binance2.png) 
+![Chrome DevTools, Network tab: the “getCaptcha” request is open on the Payload tab; the highlighted value of securityCheckResponseValidateId in the request payload (bizId=CMC_register) is the validateId.](./images/binance/binance2.png) 
 
 or 
 
 bizType: "login",
 validateId: "ff965ea6216b46f3825fa827ecaf297f"
 
-![](./images/binance/binance3.png) 
+![Chrome DevTools, Network tab: the “precheck” request with Payload (bizType “login”) and Preview; the response data has captchaType “bCAPTCHA2” and a highlighted validateId value.](./images/binance/binance3.png) 
 
 or
 
 bizId: "login",
 securityCheckResponseValidateId: "ff965ea6216b46f3825fa827ecaf297f"
 
-![](./images/binance/binance4.png) 
+![Chrome DevTools, Network tab: the “getCaptcha” request on the Payload tab; the highlighted value of securityCheckResponseValidateId in the request payload (bizId=login) is the validateId.](./images/binance/binance4.png) 
 
 The necessary parameters to solve the captcha can be obtained by executing JavaScript: 
 ```javascript

@@ -33,14 +33,14 @@ import McpNotice from '@site/src/components/McpNotice';
 Below are examples of Alibaba Captcha task types that are currently supported by the CapMonster Cloud service:
 
 <ImagesLayout gap="16px" columns={3}>
-  <ImageWrap title="Puzzle">![](./images/alibaba-task/puzzle.png)</ImageWrap>
-  <ImageWrap title="Image restoration">![](./images/alibaba-task/restoration.png)</ImageWrap>
-  <ImageWrap title="Click">![](./images/alibaba-task/click.png)</ImageWrap>
+  <ImageWrap title="Puzzle">![Example of an Alibaba puzzle captcha: the title “Please complete the captcha”, a mountain lake picture with a puzzle-shaped gap, and the slider “Drag slide to fill the puzzle”.](./images/alibaba-task/puzzle.png)</ImageWrap>
+  <ImageWrap title="Image restoration">![Example of an Alibaba image restoration captcha: a shelf with jars is missing a piece, and the slider “Drag slide to restore the complete picture” moves the missing fragment into place.](./images/alibaba-task/restoration.png)</ImageWrap>
+  <ImageWrap title="Click">![Example of an Alibaba click captcha: “Please select all images that match the description” with the text “cup with cat” and a 3x3 grid of pictures (two mugs with cats among them), plus a “Submit” button.](./images/alibaba-task/click.png)</ImageWrap>
 </ImagesLayout>
 
 <ImagesLayout gap="16px" columns={3}>
-  <ImageWrap title="Slider">![](./images/alibaba-task/slider.png)</ImageWrap>
-  <ImageWrap title="Checkbox">![](./images/alibaba-task/checkbox.png)</ImageWrap>
+  <ImageWrap title="Slider">![Example of an Alibaba slider captcha on a login form: Username and Password fields and a slider bar labeled “Please slide to verify”.](./images/alibaba-task/slider.png)</ImageWrap>
+  <ImageWrap title="Checkbox">![Example of an Alibaba checkbox captcha: a dialog with Chinese text and an empty checkbox next to the Chinese text for “confirm you are not a robot”, with the Alibaba Cloud logo.](./images/alibaba-task/checkbox.png)</ImageWrap>
 </ImagesLayout>
 
 <br />
@@ -50,7 +50,7 @@ CapMonster Cloud also supports Alibaba CAPTCHA `TRACELESS` — a background chec
 
 You can identify this type by `"CaptchaType": "TRACELESS"` in the response to the CAPTCHA loading request in the **Network** tab of your browser’s developer tools.
 
-![](./images/alibaba-task/traceless.png)
+![Chrome DevTools, Network tab, Response of the captcha loading request: a JSON with Message “success”, Code “Success” and the field “CaptchaType”: “TRACELESS” underlined in red.](./images/alibaba-task/traceless.png)
 <br />
 
 :::warning **Attention!**
@@ -685,14 +685,14 @@ If `"cookieRequired": true` was specified in the request, the response additiona
 3. Find the request sent after successful verification (for example: verify, check, validate).
 4. In **Payload** or **Response**, locate the `sceneId` (`CaptchaSceneId` or `sId`) parameter.
 
-![](./images/alibaba-task/sceneId.png)
+![Chrome DevTools, Payload of the “auth.registe...” request: the captchaVerifyParam field contains a JSON string starting with sceneId and a value like “1ww7...c4”, marked with red frames; the value is partly blurred.](./images/alibaba-task/sceneId.png)
 
 This parameter can also be found using search across network requests:
 
 1. Open the page with the CAPTCHA, then go to **DevTools** → **Network** tab.
 3. Search (Ctrl + F) for `sceneId` or `CaptchaSceneId`.
 
-![](./images/alibaba-task/sceneId1.png)
+![Chrome DevTools search panel with “CaptchaSceneId” typed in; the match leads to a Response where “imageCaptchaSceneId”: “1ww7...c4” is framed in red; the value is partly blurred.](./images/alibaba-task/sceneId1.png)
 
 ---
 
@@ -703,7 +703,7 @@ This parameter can also be found using search across network requests:
 1. Open the page with the CAPTCHA.
 2. Find the request related to loading the task (usually via **DevTools** → **Network**).
 
-![](./images/alibaba-task/prefix.png)<br /> 
+![Chrome DevTools, General section of the request: the Request URL starts with https://dlw3...ug.captcha-open... and ends with aliyuncs.com; the first subdomain part is underlined in red as the prefix.](./images/alibaba-task/prefix.png)<br /> 
 
 ---
 
@@ -724,11 +724,11 @@ FAIL_SYS_USER_VALIDATE
 3. Find the request sent when the protection is triggered. You can use the response containing the `FAIL_SYS_USER_VALIDATE` error as a reference.
 4. Open the request and go to the **Preview** tab. In the response, find the `data` field – it contains the verification URL to use as `punishUrl`.
 
-![](./images/alibaba-task/punish-url-preview.png)<br />
+![Chrome DevTools, Network tab: the request “example url” (the one that appears when Alibaba Punish is triggered) is selected, and in its Preview tab the data.url field with a .../punish?x5secdata=... address is underlined in red.](./images/alibaba-task/punish-url-preview.png)<br />
 
 5. You can also find the target URL in the **Response** tab.
 
-![](./images/alibaba-task/punish-url-response.png)<br />
+![Chrome DevTools, Network tab: the request “example url” is selected and its Response tab shows JSON with ret FAIL_SYS_USER_VALIDATE and data.url holding the .../punish?x5secdata=... address, underlined in red.](./images/alibaba-task/punish-url-response.png)<br />
 
 6. Copy the full URL and pass it in the `punishUrl` parameter (inside `metadata`) when creating the task.
 

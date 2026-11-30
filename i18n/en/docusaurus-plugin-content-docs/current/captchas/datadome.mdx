@@ -27,7 +27,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 This type of captcha usually requires the user to solve a puzzle by moving a slider for verification.
 
-![](./images/datadome/datadome.png)
+![Example of a DataDome slider captcha: a landscape picture with a puzzle-piece gap and the text “Slide right to complete the puzzle” above a slider with an arrow handle; image and audio mode tabs at the top.](./images/datadome/datadome.png)
 
 :::warning **Warning!**
 
@@ -150,11 +150,11 @@ Before solving, check which script is loaded (**DevTools → Network / HTML**).
 
 **Option with `c.js`:**
 
-![](./images/datadome/datadome_cjs.png)
+![DevTools Network tab file list with the “c.js” request highlighted by a red frame, used to find the captcha URL for the c.js option.](./images/datadome/datadome_cjs.png)
 
 **Option with `i.js`:**
 
-![](./images/datadome/datadome_ijs.png)
+![DevTools Network tab file list with the “i.js” request highlighted by a red frame, used for the i.js option.](./images/datadome/datadome_ijs.png)
 
 <div className="method-panel">
 	<MethodItem>
@@ -254,7 +254,7 @@ Use the [getTaskResult](../api/methods/get-task-result.mdx) method to get the so
 
 Among the cookies, look for the `datadome` key — this is the required `datadomeCookie`.
 
-![](./images/datadome/datadomeCookie.png)
+![Chrome DevTools, Application tab, Cookies for the site: the cookie named “datadome” is highlighted and its value is the datadomeCookie; arrows point to the Application tab, Cookies and the cookie row.](./images/datadome/datadomeCookie.png)
 
 **Option 2:**
 
@@ -266,7 +266,7 @@ Example URL:
 
 `https://geo.captcha-delivery.com/interstitial/?initialCid=...&hash=...&cid=...`
 
-![](./images/datadome/datadomeCookie3.png)
+![DevTools Network, Headers tab of the “interstitial/?initialCid=...” request on geo.captcha-delivery.com: the Request URL is shown and the cid=... part of the query string is underlined in red.](./images/datadome/datadomeCookie3.png)
 
 or:
 
@@ -276,7 +276,7 @@ or:
 
 4. Inside this object, locate the `cid` parameter. Its value is the current `datadomeCookie`.
 
-![](./images/datadome/datadomeCookie1.png)
+![DevTools Network, Response tab of the “interstitial/?initialCid=...” request: in the “var ddm” object the “cid” field is highlighted with a red frame; its value is the datadomeCookie.](./images/datadome/datadomeCookie1.png)
 
 **Option 3:**
 
@@ -286,7 +286,7 @@ or:
 
 3. Go to the **Headers → Response Headers** tab. In the headers, find `Set-Cookie:` and copy the value of the `datadome` parameter (`datadome=<value>`).
 
-![](./images/datadome/datadomeCookie2.png)
+![DevTools Network, Headers tab of a 403 Forbidden “auth?...” request: in Response Headers the “Set-Cookie” header with the value datadome=... is highlighted.](./images/datadome/datadomeCookie2.png)
 
 
 ## Examples of automatic DataDome solving

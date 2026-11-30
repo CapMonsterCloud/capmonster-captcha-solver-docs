@@ -19,7 +19,7 @@ CapMonster Cloud is used in n8n to automatically solve CAPTCHAs within a workflo
 
 A basic workflow may look as follows:
 
-![](./images/n8n/workflow.png)
+![n8n workflow diagram of four connected nodes: manual trigger “Execute workflow”, “CapMonster Cloud” (CAPTCHA solving), “HTTP Request” (verification on the target website), “Code in JavaScript” (response processing).](./images/n8n/workflow.png)
 
 <BlogLink url="https://capmonster.cloud/en/blog/how-to-solve-recaptcha-v2-in-n8n-using-capmonster-cloud/"/>
 <BlogLink url="https://capmonster.cloud/en/blog/capmonster-cloud-is-now-available-in-n8n"/>
@@ -32,16 +32,16 @@ A basic workflow may look as follows:
 2. Click **Add first step...** or **+**. If necessary, rename the workflow by replacing the default name `My workflow`, for example, with `CapMonster Cloud workflow`.
 
 
-![](./images/n8n/start.png)
+![n8n empty workflow editor “My workflow”: the “Add first step...” tile and the “+” button in the top right are highlighted with red frames.](./images/n8n/start.png)
 
 3. Enter "CapMonster Cloud" in the *Search nodes...* field.
 4. Select the node from the search results.
 
-![](./images/n8n/search.png)
+![n8n panel “What triggers this workflow?” with “CapMonster Cloud” typed in the search field; the verified “CapMonster Cloud” node (Node for solving CAPTCHAs via CapMonsterCloud service) is highlighted.](./images/n8n/search.png)
 
 5. Click **Install node**:
 
-![](./images/n8n/install.png)
+![n8n “Node details” for the verified CapMonster Cloud node with the orange “Install node” button highlighted.](./images/n8n/install.png)
 
 ### Installation via npm
 
@@ -98,7 +98,7 @@ If the node was installed from the nodes panel:
 
 1. Open **Settings** → **Community nodes**.
 
-![](./images/n8n/community-nodes.png)
+![n8n settings menu opened from the gear icon at the bottom left: the “Community nodes” item is highlighted with a red frame and an arrow.](./images/n8n/community-nodes.png)
 
 2. Find the **CapMonster Cloud** package.
 3. Open the **Options** menu using the `⋮` button.
@@ -167,17 +167,17 @@ Webhook → CapMonster Cloud → Respond to Webhook
 
 The **Actions** section contains all CAPTCHA types available for solving:
 
-![](./images/n8n/actions.png)
+![n8n node details for the installed CapMonster Cloud node: the “Actions (33)” section is highlighted and expanded, listing captcha types such as Altcha, Amazon Full Challenge, Amazon Invisible Challenge, Amazon JS API, Alibaba, Basilisk.](./images/n8n/actions.png)
 
 6. Select the required CAPTCHA type.
 7. Click **Create new credential**.
 
-![](./images/n8n/credential.png)
+![n8n CapMonster Cloud node Parameters tab: the Credential dropdown is open and the “+ Create new credential” option is highlighted.](./images/n8n/credential.png)
 
 8. Enter your CapMonster Cloud API key in the window that opens.
 9. Paste the key into the **API Key** field and save it.
 
-![](./images/n8n/api-key.png)
+![n8n “Capmonster Cloud account” credential window, Connection tab: the required “API Key” field is filled with a masked value, “Allowed HTTP Request Domains” is set to “All”, and a “Save” button is at the top right.](./images/n8n/api-key.png)
 
 10. Fill in all required parameters.
 
@@ -187,7 +187,7 @@ The **Actions** section contains all CAPTCHA types available for solving:
 * Some CAPTCHA types also require a proxy. The relevant requirements are listed in the documentation for the selected CAPTCHA type.
 :::
 
-![](./images/n8n/captcha.png)
+![n8n CapMonster Cloud node parameters for the “Recaptcha V2” operation, highlighted: Website URL, Website Key, Recaptcha Data S Value, User Agent, Cookies, and the “Is Invisible” and “Use Proxy” toggles.](./images/n8n/captcha.png)
 
 :::tip
 * Detailed parameter descriptions and instructions for obtaining their values are available in the [CAPTCHA Types](../../captchas) section. Select the required CAPTCHA type and open the corresponding article.
@@ -208,7 +208,7 @@ These settings can usually be left unchanged.
 
 11. After filling in all fields, click **Execute step**:
 
-![](./images/n8n/execute-step.png)
+![n8n CapMonster Cloud node with Recaptcha V2 selected and Website URL and Website Key filled in; the orange “Execute step” button is highlighted.](./images/n8n/execute-step.png)
 
 :::tip
 * **Execute step** runs only the selected node;
@@ -218,7 +218,7 @@ These settings can usually be left unchanged.
 
 If the task is completed successfully, an object containing the solution result will appear in the **OUTPUT** panel. For example, for reCAPTCHA v2, the response will contain a field with the obtained token:
 
-![](./images/n8n/token.png)
+![n8n OUTPUT panel in JSON view: the result object contains the field “gRecaptchaResponse” (underlined in red) with a long token string.](./images/n8n/token.png)
 
 The obtained response must be passed to the next workflow node and used when sending a request to the target website.
 
@@ -343,7 +343,7 @@ To use the obtained solution result, add an **HTTP Request** node after the **Ca
 2. Find and select **HTTP Request**.
 3. Specify the request method and the target page or API address.
 
-![](./images/n8n/submit-1.png)
+![n8n HTTP Request node: input from “CapMonster Cloud” with the gRecaptchaResponse token; Method set to POST and the URL field set to https://example.com/captcha/verify, with “Send Body” enabled.](./images/n8n/submit-1.png)
 
 4. Add headers, query parameters, cookies, and the request body if necessary.
 
@@ -355,11 +355,11 @@ If the target website uses a session, send the CAPTCHA result with the same cook
 
 For example:
 
-![](./images/n8n/submit-2.png)
+![n8n HTTP Request node: Body Fields with Name “g-recaptcha-response” and Value “\{\{ $json.gRecaptchaResponse \}\}”; an arrow links the gRecaptchaResponse field of the previous node’s output to the Value field.](./images/n8n/submit-2.png)
 
 6. After submitting the CAPTCHA result, you will receive a response from the target page or API. The response format depends on the endpoint being used: it may be an HTML page, a JSON object, or another data type.
 
-![](./images/n8n/html-output.png)
+![n8n OUTPUT panel in JSON view showing the HTTP Request result: a “data” field containing the HTML page of the target site (an example site page with reCAPTCHA V2).](./images/n8n/html-output.png)
 
 
 **Additionally:**
@@ -389,7 +389,7 @@ return {
 };
 ```
 
-![](./images/n8n/succes-output.png)
+![n8n “Code in JavaScript” node: input is the HTTP Request HTML, the code sets success to html.includes(“Success!”), and the OUTPUT panel shows success: true.](./images/n8n/succes-output.png)
 
 ### Checking a JSON response
 

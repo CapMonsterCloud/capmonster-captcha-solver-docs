@@ -27,7 +27,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/tendi/tendi.png)
+![Example of a TenDI (Tencent) captcha: “Security Verification - Drag to complete the jigsaw” with a green hills picture containing a puzzle piece and a gap, and a blue slider below.](./images/tendi/tendi.png)
 
 <BlogLink url="https://capmonster.cloud/en/blog/ten-1/what-is-tencent-captcha-and-how-do-i-bypass-it"/>
 
@@ -232,16 +232,16 @@ Use the [getTaskResult](../api/methods/get-task-result.mdx) method to get the Te
 
 ## How to get websiteKey (captchaAppId)
 Turn on the *Developer Tools*, go to the **Network** tab, activate the captcha and look at the requests. Some of them will contain the parameter value you need. In this case `websiteKey=aid`
-![](./images/tendi/tendi-devtools.png) 
+![Chrome DevTools, Network tab, on a page with a Tencent slider captcha: the request “cap_union_prehandle?aid=189...” is selected, and the aid=189123456 value in the Request URL is highlighted; this aid value is the websiteKey.](./images/tendi/tendi-devtools.png) 
 
 ## How to get captchaUrl
 Open *Developer Tools*, go to the **Network** tab, trigger the CAPTCHA, and inspect the network requests. Among the loaded files, find `TCaptcha.js` or `TCaptcha-global.js`:
 
-![](./images/tendi/tendi_captchaUrl.png)
+![Chrome DevTools, Network tab: the file “TCaptcha-global.js” is highlighted in the list and its Request URL (https://global.captcha....com/TCaptcha-global.js) is highlighted; this URL is the captchaUrl.](./images/tendi/tendi_captchaUrl.png)
 
 For the second version, files named `TJNCaptcha*.js` and `TJCaptcha*.js` may also be used:
 
-![](./images/tendi/tendi_captchaUrl-1.png)
+![Chrome DevTools, Network tab: the file “TJNCaptcha-global.js” is highlighted in the list and its Request URL (https://ca.turing....com/TJNCaptcha-global.js) is highlighted; this URL is the captchaUrl for the second version.](./images/tendi/tendi_captchaUrl-1.png)
 
 `*` in the filename represents any string or an empty string. For example, the pattern `TJNCaptcha*.js` can match files such as `TJNCaptcha.js` or `TJNCaptcha-global.js`.
 
@@ -259,7 +259,7 @@ https://example.com/path/GetCaptchaAid.ashx?_=1234567890000
 
 The same request may also include the `websiteKey` (`AppId`) value.
 
-![](./images/tendi/aid-encrypted.png)
+![Chrome DevTools, Network tab: the “GetCaptchaAid.ashx” request is selected and its Response tab shows JSON with AppId and the highlighted AidEncrypted value; AppId can also be used as websiteKey.](./images/tendi/aid-encrypted.png)
 
 The request URL and response format depend on the website.
 

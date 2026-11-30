@@ -26,7 +26,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/basilisk/basilisk1.png)
+![Example of a Basilisk (FaucetPay) slider captcha: a puzzle piece outline on the left must be slid to the gap on the right of a sunset field photo using the “Slide to complete the puzzle” slider.](./images/basilisk/basilisk1.png)
 
 :::warning **Attention!**
 CapMonster Cloud uses built-in proxies by default — their cost is already included in the service. You only need to specify your own proxies in cases where the website does not accept the token or access to the built-in services is restricted. 
@@ -228,7 +228,7 @@ Use the method [getTaskResult](../api/methods/get-task-result.mdx), to get the B
 
 In the **Network** tab, filter requests using keywords related to captchas, such as *site_key*. These requests will contain the *site_key* parameter – a value used to identify the website during the captcha solving process:
 
-![site-key-basilisk](images/basilisk/site-key.png)
+![Chrome DevTools, Network tab, request “slide-challenge”, Payload tab: the request payload contains captcha_id, site_domain and site_key; the site_key value (a3760bfe5cf4254b2759c19fb2601667) is highlighted with a red frame and is the websiteKey.](images/basilisk/site-key.png)
 
 ### Automatically
 

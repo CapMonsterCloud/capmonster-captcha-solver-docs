@@ -25,7 +25,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/mtcaptcha/mtcaptcha.png)
+![Example of an MTCaptcha widget: a distorted text image “MHZB” on a sky background, an input field “Enter text from image”, and audio and refresh buttons.](./images/mtcaptcha/mtcaptcha.png)
 
 :::warning **Attention!**
 CapMonster Cloud uses built-in proxies by default — their cost is already included in the service. You only need to specify your own proxies in cases where the website does not accept the token or access to the built-in services is restricted.
@@ -229,14 +229,14 @@ https://api.capmonster.cloud/getTaskResult
 This parameter can be found in the **Network** tab of Developer Tools.
 Look for requests starting, for example, with `getchallenge.json` — the **sk** parameter corresponds to `websiteKey`.
 
-![](./images/mtcaptcha/mtcaptcha_websitekey.png)
+![Chrome DevTools, Network tab: the request “getchallenge.json?sk=MTPublic-...” is selected; in its Request URL the sk= parameter (value starting with MTPublic-, partly blurred) is framed in red and is the websiteKey.](./images/mtcaptcha/mtcaptcha_websitekey.png)
 
 ### pageAction
 
 The same request contains the `pageAction` parameter: the needed value is passed as **act**.
 By default, it equals **%24**; if the value differs (e.g., *..\&act=login&...*), specify it when creating the task.
 
-![](./images/mtcaptcha/mtcaptcha_act.png)
+![Chrome DevTools, Network tab: the “getchallenge.json” request Request URL contains the act=%24 parameter, framed in red; the default act value is %24.](./images/mtcaptcha/mtcaptcha_act.png)
 
 ## Use the SDK library
 

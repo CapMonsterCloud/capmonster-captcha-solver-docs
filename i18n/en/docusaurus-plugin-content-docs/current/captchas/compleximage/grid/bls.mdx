@@ -21,7 +21,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 # bls
 
-![](../images/ComplexImageTask-Recognition/bls_img.png)
+![Example of BLS captcha images: nine small colored boxes, each with a three-digit number such as 786, 546, 543, 882 and 759 in different styles.](../images/ComplexImageTask-Recognition/bls_img.png)
 
 <PriceBlockWrap>
   <PriceBlock  captchaId="complex-rec_bls" />
@@ -110,19 +110,19 @@ Additionally, the `TaskArgument` value must be passed inside `metadata`.
 
     	Example task:
 
-    	![](../images/ComplexImageTask-Recognition/bls.png)
+    	![BLS “Verify Registration” captcha: “Please select all boxes with number 546” with a 3x3 grid of number images (546 appears four times) and buttons “Clear Selection”, “Reload Images”, “Submit Selection”.](../images/ComplexImageTask-Recognition/bls.png)
 
     	Pass images converted to base64:
 
-    	![](../images/ComplexImageTask-Recognition/image1.gif)
-    	![](../images/ComplexImageTask-Recognition/image2.gif)
-    	![](../images/ComplexImageTask-Recognition/image3.gif)
-    	![](../images/ComplexImageTask-Recognition/image4.gif)
-    	![](../images/ComplexImageTask-Recognition/image5.gif)
-    	![](../images/ComplexImageTask-Recognition/image6.gif)
-    	![](../images/ComplexImageTask-Recognition/image7.gif)
-    	![](../images/ComplexImageTask-Recognition/image8.gif)
-    	![](../images/ComplexImageTask-Recognition/image9.gif)
+    	![Grid image 1 of 9 for the BLS example: the number 786 in purple, underlined, on a light background.](../images/ComplexImageTask-Recognition/image1.gif)
+    	![Grid image 2 of 9 for the BLS example: the number 546 in dark red on a green background.](../images/ComplexImageTask-Recognition/image2.gif)
+    	![Grid image 3 of 9 for the BLS example: the number 546 in green on a light pink background.](../images/ComplexImageTask-Recognition/image3.gif)
+    	![Grid image 4 of 9 for the BLS example: the number 543 in bold pink on a lilac background.](../images/ComplexImageTask-Recognition/image4.gif)
+    	![Grid image 5 of 9 for the BLS example: the number 882 in dark purple on a violet background.](../images/ComplexImageTask-Recognition/image5.gif)
+    	![Grid image 6 of 9 for the BLS example: the number 543 in thin pink font on a pink background.](../images/ComplexImageTask-Recognition/image6.gif)
+    	![Grid image 7 of 9 for the BLS example: the number 759 struck through with a line, on a purple background.](../images/ComplexImageTask-Recognition/image7.gif)
+    	![Grid image 8 of 9 for the BLS example: the number 546 in orange-brown with a line through it, on a lilac background.](../images/ComplexImageTask-Recognition/image8.gif)
+    	![Grid image 9 of 9 for the BLS example: the number 546 in purple on a pale green background.](../images/ComplexImageTask-Recognition/image9.gif)
 
     	For this example: `"TaskArgument": "546"`
 
@@ -343,7 +343,7 @@ Images on pages can be represented either as a URL or already encoded in Base64 
 1. Open your website where the captcha is displayed in the browser.  
 2. Right-click the captcha element and select **Inspect**.
 
-![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
+![Chrome DevTools, Elements tab: an img element with class “captcha-img” and a data:image/gif;base64 src; the tooltip shows the captcha picture (832) and the “Current source” Base64 value in a red frame.](../images/ComplexImageTask-Recognition/base64.png)
 
 ## Use the SDK library
 

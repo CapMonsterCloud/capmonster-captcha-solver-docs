@@ -25,7 +25,7 @@ After registration, you can receive **$0.1 to your balance to test the service**
 
 ---
 
-![](./images/dashboard.png)
+![CapMonster Cloud dashboard, Home page “Connection guide”: 1. Top up your balance (Add funds, Pricing), 2. Copy your API key (Copy, Reset), 3. Select the appropriate option. Balance $0 is at the top right.](./images/dashboard.png)
 
 ## Step 2. Top up your balance
 
@@ -37,7 +37,7 @@ A loyalty program is available for regular users: depending on your spending ove
 
 ---
 
-![](./images/payment.png)
+![CapMonster Cloud “Balance replenishment” page: the top-up amount field holds 20 dollars, followed by payment methods such as USDT TRC20, Pix, Boleto, Visa/MasterCard/MIR, Bitcoin, other crypto and Unionpay.](./images/payment.png)
 
 Now you can automate CAPTCHA handling via the [API](../category/api/) or using the [extension](../../docs/extension).
 
@@ -130,7 +130,7 @@ There are several ways to pass a captcha token in ZennoPoster, for example, usin
 
 3. In the **Recognize ReCaptcha** action properties, select the `CapMonsterCloud.dll` module, specify the captcha type (`reCAPTCHA v.2`), and recognition method (**In tab** or **Via sitekey**):
 
-![](./images/getting-started-1.png)
+![ZennoPoster ProjectMaker, “Recognize ReCaptcha” action: module CapMonsterCloud.dll, type “reCaptcha v2 recognition”, method “In tab” (underlined), with the “res” variable saving the task ID.](./images/getting-started-1.png)
 
 4. When choosing **Via sitekey**, enter the captcha data (`sitekey`) and URL (the page address where the captcha is located):
 
@@ -138,7 +138,7 @@ There are several ways to pass a captcha token in ZennoPoster, for example, usin
 
 ---
 
-![](./images/getting-started-2.png)
+![ZennoPoster ProjectMaker, “Recognize ReCaptcha” action: CapMonsterCloud.dll, “reCaptcha v2 recognition”, method “Via SiteKey” with the SiteKey and page URL fields filled in (underlined).](./images/getting-started-2.png)
 
 **reCAPTCHA v.3**
 
@@ -150,7 +150,7 @@ There are several ways to pass a captcha token in ZennoPoster, for example, usin
 
 ---
 
-![](./images/getting-started-3.png)
+![ZennoPoster ProjectMaker, “Recognize ReCaptcha” action: CapMonsterCloud.dll, “reCaptcha v3 recognition”, “Via SiteKey”; SiteKey, URL, Action “verify” and Min score “0.3” are filled in, token saved to variable “token”.](./images/getting-started-3.png)
 
 <!-- ### hCaptcha
 
@@ -166,30 +166,30 @@ For some types of captchas, there are no ready-made ProjectMaker actions, so you
 
 1. Add **Variable Processing** action (**Add action** → **Data** → **Variable Processing**), choose **Set Value**, and enter your CapMonster Cloud API key:
 
-![](./images/getting-started-5.png)
+![ZennoPoster Variable Processing action: “Set value” with the CapMonster Cloud API key typed into the Value field, stored in the local variable “api”.](./images/getting-started-5.png)
 
 2. Add **HTTP** → **POST request** action (if necessary, specify proxy details):
 
-![](./images/getting-started-6.png)
+![ZennoPoster HTTP POST request: URL https://api.capmonster.cloud/createTask, JSON body with clientKey from the api_key variable and task type “TurnstileTaskProxyless” with websiteURL and websiteKey; result goes to variable “res”.](./images/getting-started-6.png)
 
 3. Add **JSON/XML Processing** action (**Add action** → **Data** → **JSON/XML Processing**), choose **Parsing**, type — JSON, and for parsing text select **Set Value from Variable**:
 
-![](./images/getting-started-7.png)
+![ZennoPoster JSON/XML Processing action: “Parsing”, type Json, text to parse is \{-Variable.res-\}.](./images/getting-started-7.png)
 
 4. Add **Variable Processing** action and set the value to `{-Json.taskId-}`:
 
-![](./images/getting-started-8.png)
+![ZennoPoster Variable Processing action: “Set value” to \{-Json.taskId-\}, saved to the local variable “tskid”.](./images/getting-started-8.png)
 
 5. Form a new POST request to get the result:
 
-![](./images/getting-started-9.png)
+![ZennoPoster HTTP POST request: URL https://api.capmonster.cloud/getTaskResult/, JSON body with clientKey from the api_key variable and taskId from the tskid variable; result goes to variable “res2”.](./images/getting-started-9.png)
 
 6. Add a **Parsing** action in **JSON/XML Processing**:
 
-![](./images/getting-started-10.png)
+![ZennoPoster JSON/XML Processing action: “Parsing”, type Json, text to parse is \{-Variable.res2-\}.](./images/getting-started-10.png)
 
 7. Insert the received token into the required captcha form (after analyzing the page code) using the **Set Value** action:
 
-![](./images/getting-started-11.png)
+![ZennoPoster Set Value action: writes \{-Variable.token-\} into the page element with tag input:hidden and attribute name equal to “cf-turnstile-response”.](./images/getting-started-11.png)
 
 

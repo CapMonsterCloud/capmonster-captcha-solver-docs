@@ -376,7 +376,7 @@ This is not the only possible location. Claude Code supports different configura
 
 After restarting Claude Code, check the connection with the `/mcp` command.
 
-![](./images/claude-enable-mcp-servers.png) 
+![Claude Code prompt “2 new MCP servers found in this project”: the servers “capmonster” and “patchright” are both ticked and framed in red, with an “Enable selected” option.](./images/claude-enable-mcp-servers.png) 
 
 </TabItem>
 
@@ -496,7 +496,7 @@ On Windows, if you have problems running `npx.ps1`, specify `command = "npx.cmd"
 
 Fully restart Codex or your IDE. In a new session, run `/mcp` and make sure `capmonster` and `patchright` are connected and expose their tools. For details, see the [Codex MCP documentation](https://developers.openai.com/codex/mcp).
 
-![](./images/codex-enable-mcp-servers.png) 
+![Codex terminal after the /mcp command: “capmonster” (8 tools) and “patchright” (66 tools) are listed as connected, underlined in red, next to codex_apps.](./images/codex-enable-mcp-servers.png) 
 
 </TabItem>
 </Tabs>
@@ -509,7 +509,7 @@ Replace `YOUR_API_KEY` with your CapMonster Cloud API key and restart the MCP cl
 
 During setup, approve only expected permission requests. You do not need to resend the prompt before every task in the current session.
 
-![](./images/claude-prompt-ready.png)
+![Claude Code reply after setup: “Everything is ready” and a request for the page URL, whether the CAPTCHA is visible immediately, and special conditions such as proxy, headers or User-Agent, region and login.](./images/claude-prompt-ready.png)
 
 </TabItem>
 

@@ -25,7 +25,7 @@ The extension is designed for use with Mozilla Firefox.
 2. Click **Add to Firefox**.
 3. Confirm the installation by clicking `Add` in the modal window.
 
-   ![](./images/extension-main-firefox/modal.png)
+   ![Firefox permission dialog “Add CapMonster Cloud - automated captcha solver?” listing permissions (access data for all websites, block content on any page, read browsing history, access browser tabs) with “Add” and “Cancel” buttons.](./images/extension-main-firefox/modal.png)
 
 To get started, click the extension icon to the right of the address bar and go to [Settings](#settings).
 
@@ -38,27 +38,27 @@ If you cannot install the extension from the Firefox Add-ons Store, follow the m
 
 2. Open Firefox and go to the extension management page:
 
-   ![](./images/extension-main-firefox/extension-menu.png)
+   ![Firefox toolbar with the Extensions (puzzle piece) button highlighted by a red frame, used to open extension management.](./images/extension-main-firefox/extension-menu.png)
 
 3. Open `Manage Your Extensions`, click the gear icon, and select `Install Add-on From File…`.
 
-   ![](./images/extension-main-firefox/extension-installation.png)
+   ![Firefox “Manage Your Extensions” page: the gear menu is open and “Install Add-on From File...” is highlighted in red; “Debug Add-ons” is below it.](./images/extension-main-firefox/extension-installation.png)
 
 4. Select the downloaded extension archive.
 
 5. After installation, return to `Manage Extensions` and open the installed extension.
 
-   ![](./images/extension-main-firefox/extension1.png)
+   ![Firefox “Manage Your Extensions” page, “Extensions” section: “CapMonster Cloud - automated captcha solver” is listed as Enabled and highlighted.](./images/extension-main-firefox/extension1.png)
 
 6. Go to the `Permissions` tab and make sure that all required permissions are granted.
 
-   ![](./images/extension-main-firefox/extension2.png)
+   ![Firefox extension details page for CapMonster Cloud with the “Permissions” tab highlighted; the required permissions (all websites data, block content, browsing history, browser tabs) are checked.](./images/extension-main-firefox/extension2.png)
 
 If errors occur during the standard installation, use the add-on debugging mode:
 
 1. In `Manage Your Extensions`, click the gear icon and select `Debug Add-ons`.
 
-   ![](./images/extension-main-firefox/ext-firefox-fix.png)
+   ![Firefox “Manage Your Extensions” page: the gear button is highlighted and its menu shows “Debug Add-ons” highlighted in red.](./images/extension-main-firefox/ext-firefox-fix.png)
 
 2. In the window that opens, click `Load Temporary Add-on` and select the downloaded extension archive.
 
@@ -82,13 +82,13 @@ Instructions for opening this page are provided in the manual installation secti
 
 By default, the installed extension is automatically pinned to the browser toolbar.
 
-![](./images/extension-main-firefox/extension-panel.png)
+![Firefox toolbar on the about:addons page: the purple CapMonster Cloud extension icon is pinned to the right of the address bar and highlighted in red.](./images/extension-main-firefox/extension-panel.png)
 
 </details>
 
 After activating the extension, the following window will open:
 
-![](./images/extension-main-firefox/ext.screen.enf.png)
+![CapMonster Cloud extension popup: On/Off toggle, API-key field with a save icon and “Get a key” link, Balance with “Add funds”, a list of captcha types to solve automatically (ReCaptcha2, ReCaptcha3, RC Enterprise, GeeTest, Cloudflare, Text captcha, BLS, Binance), and settings (retries, Manual recognition, Global variable, IPv6, Proxy, Blacklist control).](./images/extension-main-firefox/ext.screen.enf.png)
 
 ### API key
 
@@ -96,13 +96,13 @@ Enter your API key in the corresponding field (**1**) and click **Save** (**2**)
 
 If the key is valid, your current balance (**3**) will be displayed below.
 
-![](./images/extension-main-firefox/api-key.png)
+![CapMonster Cloud extension: the API key is entered in the API-key field (1), the save icon is next to it (2), and the current balance is shown below as “Balance: $19” (3).](./images/extension-main-firefox/api-key.png)
 
 ### Automatic CAPTCHA solving
 
 Select the CAPTCHA types that the extension should solve automatically.
 
-![](./images/extension-main-firefox/extension.example.png)
+![CapMonster Cloud extension, “Automated captcha solving” list: checkboxes for ReCaptcha2, ReCaptcha3, RC Enterprise, GeeTest, Cloudflare, Text captcha, BLS Captcha and Binance Captcha, with Token/Click mode switches for ReCaptcha2 and RC Enterprise.](./images/extension-main-firefox/extension.example.png)
 
 :::info
 After changing the settings, you may need to reload the page containing the CAPTCHA.
@@ -114,7 +114,7 @@ If the CAPTCHA cannot be solved on the first attempt, the extension will continu
 
 ### Proxy
 
-![](./images/extension-main-firefox/proxy.png) 
+![CapMonster Cloud extension settings with the Proxy toggle on: fields for Proxy type (http), IP/Host, Port (3128), Login and Password; IPv6 and Blacklist control are off.](./images/extension-main-firefox/proxy.png) 
 
 In this section, you can specify a proxy that will be sent together with the recognition task.
 
@@ -126,7 +126,7 @@ The blacklist allows you to specify websites where the extension should ignore C
 
 After enabling this option, a field for entering websites will appear:
 
-![](./images/extension-main-firefox/blacklist-control.png)
+![CapMonster Cloud extension, “Blacklist control” enabled: a note that captcha solving on added websites will be disabled, an input field with placeholder https://\*.example.com, an “Add” button and an empty list.](./images/extension-main-firefox/blacklist-control.png)
 
 Specify domains together with the protocol: `https://` or `http://`.
 

@@ -26,7 +26,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](../images/image-to-text/text-captcha-2.png)
+![Example of a text captcha: a distorted image with the text “Light432” over a background of code, an empty input field below it and a blue “Send” button.](../images/image-to-text/text-captcha-2.png)
 
 ImageToText is a task type for recognizing text CAPTCHAs provided as images. 
 
@@ -206,11 +206,11 @@ https://api.capmonster.cloud/getTaskResult
 
 Find the CAPTCHA image in the DOM tree. If the image is already represented in Base64 format, its value will be specified in the element attribute:
 
-![base64elements](../images/image-to-text/base64-elements.png)
+![Chrome DevTools, Elements tab: an img element whose src attribute holds a data:image/jpeg;base64 string; the tooltip shows the same “Current source” value in a red frame, which is the Base64 of the captcha image.](../images/image-to-text/base64-elements.png)
 
 If the image is loaded from a separate URL, open the **Network** tab, find the corresponding request, right-click it, and select **Copy image as data URI**. The Base64-encoded image will be copied to the clipboard.
 
-![base64network](../images/image-to-text/base64-network.png)
+![Chrome DevTools, Network tab, Preview of an image request showing a captcha with the text “M5V8B9”; the context menu is open and “Copy image as data URI” is highlighted with a red frame.](../images/image-to-text/base64-network.png)
 ### Automatically
 
 The CAPTCHA image can be obtained programmatically through a **browser** (including a headless browser such as **Playwright**) or directly from an **HTTP request**.

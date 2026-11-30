@@ -19,7 +19,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 # bills_audio
 
-![](../images/ComplexImageTask-Recognition/bills_audio.png)
+![Green card with a speaker icon and a white sound-wave graphic, representing the audio captcha bills_audio.](../images/ComplexImageTask-Recognition/bills_audio.png)
 
 <PriceBlockWrap>
   <PriceBlock title="bills_audio" captchaId="complex-rec_bills_audio" />
@@ -33,7 +33,7 @@ Using proxy servers is not required for this task.
 <br />
 The `bills_audio` audio captcha is an audio version of the “receipt captcha”, where generated images or data simulate receipts and may contain digits, amounts, and dates. In this type of task, the user is asked to listen to an audio file and verify the correct input based on the information heard. This format may look like the following:
 
-![](../images/ComplexImageTask-Recognition/bills_audio1.png) ![](../images/ComplexImageTask-Recognition/bills_audio2.png)
+![Receipt captcha in image mode: a receipt photo, the question “How many leek Garlic(s) did the customer buy?”, an answer field and a Confirm button. A red frame marks the speaker button that switches to audio.](../images/ComplexImageTask-Recognition/bills_audio1.png) ![Receipt captcha in audio mode: a sound-wave panel and the instruction “Please enter the numbers you hear from the speaker in the input area below.” (red frame), with an answer field and Confirm button.](../images/ComplexImageTask-Recognition/bills_audio2.png)
 
 ## Request parameters
 
@@ -149,9 +149,9 @@ The `bills_audio` audio captcha is an audio version of the “receipt captcha”
    `blob:https://example.com/3be79ac6-1b3d-43ef-9a8a-7ad8877b3606`  
 4. Copy this URL and open it in the browser address bar — the captcha audio file in **.wav** format will open.
 
-![](../images/ComplexImageTask-Recognition/bills_audio4.png)
+![Browser audio player with the context menu open; the “Save audio as...” item is highlighted with a red frame, used to save the captcha .wav file.](../images/ComplexImageTask-Recognition/bills_audio4.png)
 
-![](../images/ComplexImageTask-Recognition/bills_audio3.png)
+![Audio opened in a new tap, right click context menu, Save audio as... option highlighted](../images/ComplexImageTask-Recognition/bills_audio3.png)
 
 5. Save the file and convert the **.wav** file to **Base64** using any convenient method — for example, with Node.js:
 

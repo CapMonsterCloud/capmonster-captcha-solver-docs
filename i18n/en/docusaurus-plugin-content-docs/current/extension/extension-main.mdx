@@ -49,23 +49,23 @@ If you cannot install the extension from the Chrome Web Store, follow the manual
 
    - click `⋮` in the upper-right corner → `Extensions` → `Manage Extensions`;
 
-     ![](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.004.png)
+     ![Chrome main menu (three dots, top right): “Extensions” is highlighted and its submenu shows “Manage extensions” highlighted, next to “Visit Chrome Web Store”.](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.004.png)
 
    - open Google Chrome settings and select `Extensions` from the left menu.
 
-     ![](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.005.png)
+     ![Chrome at chrome://settings/privacy: the main menu is open with “Settings” highlighted, and the “Extensions” link in the left sidebar is highlighted as another way to reach the extensions page.](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.005.png)
 
 4. Enable `Developer mode`.
 
 5. Click `Load unpacked` at the top of the page.
 
-   ![](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.006.png)
+   ![Chrome chrome://extensions page: the “Developer mode” toggle at the top right is switched on (step 1) and the “Load unpacked” button is highlighted (step 2).](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.006.png)
 
 6. Select the folder where you extracted the archive.
 
 7. The extension will appear in the list of installed extensions.
 
-   ![](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.007.png)
+   ![Chrome chrome://extensions page: the “CapMonster Cloud - automatic captcha solver” card (version 1.14.17) appears under “All extensions” with Details, Remove buttons and an enabled toggle.](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.007.png)
 
 </details>
 
@@ -76,7 +76,7 @@ If you install a new version over an existing one, click `Update` on the `Extens
 
 Instructions for opening this page are provided in the manual installation section above.
 
-![](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.008.png)
+![Chrome chrome://extensions page with the “Update” button highlighted in red next to “Load unpacked” and “Pack extension”; the CapMonster Cloud extension card (1.14.17) is shown below.](./images/extension-main-firefox/Aspose.Words.d14847ca-5ce8-4c9f-8081-1ec99b44a6b3.008.png)
 
 </details>
 
@@ -89,13 +89,13 @@ Instructions for opening this page are provided in the manual installation secti
 
 By default, a newly installed extension is hidden. To keep it visible, pin it using the corresponding icon.
 
-![](./images/extension-main-firefox/pin1.png)
+![Chrome toolbar: the Extensions (puzzle piece) button is opened and the pin icon next to “CapMonster Cloud” is highlighted; clicking it keeps the extension visible on the toolbar.](./images/extension-main-firefox/pin1.png)
 
 </details>
 
 After activating the extension, the following window will open:
 
-![](./images/extension-main-firefox/ext.screen.en.png)
+![CapMonster Cloud extension popup: On/Off toggle, API-key field with a save icon and “Get a key” link, Balance with “Add funds”, a list of captcha types to solve automatically (ReCaptcha2, ReCaptcha3, RC Enterprise, GeeTest, Cloudflare, Text captcha, BLS, Binance), and settings (retries, Manual recognition, Global variable, IPv6, Proxy, Blacklist control).](./images/extension-main-firefox/ext.screen.en.png)
 
 ### API key
 
@@ -103,13 +103,13 @@ Enter your API key in the corresponding field (**1**) and click **Save** (**2**)
 
 If the key is valid, your current balance (**3**) will be displayed below.
 
-![](./images/extension-main-firefox/api-key.png)
+![CapMonster Cloud extension: the API key is entered in the API-key field (1), the save icon is next to it (2), and the current balance is shown below as “Balance: $19.532663” (3).](./images/extension-main-firefox/api-key.png)
 
 ### Automatic CAPTCHA solving
 
 Select the CAPTCHA types that the extension should solve automatically.
 
-![](./images/extension-main-firefox/extension.example.png)
+![CapMonster Cloud extension, “Automated captcha solving” list: checkboxes for ReCaptcha2, ReCaptcha3, RC Enterprise, GeeTest, Cloudflare, Text captcha, BLS Captcha and Binance Captcha, with Token/Click mode switches for ReCaptcha2 and RC Enterprise.](./images/extension-main-firefox/extension.example.png)
 
 :::info
 After changing the settings, you may need to reload the page containing the CAPTCHA.
@@ -120,7 +120,7 @@ After changing the settings, you may need to reload the page containing the CAPT
 If the CAPTCHA cannot be solved on the first attempt, the extension will continue submitting new tasks until the CAPTCHA is solved or the retry limit specified in the settings is reached.
 
 ### <a name="id-browserextension-proxy"></a>Proxy
-![](./images/extension-main-firefox/proxy.png) 
+![CapMonster Cloud extension settings with the Proxy toggle on: fields for Proxy type (http), IP/Host, Port (3128), Login and Password; IPv6 and Blacklist control are off.](./images/extension-main-firefox/proxy.png) 
 
 In this section, you can specify a proxy that will be sent together with the recognition task.
 
@@ -132,7 +132,7 @@ The blacklist allows you to specify websites where the extension should ignore C
 
 After enabling this option, a field for entering websites will appear:
 
-![](./images/extension-main-firefox/blacklist-control.png)
+![CapMonster Cloud extension, “Blacklist control” enabled: a note that captcha solving on added websites will be disabled, an input field with placeholder https://\*.example.com, an “Add” button and an empty list.](./images/extension-main-firefox/blacklist-control.png)
 
 Specify domains together with the protocol: `https://` or `http://`.
 

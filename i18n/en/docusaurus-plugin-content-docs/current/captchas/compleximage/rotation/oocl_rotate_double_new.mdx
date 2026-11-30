@@ -19,7 +19,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 # oocl_rotate_double_new
 
-![](../images/ComplexImageTask-Recognition/oocl_rotate_img.png)
+![Example of the oocl_rotate_double_new captcha: a photo of a container ship in port with a white ring and an inner circle overlaid that must be rotated to match the background.](../images/ComplexImageTask-Recognition/oocl_rotate_img.png)
 
 <PriceBlockWrap>
   <PriceBlock title="oocl_rotate_double_new" captchaId="complex-rec_oocl_rotate_double_new" />
@@ -93,15 +93,15 @@ The request must contain three images: background, ring, and circle.
 
 	Background (*background_base64*):
 
-	![](../images/ComplexImageTask-Recognition/ex3.png)
+	![Background image (background_base64) for oocl_rotate_double_new: a container ship and cranes with a white circular cut-out on the left and part of a red logo showing at its edge.](../images/ComplexImageTask-Recognition/ex3.png)
 
 	Ring (*ring_base64*):
 
-	![](../images/ComplexImageTask-Recognition/ex4.png)
+	![Ring image (ring_base64) for oocl_rotate_double_new: a circular ring cut from the ship photo with a transparent center, on a white background.](../images/ComplexImageTask-Recognition/ex4.png)
 
 	Circle (*circle_base64*):
 
-	![](../images/ComplexImageTask-Recognition/ex5.png)
+	![Circle image (circle_base64) for oocl_rotate_double_new: a small round piece of the ship photo with part of a red logo, on a white background.](../images/ComplexImageTask-Recognition/ex5.png)
 
 	**Response**
 	```json
@@ -158,7 +158,7 @@ Images on pages can be represented either as a URL or already encoded in Base64 
 1. Open your website where the captcha is displayed in the browser.  
 2. Right-click the captcha element and select **Inspect**.
 
-![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
+![Chrome DevTools, Elements panel: the captcha img element has a src attribute that starts with data:image/gif;base64, (underlined); the hover tooltip repeats it as “Current source” in a red frame. This data URI is the Base64 value to send.](../images/ComplexImageTask-Recognition/base64.png)
 
 ## Use the SDK library
 
