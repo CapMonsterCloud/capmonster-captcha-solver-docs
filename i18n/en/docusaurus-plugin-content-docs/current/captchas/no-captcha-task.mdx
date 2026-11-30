@@ -34,9 +34,9 @@ import McpNotice from '@site/src/components/McpNotice';
 Below are examples of reCAPTCHA v2 variants supported by CapMonster Cloud:
 
 <ImagesLayout gap="16px" columns={3}>
-  <ImageWrap>![](./images/no-captcha/recaptchaV2.png)</ImageWrap>
-  <ImageWrap>![](./images/no-captcha/recaptchaV2_1.png)</ImageWrap>
-  <ImageWrap>![](./images/no-captcha/recaptchaV2_2.png)</ImageWrap>
+  <ImageWrap>![Example of reCAPTCHA v2 image challenge: “Select all squares with crosswalks” over a 4x4 grid of road photos, with Skip button and reload, audio and info icons.](./images/no-captcha/recaptchaV2.png)</ImageWrap>
+  <ImageWrap>![Example of reCAPTCHA v2 image challenge: “Select all images with motorcycles” over a 3x3 grid of street photos, with a Verify button.](./images/no-captcha/recaptchaV2_1.png)</ImageWrap>
+  <ImageWrap>![Example of reCAPTCHA v2 image challenge: “Select all images with cars” with a sample car picture in the header and a 3x3 grid of street photos, with a Verify button.](./images/no-captcha/recaptchaV2_2.png)</ImageWrap>
 </ImagesLayout>
 
 The object contains data for Google reCAPTCHA v2 solving task. To ensure the universality of the solution to this type of captcha, you need to use all the data used when automating the filling of the form on the target site, including proxies, browser UserAgent and cookies. This will help to avoid any problems when Google changes the code of its captcha.
@@ -264,25 +264,25 @@ Use the [getTaskResult](../api/methods/get-task-result.mdx) method to request an
 
 **Elements** tab: look for a `<div class="g-recaptcha">` element on the page. Copy the value of the *data-sitekey* attribute, for example:
 
-![sitekey](images/no-captcha/sitekey.png)
+![Chrome DevTools, Elements tab: the element div class=’g-recaptcha’ has data-sitekey=’6Led6iMUAAAAAIRr8dtPf9ZBsn_T7H2CUGg89YSs’ underlined in red; this value is the websiteKey.](images/no-captcha/sitekey.png)
 
 **Network** tab:
 
 Open the **Network** tab and reload the page with the captcha. Look for a request like the one below (the **k** value is the *data-sitekey*):
 
-![sitekey1](images/no-captcha/sitekey1.png)
+![Chrome DevTools, Network tab: the request “anchor?ar=1&k=6Led6iMUAAAAAIRr8dtPf9ZBsn_T7H2C...” is selected; in Payload, the k parameter 6Led6iMUAAAAAIRr8dtPf9ZBsn_T7H2CUGg89YSs is framed in red and is the sitekey.](images/no-captcha/sitekey1.png)
 
 #### recaptchaDataSValue (if used)
 
 If the page contains a *data-s* attribute, find it in the HTML:
 
-![datas](images/no-captcha/data-s.png)
+![Chrome DevTools, Elements tab: div class=’g-recaptcha’ with the attribute data-s=’some_token’ framed in red; this is the recaptchaDataSValue.](images/no-captcha/data-s.png)
 
 #### isInvisible
 
 **Network** tab: if the captcha is invisible, the element will contain the attribute *size="invisible"*, for example:
 
-![isinvisible](images/no-captcha/isinvisible.png)
+![Chrome DevTools, Network tab: the selected “anchor?ar=1&k=...” request, Headers, Request URL with the part “size=invisible” framed in red, which shows the reCAPTCHA is invisible.](images/no-captcha/isinvisible.png)
 
 ### Automatically
 

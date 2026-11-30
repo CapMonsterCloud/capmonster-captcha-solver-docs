@@ -19,7 +19,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 # mathsum
 
-![](../images/ComplexImageTask-Recognition/mathsum_w170.png)
+![Example of a mathsum captcha: a small noisy grey image with distorted digits in an addition expression followed by an equals sign and a question mark, to be solved as a sum.](../images/ComplexImageTask-Recognition/mathsum_w170.png)
 
 <PriceBlockWrap>
   <PriceBlock title="mathsum" captchaId="complex-rec_baidu" />
@@ -91,7 +91,7 @@ The request must contain a single image in base64 format.
 
     	**Task examples:**
 
-    	![](../images/ComplexImageTask-Recognition/mathsum.png)
+    	![Example of a mathsum captcha: a noisy grey image with crossing lines and a distorted arithmetic expression with digits, a plus sign, an equals sign and a question mark; the answer is the sum.](../images/ComplexImageTask-Recognition/mathsum.png)
 
     	**Response example**
     	```json
@@ -148,7 +148,7 @@ Images on pages can be represented either as a URL or already encoded in Base64 
 1. Open your website where the captcha is displayed in the browser.  
 2. Right-click the captcha element and select **Inspect**.
 
-![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
+![Chrome DevTools, Elements panel: an img element with a data:image/gif;base64 src is selected; its hover tooltip previews a distorted digit captcha and highlights the Current source value, which is the Base64 string of the captcha.](../images/ComplexImageTask-Recognition/base64.png)
 
 ## Use the SDK library
 

@@ -13,32 +13,32 @@ import { ArticleHead } from '../../../../../src/theme/ArticleHead';
 ## Description
 We've added the ability to recognize text captchas in our browser extension.
 
-![](./images/text-captcha-solve/captcha-solving.png) 
+![CapMonster Cloud extension popup, “Automated captcha solving” list with checkboxes for ReCaptcha2, ReCaptcha3, RC Enterprise, GeeTest, Cloudflare, Text captcha, BLS Captcha and Binance Captcha; the “Text captcha” row is framed in red.](./images/text-captcha-solve/captcha-solving.png) 
 
 ## How it works
 
 ### Actions in the browser
 1\. Right-click on the captcha and select **Mark image as captcha** from the pop-up menu.
 
-![](./images/text-captcha-solve/mark-as-captcha.png)
+![Browser context menu on an image with the item “Mark image as captcha” (CapMonster icon) highlighted in red.](./images/text-captcha-solve/mark-as-captcha.png)
 
 2\. Right-click on the field for entering the answer and select **Select an input for the captcha result** in the menu that opens..
 
-![](./images/text-captcha-solve/select-input.png)
+![Browser context menu on the answer input field below a captcha image, with the item “Select an input for the captcha result” highlighted in red.](./images/text-captcha-solve/select-input.png)
 
 3\. The result is automatically written in the field for entering the answer.
 
-![](./images/text-captcha-solve/Aspose.Words.f6d390ba-8e92-4611-b5a2-167a5168d8f1.004.png)
+![Captcha demo page: the distorted text captcha is recognized, a “Ready!” badge is shown and the answer field is filled in with the recognized characters, framed in red.](./images/text-captcha-solve/Aspose.Words.f6d390ba-8e92-4611-b5a2-167a5168d8f1.004.png)
  
 ### Recognition automation using software
 To automate the process of recognizing text captchas in the browser (e.g., using *Developer Tool* or *Selenium*)  you need:
 1. Assign the `cm-image-to-text-source=**id**` attribute to the element with the image:
 
-![](./images/text-captcha-solve/exapmle1.png) 
+![Captcha image framed in red next to DevTools, where the img element has the attribute cm-image-to-text-source with the value 1 underlined in red.](./images/text-captcha-solve/exapmle1.png) 
 
 2. Assign the `cm-image-to-text-input-result=**id**` attribute to the element with the input:
 
-![](./images/text-captcha-solve/exapmle2.png) 
+![Empty answer input framed in red next to DevTools, where the input element has the attribute cm-image-to-text-input-result with the value 1 underlined in red.](./images/text-captcha-solve/exapmle2.png) 
 
 Where **id** is the captcha identifier (arbitrary value).
 :::info 
@@ -49,7 +49,7 @@ You can solve several captchas on the page in parallel, the main thing is that t
 
 ## What to do if the Text CAPTCHA is solved incorrectly
 
-![](./images/text-captcha-solve/incorrect-captcha.png)
+![Captcha demo page: the extension shows “Ready!” for a distorted captcha, but the entered answer differs from the image and the page displays “Incorrect!” in red.](./images/text-captcha-solve/incorrect-captcha.png)
 
 If the text captcha is being solved incorrectly through the extension, follow these steps:
 
@@ -57,10 +57,10 @@ If the text captcha is being solved incorrectly through the extension, follow th
 2. If the required module is not available, create your own (see [Creating a user module](/docs/captchas/ImageToText/user-module)) and wait until it is ready.
 3. In the extension, open **Text captcha** → **Settings** (purple button with an arrow).
 
-![](./images/text-captcha-solve/open-settings.png)
+![CapMonster Cloud extension, “Automated captcha solving” list: the “Text captcha” row and the purple dropdown arrow button on its right (Settings) are framed in red.](./images/text-captcha-solve/open-settings.png)
 
 4. Enter the module name and click **+ Add Module**.
 
-![](./images/text-captcha-solve/settings.png)
+![CapMonster Cloud extension settings: the “Text module” dropdown (Auto, amazon, whatsapp, botdetect, facebook, gmx, google, hotmail) with an “Enter text module” field and a green “+ Add module” button framed in red.](./images/text-captcha-solve/settings.png)
 
 This ensures the CAPTCHA is solved correctly using the selected or custom module.

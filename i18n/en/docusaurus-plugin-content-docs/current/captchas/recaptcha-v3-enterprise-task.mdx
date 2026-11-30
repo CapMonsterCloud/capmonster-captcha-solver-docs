@@ -27,7 +27,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/recaptcha-v3/recaptchaV3.png)
+![reCAPTCHA v3 badge: the blue “protected by reCAPTCHA” box with the reCAPTCHA logo and “Privacy - Terms” links.](./images/recaptcha-v3/recaptchaV3.png)
 
 :::warning **Attention!**
 The task is executed through our own proxy servers. There are no additional costs for proxies — their usage is already included in the service price.
@@ -187,7 +187,7 @@ Use the [getTaskResult](../api/methods/get-task-result.mdx) to request answer fo
    * `https://www.google.com/recaptcha/enterprise/clr?k=`
 4. The **k** parameter in these URLs corresponds to the **websiteKey**.
 
-![](./images/recaptcha-v3-enterprise/sitekey.png)
+![Chrome DevTools, Network tab: requests “reload?k=...”, “anchor?ar=1&k=...” and “clr?k=...” are framed; the Request URL “google.com/recaptcha/enterprise/reload?k=6Lfbds4a...” has the k value underlined, which is the websiteKey.](./images/recaptcha-v3-enterprise/sitekey.png)
 
 ### Automatically
 

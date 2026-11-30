@@ -19,7 +19,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 # dli_ensemble
 
-![](../images/ComplexImageTask-Recognition/dli_ensemble.png)
+![Example of a dli_ensemble captcha: a picture of six colored multi-sided dice, each showing the number 5 in black or white.](../images/ComplexImageTask-Recognition/dli_ensemble.png)
 
 <PriceBlockWrap>
   <PriceBlock title="dli_ensemble" captchaId="complex-rec_oocl_rotate_new" />
@@ -91,8 +91,8 @@ The request must contain a single image (together with text) in base64 format.
 
     	**Task examples:**
 
-    	![](../images/ComplexImageTask-Recognition/dli_1.png)
-    	![](../images/ComplexImageTask-Recognition/dli_2.png)
+    	![Task example for dli_ensemble: a picture of six colored dice with numbers (some black, some white) and the question “how many dice have black numbers”.](../images/ComplexImageTask-Recognition/dli_1.png)
+    	![Task example for dli_ensemble: two rows of five icons (smiley with sunglasses, clock, heart, scissors, book, music note) and the question “How many scissors in the second row”.](../images/ComplexImageTask-Recognition/dli_2.png)
 
     	**Response example**
     	```json
@@ -150,7 +150,7 @@ Images on pages can be represented either as a URL or already encoded in Base64 
 1. Open your website where the captcha is displayed in the browser.  
 2. Right-click the captcha element and select **Inspect**.
 
-![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
+![Chrome DevTools Elements panel: hovering the captcha img shows a preview of the digits 832 and its “Current source” data:image/gif;base64 value, framed in red; the src attribute of the img tag is underlined in red.](../images/ComplexImageTask-Recognition/base64.png)
 
 ## Use the SDK library
 

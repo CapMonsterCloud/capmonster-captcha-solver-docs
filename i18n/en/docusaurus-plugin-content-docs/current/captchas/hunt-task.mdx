@@ -35,9 +35,9 @@ Hunt CAPTCHA is an anti-bot system that analyzes user behavior and launches an i
 Below are examples of Hunt CAPTCHA variants supported by CapMonster Cloud:
 
 <ImagesLayout gap="16px" columns={3}>
-  <ImageWrap title="Puzzle CAPTCHA">![](./images/hunt-task/slider-captcha.png)</ImageWrap>
-  <ImageWrap title="Click CAPTCHA">![](./images/hunt-task/click-captcha.png)</ImageWrap>
-  <ImageWrap title="Checkbox CAPTCHA">![](./images/hunt-task/checkbox-captcha.png)</ImageWrap>
+  <ImageWrap title="Puzzle CAPTCHA">![Example of a Hunt Slider captcha: ’Confirm you’re not a robot. Drag the slider left or right to score a goal’; a football goal scene with a ring that is moved horizontally by a slider below.](./images/hunt-task/slider-captcha.png)</ImageWrap>
+  <ImageWrap title="Click CAPTCHA">![Example of a Hunt Click captcha: “Click in this order” with four icons (bus, bow, camera, padlock) shown above a noisy image where those icons must be clicked in order, with UPDATE and SEND buttons.](./images/hunt-task/click-captcha.png)</ImageWrap>
+  <ImageWrap title="Checkbox CAPTCHA">![Example of a Hunt Checkbox captcha: a friendly robot illustration with a checkbox labelled ’I’m not a robot’ and the text “Press to continue”.](./images/hunt-task/checkbox-captcha.png)</ImageWrap>
 </ImagesLayout>
 
 CapMonster Cloud supports:
@@ -237,9 +237,9 @@ Use this scenario if the `widgetUrl` parameter is unavailable.
 
 Pass the received X-HD in a request to the target website, for example, when requesting an SMS code.
 
-![](./images/hunt-task/x-hd(data).png)
+![Chrome DevTools, Network tab, Headers: the failed request “send-code” is selected; General shows a POST to /api/v1/sms-auth/send-code with status 400 Bad Request.](./images/hunt-task/x-hd(data).png)
 
-![](./images/hunt-task/x-hd(data)-1.png)
+![Chrome DevTools, Network tab, Headers: the failed “send-code” request is selected and the request header “X-Hd” with its long Base64-like value is framed in red; this is the X-HD value.](./images/hunt-task/x-hd(data)-1.png)
 
 If the website requires CAPTCHA verification, it will return a response similar to the following:
 
@@ -257,7 +257,7 @@ If the website requires CAPTCHA verification, it will return a response similar 
 }
 ```
 
-![](./images/hunt-task/token(data).png)
+![Chrome DevTools, Network tab, Response of the “send-code” request: JSON with error “Captcha error” (code 113, ’Confirm that you’re not a robot!’) and a framed “meta” object whose “token” is the meta.token value.](./images/hunt-task/token(data).png)
 
 #### Step 3. Solve the CAPTCHA
 
@@ -320,7 +320,7 @@ You do not need to obtain X-HD or `meta.token`.
 5. Copy the complete **Request URL** value.
 6. Send it in `widgetUrl` (inside `metadata`).
 
-![](./images/hunt-task/widgetUrl.png)
+![Chrome DevTools, Network tab, Headers: the request “widget?hash=...” is selected and its Request URL, ending in /widget?hash=..., is framed in red; this full URL is the widgetUrl.](./images/hunt-task/widgetUrl.png)
 
 <br />
 

@@ -29,8 +29,8 @@ import McpNotice from '@site/src/components/McpNotice';
 <McpNotice />
 
 <ImagesLayout gap="16px" columns={3}>
-  <ImageWrap title="GeeTestCaptcha Example">![](./images/geetest-task/geetest_1.png)</ImageWrap>
-  <ImageWrap title="GeeTestCaptcha Example">![](./images/geetest-task/geetest_2.png)</ImageWrap>
+  <ImageWrap title="GeeTestCaptcha Example">![Example of a GeeTest Slide captcha: a puzzle piece is dragged with a slider (“Slide to complete the puzzle”) to the gap in the background picture.](./images/geetest-task/geetest_1.png)</ImageWrap>
+  <ImageWrap title="GeeTestCaptcha Example">![Example of a GeeTest slide captcha (newer style): the title “Slide to complete the puzzle” and a blue slider handle under a cartoon picture, with refresh and info buttons.](./images/geetest-task/geetest_2.png)</ImageWrap>
 </ImagesLayout>
 
 Your application should send the site address, public domain key (`gt`) and key (`challenge`).
@@ -51,12 +51,12 @@ For **GeeTest V3**:
 - Some parameters may also be present in the page HTML or network requests. For GeeTest V3, the `challenge` value must be obtained before the CAPTCHA is initialized.
 
 
-![](./images/geetest-task/Aspose.Words.09e28b99-ec8b-4638-848b-cdd6fefc7ac8.001.png)
+![Page HTML with a script tag loading “api.geetest.com/get.php?gt=...&challenge=...&callback=geetest\_...”; the gt and challenge values are masked with asterisks and highlighted.](./images/geetest-task/Aspose.Words.09e28b99-ec8b-4638-848b-cdd6fefc7ac8.001.png)
 
 For **GeeTest V4**, the `gt` parameter contains the `captcha_id` value.
 
 
-![](./images/geetest-task/Aspose.Words.09e28b99-ec8b-4638-848b-cdd6fefc7ac8.002.png)
+![Page HTML with a script tag loading “gcaptcha4.geetest.com/load?captcha_id=...&client_type=web&lang=ru&callback=geetest\_...”; the captcha_id value (the gt for V4) is masked with asterisks.](./images/geetest-task/Aspose.Words.09e28b99-ec8b-4638-848b-cdd6fefc7ac8.002.png)
 :::
 
 <br />
@@ -68,10 +68,10 @@ For **GeeTest V4**, the `gt` parameter contains the `captcha_id` value.
 Below are examples of GeeTest V3 task types currently supported by CapMonster Cloud:
 
 <ImagesLayout gap="16px" columns={4}>
-  <ImageWrap title="Intelligent mode">![](./images/geetest-task/intelligent.png)</ImageWrap>
-  <ImageWrap title="Slide CAPTCHA">![](./images/geetest-task/slide.png)</ImageWrap>
-  <ImageWrap title="Icon CAPTCHA">![](./images/geetest-task/icon.png)</ImageWrap>
-  <ImageWrap title="Space CAPTCHA">![](./images/geetest-task/space.png)</ImageWrap>
+  <ImageWrap title="Intelligent mode">![Example of a GeeTest Intelligent (invisible) captcha: a green “Verification Success” bar with a check mark above a disabled “Login” button.](./images/geetest-task/intelligent.png)</ImageWrap>
+  <ImageWrap title="Slide CAPTCHA">![Example of a GeeTest Slide captcha: a puzzle piece must be dragged with the slider (“Slide to complete the puzzle”) to the gap in the green background picture.](./images/geetest-task/slide.png)</ImageWrap>
+  <ImageWrap title="Icon CAPTCHA">![Example of a GeeTest Icon captcha: the prompt “Select in this order” shows two small icons, and the user clicks the matching icons on the picture in that order, then presses OK.](./images/geetest-task/icon.png)</ImageWrap>
+  <ImageWrap title="Space CAPTCHA">![Example of a GeeTest Space captcha: the prompt “Please click the cylinder that is behind the ball” above a 3D scene of cubes, a cone, a ball and cylinders; the user clicks the correct object and presses OK.](./images/geetest-task/space.png)</ImageWrap>
 </ImagesLayout>
 
 ### <span style={{fontSize: '1.5rem'}}>Request parameters</span>
@@ -317,7 +317,7 @@ https://api.geetest.com/gettype.php?gt=...
 
 Before initializing the CAPTCHA, the website may obtain GeeTest parameters from its own server. To find the current `challenge` value, check requests to the target website domain and their responses.
 
-![](images/geetest-task/init-params.png)
+![Chrome DevTools, Network tab: the “init-params?t=” request is selected with its Preview showing “challenge” and “gt” (masked) and “success: 1”; the “gettype.php?gt=” request below is the GeeTest initialization request.](images/geetest-task/init-params.png)
 
 In some cases, the website encrypts data received from its server, so the `challenge` value may not be available in plain form in the response. In this case, you can obtain it from GeeTest request parameters, for example:
 
@@ -331,7 +331,7 @@ and/or:
 https://api.geevisit.com/ajax.php?gt=...
 ```
 
-![](images/geetest-task/geetest-v3-get-params.png)
+![Chrome DevTools, Network tab: the “get.php?gt=” request is selected, Payload tab, Query String Parameters list “gt” and “challenge” (masked values), plus lang=en, pt=0, client_type=web.](images/geetest-task/geetest-v3-get-params.png)
 
 :::warning Important:
 With this method, obtain the parameters from the request and **block requests to the GeeTest API before they are sent**. If the request is sent and the CAPTCHA loads, the `challenge` value used in that request becomes invalid.
@@ -1201,7 +1201,7 @@ print_r($solution);
 
 ### <span style={{fontSize: '1.5rem'}}>Possible captcha variant</span>
 
-![](./images/geetest-task/geetest4.png)
+![Example of a GeeTest V4 slide captcha: “Slide to complete the puzzle” with a puzzle piece to drag to the gap in the picture, and the GEETEST logo at the bottom.](./images/geetest-task/geetest4.png)
 
 ### <span style={{fontSize: '1.5rem'}}>Request parameters</span>
 
@@ -1447,7 +1447,7 @@ Use the [getTaskResult](../api/methods/get-task-result.mdx) to get the result of
 5. Find a request like `load?callback=...` — it usually contains CAPTCHA parameters.
 6. Click on this request and open the **Payload** tab to view the required data.
 
-![paramsv4](images/geetest-task/load-callback.png)
+![Chrome DevTools, Network tab: the “load?callback=geet...” request is selected, Payload tab; the “captcha_id” parameter is framed (the other parameters are callback, challenge, client_type, lang).](images/geetest-task/load-callback.png)
 
 ### Automatically
 
@@ -2196,7 +2196,7 @@ List of possible `challenge` values:
 
 > The `challenge` value must match the `operationName` visible in the network requests (`Network` tab) via DevTools.
 
-![](./images/geetest-task/geetest_galxe.png)
+![Chrome DevTools, Network tab: the “query” request is selected, Payload tab; “operationName: SendVerifyCode” is framed, and the variables contain captcha fields lotNumber, captchaOutput, genTime, passToken.](./images/geetest-task/geetest_galxe.png)
 
 </details>
 

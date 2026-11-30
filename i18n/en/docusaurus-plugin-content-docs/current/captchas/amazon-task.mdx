@@ -34,8 +34,8 @@ import McpNotice from '@site/src/components/McpNotice';
 Below are examples of Amazon AWS WAF task types currently supported by CapMonster Cloud:
 
 <ImagesLayout gap="16px" columns={3}>
-  <ImageWrap title="Click">![](./images/amazon-task/Waf1.png)</ImageWrap>
-  <ImageWrap title="Puzzle">![](./images/amazon-task/Waf2.png)</ImageWrap>
+  <ImageWrap title="Click">![Example of an Amazon AWS WAF image captcha: the prompt “Choose all the chairs” above a 3x3 grid of pictures (chairs, a bed, curtains, a bag), with a “Confirm” button.](./images/amazon-task/Waf1.png)</ImageWrap>
+  <ImageWrap title="Puzzle">![Example of an Amazon AWS WAF puzzle captcha: ’Place a dot at the end of the car’s path’ over a 3D city view with a green route starting at a car icon, with a “Submit” button.](./images/amazon-task/Waf2.png)</ImageWrap>
 </ImagesLayout>
 
 Solving captcha and challenge in AWS WAF
@@ -284,8 +284,8 @@ In this case, you don’t need to pass all parameters from option 2 — they can
 
 ### How to obtain `websiteKey`, `context`, `iv`, and `challengeScript` parameters
 When navigating to the site, you get a **405** response and an HTML page with captcha. You can extract all parameters from this page:  
-![](./images/amazon-task/aws1.png)  
-![](./images/amazon-task/aws2.png)  
+![Chrome DevTools, Network tab, next to an Amazon ’Let’s confirm you are human’ page: the document request “consultaPublica.do?actionType=iniciar” with status 405 is highlighted with a red frame.](./images/amazon-task/aws1.png)  
+![DevTools, Response tab of the 405 request: the HTML contains window.gokuProps with the “key”, “iv” and “context” values highlighted, and the challenge.js and captcha.js script URLs are marked by arrows.](./images/amazon-task/aws2.png)  
 
 
 ## Task creation methods

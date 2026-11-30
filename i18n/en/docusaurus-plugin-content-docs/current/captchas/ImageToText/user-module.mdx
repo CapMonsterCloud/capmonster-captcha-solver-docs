@@ -22,7 +22,7 @@ The custom module creation feature allows you to train the system to recognize a
 
 Go to the [Training module page](https://capmonster.cloud/UserModules), or select the corresponding section from the left-hand menu in your [dashboard](https://dash.capmonster.cloud/):
  
-![](../images/image-to-text/user-module/user-module.png)
+![CapMonster Cloud dashboard, left menu: the “Training modules” item is highlighted with a red frame; the “Adding modules” panel shows the steps “Fill out the form”, “Top up balance”, “Training”, “Send captcha” and an “Add module” button.](../images/image-to-text/user-module/user-module.png)
 
 ---
 
@@ -46,7 +46,7 @@ Each step is described in more detail below.
 
 On the [Training module page](https://capmonster.cloud/UserModules), click the **Add Module** button and, in the window that opens, specify the character types that appear in your CAPTCHA. After that, a hint will appear showing how many CAPTCHAs you need to collect and upload:
 
-![](../images/image-to-text/user-module/user-module-archive.png)
+![“Add module (1/2)” dialog: fields “Module name”, character-type checkboxes, “Markup location” list and “Choose file” upload; the red-framed hint says “Pictures must be in the root of the archive” (archive of 10000 to 30000 images).](../images/image-to-text/user-module/user-module-archive.png)
 
 
 #### Supported image formats
@@ -76,7 +76,7 @@ It is not recommended to collect captchas in tens or hundreds of threads simulta
 
 First, you need to set the module name. It must contain only Latin characters.
 
-![](../images/image-to-text/user-module/user-module-name.png)
+![“Module name” text input of the Add module form, empty with the placeholder “Module name”.](../images/image-to-text/user-module/user-module-name.png)
 
 :::warning
 The module name must not contain the word **captcha**.
@@ -89,7 +89,7 @@ The selected options determine the total number of captchas required to train th
 
 You can mark one or several items from the suggested list.
 
-![](../images/image-to-text/user-module/user-module-params.png)
+![Add module form, character types: checkboxes “Contains Cyrillic characters”, “Contains Latin characters”, “Contains numbers”, “Contains special symbols” and “Case sensitive”; at least one of the first three must be chosen.](../images/image-to-text/user-module/user-module-params.png)
 
 :::info
 You should mark at least one of the following options: "Contains Cyrillic characters", "Contains Latin characters", "Contains numbers"
@@ -99,7 +99,7 @@ You should mark at least one of the following options: "Contains Cyrillic charac
 
 Specify where captcha answers are located.
 
-![](../images/image-to-text/user-module/user-module-markup.png)
+![“Markup location” drop-down of the Add module form with three options: “None”, “Located in file names” and “Located in a separate file in the archive”.](../images/image-to-text/user-module/user-module-markup.png)
 
 It's quite simple: 
 
@@ -122,7 +122,7 @@ captcha3.png:99loe
 
 When you specified the module name, selected symbol types, and location of answers, you need to upload the zip archive with the captchas and send us.
 
-![](../images/image-to-text/user-module/user-module-upload.png)
+![Archive upload part of the Add module form: text “Upload an archive with images in quantity from 10000 to 30000”, the note “Pictures must be in the root of the archive” and a “Choose file” button showing “File not chosen”.](../images/image-to-text/user-module/user-module-upload.png)
 
 #### 2.5. Payment
 
@@ -132,7 +132,7 @@ When you specified the module name, selected symbol types, and location of answe
 1. Click **Top Up Balance**
 2. Click the **Top Up Balance** button and use the payment method convenient for you.
 
-![](../images/image-to-text/user-module/user-module-top-up-balance.png)
+![“Adding modules” panel, step “Top up balance” (marked 1): the text says to top up at $10 per module; the “Add funds” button (marked 2) opens the payment. After topping up the module gets the “Paid” status.](../images/image-to-text/user-module/user-module-top-up-balance.png)
 
 
 :::note
@@ -148,7 +148,7 @@ You can use them to recognize any captchas at any time.
 
 #### Validated
 
-![](../images/image-to-text/user-module/validated.png)
+![“My recognition modules” table: module amazon-25154f with the status “Validated” and the comment “Successfully”; columns are Module name, Date, Status, Comments, Control (delete icon).](../images/image-to-text/user-module/validated.png)
 
 You get this status after you send the form (given that you have done everything correctly). 
 
@@ -158,25 +158,25 @@ For modules with this status, deletion is available — if you uploaded the wron
 
 #### Paid
 
-![](../images/image-to-text/user-module/paid.png)
+![“My recognition modules” table: module amazon-25154f with the status “Paid” and the comment “Successfully”.](../images/image-to-text/user-module/paid.png)
 
 Your payment for the module was accepted.
 
 #### ValidatedInDepth
 
-![](../images/image-to-text/user-module/ValidatedInDepth.png)
+![“My recognition modules” table: module amazon-25154f with the status “ValidatedInDepth” and the comment “Successfully”.](../images/image-to-text/user-module/ValidatedInDepth.png)
 
 Preparatory works.
 
 #### Annotated
 
-![](../images/image-to-text/user-module/Annotated.png)
+![“My recognition modules” table: module amazon-25154f with the status “Annotated” and the comment “Successfully”.](../images/image-to-text/user-module/Annotated.png)
 
 Captcha marking completed. Training is in progress.
 
 #### Trained
 
-![](../images/image-to-text/user-module/trained.png)
+![“My recognition modules” table: module amazon-25154f with the status “Trained” and the comment “Successfully”; the module is ready to use.](../images/image-to-text/user-module/trained.png)
 
 The module is ready! You can now submit captchas to it.
 
@@ -212,7 +212,7 @@ The estimated time for one module to be ready is about one business day.
 <details>
     <summary>I see the `Error` sign in the "Comment" column next to my module. What should I do?</summary>
 
-![](../images/image-to-text/user-module/error.png)
+![“My recognition modules” table: module amazon-25154f with the status “Annotated” and the comment “Error”, illustrating a module stuck with an error.](../images/image-to-text/user-module/error.png)
 
 Please wait a little. If the situation does not change within 24 hours, please contact [Support](https://helpdesk.zennolab.com/en-us/conversation/new).
 

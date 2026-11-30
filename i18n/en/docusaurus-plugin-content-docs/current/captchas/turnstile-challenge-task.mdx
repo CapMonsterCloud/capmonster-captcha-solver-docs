@@ -27,7 +27,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/tunrstile-task/challenge.png)
+![Example of a Cloudflare Challenge page: “Checking if the site connection is secure” with a “Verify you are human” Cloudflare checkbox widget.](./images/tunrstile-task/challenge.png)
 
 
 <BlogLink url="https://capmonster.cloud/en/blog/Cloudflare/what-is-cloudflare-captcha"/>
@@ -464,20 +464,20 @@ Cloudflare verification types can appear in different ways.
 
 **Standard Turnstile:**
 
-![](./images/tunrstile-task/turnstile-simple.png) 
+![Example of a standard Turnstile widget: a “Verify you are human” checkbox with the Cloudflare logo placed on a normal website form.](./images/tunrstile-task/turnstile-simple.png) 
 
 **Stylized variants:**
 
 <figure>
 
-![](./images/tunrstile-task/turnstile-stylized.png)
+![Stylized Cloudflare challenge page titled “Captcha Challenge” with a “Verify you are human” Turnstile checkbox integrated into the site design.](./images/tunrstile-task/turnstile-stylized.png)
 <figcaption>The challenge is seamlessly integrated into the website</figcaption>
 
 </figure>
 
 <figure>
 
-![](./images/tunrstile-task/turnstile-stylized-2.png) 
+![A blank page with a lone “Verify you are human” Turnstile checkbox that looks like a regular Turnstile but is actually a Cloudflare challenge.](./images/tunrstile-task/turnstile-stylized-2.png) 
 <figcaption>Looks like a normal Turnstile captcha, but it is actually a Cloudflare challenge</figcaption>
 
 </figure>
@@ -486,15 +486,15 @@ To confirm Challenge presence, open developer tools, inspect network traffic, an
 
 - The first request to the site returns a 403 status code:
 
-![](./images/tunrstile-task/b61dae70-f056-4257-ab72-05beacb27a0d.png)
+![Chrome DevTools, Network tab, Headers: the first request to the site returns Status Code 403 (red dot), among “v1?ray=”, “invisible.js”, “api.js?onload=\_cf_chl_turnstile_l...” requests.](./images/tunrstile-task/b61dae70-f056-4257-ab72-05beacb27a0d.png)
 
 - The form with id **challenge-form** has an **action** attribute (not to be confused with Turnstile captcha action) containing the parameter `__cf_chl_f_tk=`:
 
-![](./images/tunrstile-task/1e4dc39f-0a4a-4c29-a48d-abc7a2ec6380.png)
+![Browser with DevTools Elements: the form “form#challenge-form” is highlighted and its action attribute contains “\_\_cf_chl_f_tk=”; the Turnstile widget is on the left.](./images/tunrstile-task/1e4dc39f-0a4a-4c29-a48d-abc7a2ec6380.png)
 
 - The page contains two similar `<script>` tags that create new values in the `window` object:
 
-![](./images/tunrstile-task/gif.gif) 
+![Animation: a “Verify you are human” Turnstile widget next to the DevTools Elements panel, on DevTools search in DOM for “cvId” returns two results - two similar scripts.](./images/tunrstile-task/gif.gif) 
 
 </details>
 

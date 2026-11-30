@@ -27,7 +27,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/tunrstile-task/turnstile.png)
+![Cloudflare Turnstile widget states: “Verify you are human” checkbox, “Verifying...” spinner and green “Success!” mark, each with the Cloudflare logo.](./images/tunrstile-task/turnstile.png)
 
 You are required to solve a **regular** Turnstile captcha, like [this one](https://zenno.link/zl-support). Please note that captchas on Cloudflare pages may look identical. See [how to distinguish a regular Turnstile from a Cloudflare Challenge](#how-to-differentiate-cloudflare-turnstile-from-cloudflare-challenge).
 
@@ -239,20 +239,20 @@ Cloudflare verification types can appear in different ways.
 
 **Standard Turnstile:**
 
-![](./images/tunrstile-task/turnstile-simple.png) 
+![Standard Turnstile example: a Cloudflare page “Checking if the site connection is secure” with a “Verify you are human” checkbox widget and a “Why am I seeing this page?” link.](./images/tunrstile-task/turnstile-simple.png) 
 
 **Stylized variants:**
 
 <figure>
 
-![](./images/tunrstile-task/turnstile-stylized.png)
+![Stylized Turnstile example: a page titled “Captcha Challenge” with the “Verify you are human” Cloudflare checkbox widget integrated into the site design.](./images/tunrstile-task/turnstile-stylized.png)
 <figcaption>The challenge is seamlessly integrated into the website</figcaption>
 
 </figure>
 
 <figure>
 
-![](./images/tunrstile-task/turnstile-stylized-2.png) 
+![A page that looks like a normal Turnstile: a “Verify you are human” Cloudflare checkbox on a blank page, although it is actually a Cloudflare challenge.](./images/tunrstile-task/turnstile-stylized-2.png) 
 <figcaption>Looks like a normal Turnstile captcha, but it is actually a Cloudflare challenge</figcaption>
 
 </figure>
@@ -261,15 +261,15 @@ To confirm Challenge presence, open developer tools, inspect network traffic, an
 
 - The first request to the site returns a 403 status code:
 
-![](./images/tunrstile-task/b61dae70-f056-4257-ab72-05beacb27a0d.png)
+![Chrome DevTools, Network tab, Headers: the first request to the site returns Status Code 403 (red dot), which indicates a Cloudflare Challenge; the Request URL is blurred.](./images/tunrstile-task/b61dae70-f056-4257-ab72-05beacb27a0d.png)
 
 - The form with id **challenge-form** has an **action** attribute (not to be confused with Turnstile captcha action) containing the parameter `__cf_chl_f_tk=`:
 
-![](./images/tunrstile-task/1e4dc39f-0a4a-4c29-a48d-abc7a2ec6380.png)
+![DevTools Elements: form#challenge-form with an action attribute containing \_\_cf_chl_f_tk= (highlighted), next to a “Verify you are human” widget; the page is searched for “action”. Small image, details hard to read.](./images/tunrstile-task/1e4dc39f-0a4a-4c29-a48d-abc7a2ec6380.png)
 
 - The page contains two similar `<script>` tags that create new values in the `window` object:
 
-![](./images/tunrstile-task/gif.gif) 
+![Animation: a “Verify you are human” Turnstile widget next to the DevTools Elements panel, on DevTools search in DOM for “cvId” returns two results - two similar scripts.](./images/tunrstile-task/gif.gif) 
 
 </details>
 
@@ -286,15 +286,15 @@ To confirm Challenge presence, open developer tools, inspect network traffic, an
 
 Can be found in **Elements**:
 
-![sitekeyTurnstile](images/tunrstile-task/sitekey-turnstile.png)
+![DevTools Elements: div id=’cf-turnstile’ class=’cf-turnstile’ with data-sitekey=’3x00000000000000000000FF’ framed in red; this is the Turnstile websiteKey.](images/tunrstile-task/sitekey-turnstile.png)
 
-![sitekeyTurnstile1](images/tunrstile-task/sitekey-turnstile1.png)
+![DevTools Elements: iframe src from challenges.cloudflare.com with the sitekey 0x4AAAAAAABUYP0XeMJF0xoy framed in red inside the URL path; this is the Turnstile websiteKey.](images/tunrstile-task/sitekey-turnstile1.png)
 
 #### pageAction
 
 *Action* and *sitekey* can also be found in the *callback* function:
 
-![callbackTurnstile](images/tunrstile-task/turnstile-callback.png)
+![DevTools Network tab, Response: turnstile.render with sitekey “0x4AAAAAAABUYP0XeMJF0xoy”, action “login” and a callback function; the request “tsmanaged.zlsupport.com” is framed in red.](images/tunrstile-task/turnstile-callback.png)
 
 
 ### Automatically

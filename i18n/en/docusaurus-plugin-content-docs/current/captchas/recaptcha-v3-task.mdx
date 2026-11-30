@@ -27,7 +27,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/recaptcha-v3/recaptchaV3.png)
+![The reCAPTCHA v3 badge: “protected by reCAPTCHA” with “Privacy - Terms” links on a blue background.](./images/recaptcha-v3/recaptchaV3.png)
 
 :::warning **Attention!**
 The task is executed through our own proxy servers. There are no additional costs for proxies — their usage is already included in the service price.
@@ -183,17 +183,17 @@ The public site key (sitekey). Usually, it can be found in the included script:
 
 In **Elements**:
 
-![elements](images/recaptcha-v3/sitekey-elements.png)
+![DevTools Elements tab: page script with api.js?render=6Le0xVg... and grecaptcha.execute(“6Le0xVg...”, \{action: ’verify’\}); the sitekey in the execute call is underlined in red.](images/recaptcha-v3/sitekey-elements.png)
 
 In the **Network** tab:
 
-![network](images/recaptcha-v3/sitekey-network.png)
+![DevTools Network, Headers tab: the request “api.js?render=6Le0xVgUAAAAAIt20X...” is selected and the sitekey after render= in the Request URL is highlighted with a red frame.](images/recaptcha-v3/sitekey-network.png)
 
 #### pageAction
 
 The action name passed to *grecaptcha.execute().* For example:​
 
-![action](images/recaptcha-v3/action.png)
+![DevTools Elements tab: grecaptcha.execute call with the action value “verify” underlined in red; this is the pageAction parameter.](images/recaptcha-v3/action.png)
 
 ### Automatically
 

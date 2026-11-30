@@ -31,8 +31,8 @@ import McpNotice from '@site/src/components/McpNotice';
 Below are examples of Altcha task types currently supported by CapMonster Cloud:
 
 <ImagesLayout gap="16px" columns={3}>
-  <ImageWrap title="PoW (Proof-of-Work)">![](./images/altcha/altcha_frictionless.png)</ImageWrap>
-  <ImageWrap title="Code Captcha">![](./images/altcha/altcha_code.png)</ImageWrap>
+  <ImageWrap title="PoW (Proof-of-Work)">![Example of an Altcha frictionless captcha: a widget with a checked box, the text “Verified” and “Protected by ALTCHA”.](./images/altcha/altcha_frictionless.png)</ImageWrap>
+  <ImageWrap title="Code Captcha">![Example of an Altcha code captcha: the widget says “Verification required!” and shows a distorted code image, an “Enter code” field, audio and reload buttons and a blue “Verify” button.](./images/altcha/altcha_code.png)</ImageWrap>
 </ImagesLayout>
 <br />
 
@@ -278,11 +278,11 @@ Below are examples of extracting Altcha parameters needed to submit a solving ta
 
 5. Copy the parameters — these values should be used to create the task in CapMonster Cloud.
 
-![](./images/altcha/altcha_parameters.png)
+![Chrome DevTools, Network tab with numbered steps: search for “algorithm”, open the Widget file match, and in its Response find algorithm, challenge, maxnumber, salt and signature (framed in red) to pass into the task.](./images/altcha/altcha_parameters.png)
 
 > In general, after activating the captcha on the page, you need to analyze network requests and identify all interactions related to its operation. These actions are necessary to determine the parameters and understand the verification process. For example, the screenshot below shows a request named `altcha` containing all key parameters:
 
-![](./images/altcha/altcha_parameters1.png)
+![Chrome DevTools, Network tab, Preview of the “altcha” request: the JSON in a red frame has algorithm (SHA-...), challenge, maxnumber 100000, salt and signature, partly blurred.](./images/altcha/altcha_parameters1.png)
 
 After obtaining the required parameters, you need to pass them into the `metadata` object when creating a task in CapMonster Cloud. Example structure:
 
@@ -401,7 +401,7 @@ In some cases, submitting just the `number` parameter is enough to confirm the s
 
 For example:
 
-![](./images/altcha/altcha_base64.png)
+![DOM element: a hidden input with name “altcha” whose value is a long Base64 string (starting with eyJhbGdvcml0aG0i), underlined in red; it decodes to JSON with the validation data.](./images/altcha/altcha_base64.png)
 
 Decoding this value produces a JSON object containing the data used for captcha validation.
 

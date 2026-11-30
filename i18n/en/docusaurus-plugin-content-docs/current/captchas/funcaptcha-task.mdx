@@ -26,7 +26,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/funcaptcha/funcaptcha.png)
+![Example of a FunCaptcha: the prompt “Match the direction!” shows an animal figure, and the user rotates a second picture with left and right arrow buttons until its direction matches.](./images/funcaptcha/funcaptcha.png)
 
 :::warning **Attention!**
 * Use **your own proxies** to perform this task.
@@ -235,7 +235,7 @@ The `blob` parameter can be located in:
 
 * **HTML attributes**: e.g., `data-blob` or other `data-*` attributes.
 
-![](./images/funcaptcha/blob_html.png)
+![HTML of the FunCaptcha container div with id “funcaptcha”: the attribute “data-exchange-payload” is framed, and its long encoded value is the blob data.](./images/funcaptcha/blob_html.png)
 
 * **JSON API response**: returned after a user action (e.g., click or captcha request).
 
@@ -264,7 +264,7 @@ The `blob` parameter can be located in:
    Then open the **Network** tab and find a request like:
    `https://arkoselabs.example.com/fc/gt2/public_key/176068BF-9607-4799-B53D-366BE98E2B84`
 
-   ![](./images/funcaptcha/blob1.png)
+   ![Chrome DevTools, Network tab: a POST request to “arkoselabs...com/fc/gt2/public_key/\<public key\>” is selected and its Request URL is framed; the GUID after public_key/ is the FunCaptcha public key.](./images/funcaptcha/blob1.png)
 
 2. Block the loading of the captcha iframe to obtain a valid `blob`.
    To do this, press **Ctrl + Shift + P** (in Chromium browsers), type **Enable network request blocking**, enable request blocking, and add a pattern such as:
@@ -272,7 +272,7 @@ The `blob` parameter can be located in:
 
    After reloading the page, the frame will be blocked. Copy the value of the `blob` parameter and use it in your captcha-solving request.
 
-   ![](./images/funcaptcha/blob2.png)
+   ![Chrome DevTools, Network tab, Payload of the blocked “/fc/gt2/public_key/...” request: the “data(blob)” field is framed; “Network request blocking” is enabled with the pattern “/fc/gt2” labeled “Block the iframe loading”.](./images/funcaptcha/blob2.png)
 
 
 ## Automatic FunCaptcha solving with `data[blob]`

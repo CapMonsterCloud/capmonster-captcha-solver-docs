@@ -35,9 +35,9 @@ import McpNotice from '@site/src/components/McpNotice';
 Below are examples of reCAPTCHA v2 Enterprise variants supported by CapMonster Cloud:
 
 <ImagesLayout gap="16px" columns={3}>
-  <ImageWrap>![](./images/recaptcha-enterprise/recaptchaV2enterprise.png)</ImageWrap>
-  <ImageWrap>![](./images/recaptcha-enterprise/recaptchaV2enterprise_1.png)</ImageWrap>
-  <ImageWrap>![](./images/recaptcha-enterprise/recaptchaV2enterprise_2.png)</ImageWrap>
+  <ImageWrap>![Example of reCAPTCHA v2 Enterprise: a blue header “Select all squares with traffic lights”, a picture of a traffic light split into a grid, and a “SKIP” button.](./images/recaptcha-enterprise/recaptchaV2enterprise.png)</ImageWrap>
+  <ImageWrap>![Example of reCAPTCHA v2 Enterprise: a blue header “Select all images with chimneys”, a 3x3 grid of street photos and a “VERIFY” button.](./images/recaptcha-enterprise/recaptchaV2enterprise_1.png)</ImageWrap>
+  <ImageWrap>![Example of reCAPTCHA v2 Enterprise: a blue header “Select all squares with crosswalks”, a road photo split into a grid and a “SKIP” button.](./images/recaptcha-enterprise/recaptchaV2enterprise_2.png)</ImageWrap>
 </ImagesLayout>
 
 :::warning **Attention!**
@@ -332,11 +332,11 @@ https://api.capmonster.cloud/getTaskResult
 
 Public site key (sitekey). You can find the websiteKey in the **Elements**:
 
-![sitekeyEntpr](images/recaptcha-enterprise/sitekey-elements-entpr.png)
+![Chrome DevTools, Elements tab: a div with class “g-recaptcha” and the data-sitekey attribute (value starting with 6Lf26, partly blurred) framed in red; it is the websiteKey.](images/recaptcha-enterprise/sitekey-elements-entpr.png)
 
 Or in **Network** requests:
 
-![sitekeyEntpr1](images/recaptcha-enterprise/sitekey-network-entpr.png)
+![Chrome DevTools, Network tab, Headers: the request “anchor?ar=1&k=6Lf26...” is selected and the value after k= in the Request URL (www.google.com/recaptcha/enterprise/anchor) is framed in red; it is the sitekey.](images/recaptcha-enterprise/sitekey-network-entpr.png)
 
 ### Automatically
 

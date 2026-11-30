@@ -110,7 +110,7 @@ You can get the latest value at: [https://capmonster.cloud/api/useragent/actual]
 
 **TaskDefinition (inside metadata)**: task description identifier/type, e.g.: `/m/015qff` means "Click on traffic lights".
 
-![](./images/recaptcha-click/taskdefinition.png)
+![Chrome DevTools, Sources tab, file recaptcha\_\_en.js: a switch statement mapping task codes to text, e.g. case “/m/015qff” gives “Select all images with traffic lights”. This code is the TaskDefinition value.](./images/recaptcha-click/taskdefinition.png)
 
 **Task (inside metadata)**: additional metadata related to the task.
 
@@ -210,17 +210,17 @@ The process is similar to finding the websitekey for [ReCaptchaV2Task](https://d
 
 Find the URL in the element attributes:
 
-![imgUrl](images/recaptcha-click/img-url-elements.png)
+![Chrome DevTools Elements panel: an img tile of the reCAPTCHA grid with a hover tooltip; the “Current source” field, a https://www.google.com/recaptcha/api2/payload?p=... URL, is highlighted and is the image URL.](images/recaptcha-click/img-url-elements.png)
 
 You can also get the full image URL by right-clicking on the image and selecting **Open image in a new tab**. Then, copy the URL directly from the browser's address bar.
 
-![imgUrl1](images/recaptcha-click/recap-img-url.png)
+![reCAPTCHA “Select all squares with bicycles” grid with a right-click menu open; “Open image in new tab” is highlighted to get the full image URL.](images/recaptcha-click/recap-img-url.png)
 
 #### Task (inside metadata)
 
 Task description. Right-click on the task text and in **Developer Tools**, find the corresponding element in the page structure:
 
-![metadata](images/recaptcha-click/metadata.png)
+![Chrome DevTools Elements panel beside a reCAPTCHA task “Select all squares with motorcycles”: the div class rc-imageselect-desc-no-canonical with the strong text “motorcycles” is highlighted; this is the task text.](images/recaptcha-click/metadata.png)
 
 ### Automatically
 

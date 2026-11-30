@@ -19,7 +19,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 # shein
 
-![](../images/ComplexImageTask-Recognition/shein3.png)
+![Preview of a Shein click captcha: a photo of brown sneakers with three tilted icons on it, and a small row of reference icons under the picture; the icons must be matched and clicked in order.](../images/ComplexImageTask-Recognition/shein3.png)
 
 <PriceBlockWrap>
   <PriceBlock title="shein" captchaId="complex-rec_oocl_rotate_new" />
@@ -91,8 +91,8 @@ The request must contain a single image in base64 format.
 
     	Example task:
 
-    	![](../images/ComplexImageTask-Recognition/shein1.png)
-    	![](../images/ComplexImageTask-Recognition/shein2.png)
+    	![Shein captcha example 1: A photo with three icons overlaid (a document, a star, a thumbs-up); the bottom row shows the reference icons star outline, thumbs-up and document in the required order.](../images/ComplexImageTask-Recognition/shein1.png)
+    	![Shein captcha example 2: A photo with three icons overlaid (a document, a tag, a hand or glove shape); the bottom row shows the reference icons tag, thumbs-up and document in the required order.](../images/ComplexImageTask-Recognition/shein2.png)
 
     	**Response example**
     	```json
@@ -152,7 +152,7 @@ Images on pages can be represented either as a URL or already encoded in Base64 
 1. Open your website where the captcha is displayed in the browser.  
 2. Right-click the captcha element and select **Inspect**.
 
-![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
+![Chrome DevTools Elements panel: the captcha img element has a src of “data:image/gif;base64,...”; the Current source value in the hover tooltip is outlined in red and is the Base64 string to copy.](../images/ComplexImageTask-Recognition/base64.png)
 
 ## Use the SDK library
 

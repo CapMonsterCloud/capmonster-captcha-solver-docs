@@ -28,7 +28,7 @@ import McpNotice from '@site/src/components/McpNotice';
 
 <McpNotice />
 
-![](./images/friendly-task/friendly.png)
+![Friendly Captcha widget: a checkbox labelled “I am human” with a “Friendly Captcha” link in the corner.](./images/friendly-task/friendly.png)
 
 :::warning **Attention!**
 CapMonster Cloud uses built-in proxies by default — their cost is already included in the service. You only need to specify your own proxies in cases where the website does not accept the token or access to the built-in services is restricted.
@@ -267,13 +267,13 @@ The obtained token value should be inserted into the corresponding field:
 
 - For **V1**, this parameter can be found in network requests by filtering them with the keywords `sitekey` or `puzzle?sitekey=`:
 
-![](./images/friendly-task/sitekey.png) 
+![DevTools Network, Headers tab: the request “puzzle?sitekey=FCMSPL...” is selected and the sitekey value in the Request URL is underlined; this is the Friendly Captcha V1 sitekey.](./images/friendly-task/sitekey.png) 
 
 ---
 
 - For **V2**, use search with the keywords `sitekey` or `data-sitekey` in network requests or in the page source elements:
 
-![](./images/friendly-task/sitekey1.png) 
+![DevTools Elements tab with “sitekey” typed in the search box: a div with class “frc-captcha” has the data-sitekey attribute highlighted (value starts with FCMGEMUD2M5); this is the V2 sitekey.](./images/friendly-task/sitekey1.png) 
 
 ## How to determine Friendly Captcha version
 
@@ -291,7 +291,7 @@ widget.module.min.js
 
 or if `puzzle?sitekey=` appears in network requests:
 
-![](./images/friendly-task/v1.png)
+![DevTools Network list with a “puzzle?sitekey=” request highlighted by a red frame; its presence indicates Friendly Captcha V1.](./images/friendly-task/v1.png)
 
 **To determine the client version, you need to:**
 
@@ -299,7 +299,7 @@ or if `puzzle?sitekey=` appears in network requests:
 
 2. Find the `x-frc-client` header:
 
-![](./images/friendly-task/v1-1.png)
+![DevTools request headers: an arrow from the “puzzle?sitekey=” request points to the “X-Frc-Client” header with the value “js-0.9.14”, which is the client version.](./images/friendly-task/v1-1.png)
 
 The header contains the Friendly Captcha client version used on the site:
 
@@ -329,11 +329,11 @@ This link must be passed into the `apiGetLib` parameter when creating a task.
 
 If `site.min.js` is loaded on the site, it means **Friendly Captcha V2** is used.
 
-![](./images/friendly-task/v2.png)
+![DevTools Network list with the “site.min.js?ver=...” request highlighted by a red frame; its presence indicates Friendly Captcha V2.](./images/friendly-task/v2.png)
 
 Pass the `site.min.js` URL into the `apiGetLib` parameter when creating a task:
 
-![](./images/friendly-task/v2-1.png)
+![DevTools Network, Headers tab of the “site.min.js” request: the Request URL ending in .../friendly-captcha/public/vendor/v2/site.min.js is highlighted; this URL goes into the apiGetLib parameter.](./images/friendly-task/v2-1.png)
 
 ### Automatic detection of Friendly Captcha version
 

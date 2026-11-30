@@ -33,14 +33,14 @@ import McpNotice from '@site/src/components/McpNotice';
 Below are examples of Yidun task types currently supported by CapMonster Cloud:
 
 <ImagesLayout gap="16px" columns={4}>
-  <ImageWrap title="Jigsaw">![](./images/yidun-task/jigsaw.png)</ImageWrap>
-  <ImageWrap title="Jigsaw (slide_trajectory)">![](./images/yidun-task/jigsaw-slide_trajectory.png)</ImageWrap>
-  <ImageWrap title="Picture-click">![](./images/yidun-task/picture-click.png)</ImageWrap>
-  <ImageWrap title="Avoid">![](./images/yidun-task/avoid.png)</ImageWrap>
-  <ImageWrap title="Icon-click">![](./images/yidun-task/icon-click.png)</ImageWrap>
-  <ImageWrap title="Inference">![](./images/yidun-task/inference.png)</ImageWrap>
-  <ImageWrap title="Sense">![](./images/yidun-task/sense.png)</ImageWrap>
-  <ImageWrap title="Space-inference">![](./images/yidun-task/space-inference.png)</ImageWrap>
+  <ImageWrap title="Jigsaw">![Example of a Yidun Jigsaw captcha: a harbour photo with a puzzle-piece gap at the top right and a piece at the left; the Chinese prompt says to drag the slider right to fill the puzzle.](./images/yidun-task/jigsaw.png)</ImageWrap>
+  <ImageWrap title="Jigsaw (slide_trajectory)">![Example of a Yidun Jigsaw (slide_trajectory) captcha: a landscape with three hammer icons above a hilly field and a slider bar below; the Chinese prompt says to drag the slider right to complete the puzzle.](./images/yidun-task/jigsaw-slide_trajectory.png)</ImageWrap>
+  <ImageWrap title="Picture-click">![Example of a Yidun Picture-click captcha: a harbour photo with four Chinese characters scattered on it; the Chinese prompt asks to click three of them in a given order.](./images/yidun-task/picture-click.png)</ImageWrap>
+  <ImageWrap title="Avoid">![Example of a Yidun Avoid captcha: a harbour photo with dark obstacle icons; the Chinese prompt says to drag the white ball at the bottom left while avoiding the obstacles, with a wheel icon shown.](./images/yidun-task/avoid.png)</ImageWrap>
+  <ImageWrap title="Icon-click">![Example of a Yidun Icon-click captcha: a harbour photo with several scattered icons; the prompt asks to click, in order, three icons shown below (an iron, a tag and a Windows logo).](./images/yidun-task/icon-click.png)</ImageWrap>
+  <ImageWrap title="Inference">![Example of a Yidun Inference captcha: a harbour photo split into a 4 by 2 grid of tiles; the Chinese prompt says to drag to swap 2 tiles to restore the picture.](./images/yidun-task/inference.png)</ImageWrap>
+  <ImageWrap title="Sense">![Example of a Yidun Sense captcha: a form with two input fields and a green button reading “verification successful” in Chinese.](./images/yidun-task/sense.png)</ImageWrap>
+  <ImageWrap title="Space-inference">![Example of a Yidun Space-inference captcha: 3D letters k, m, x, r and X in different colors; the Chinese prompt says to click the lowercase x that has the same color as the capital K.](./images/yidun-task/space-inference.png)</ImageWrap>
 </ImagesLayout>
 
 :::warning **Attention!**
@@ -286,15 +286,15 @@ If you find the `challenge`, `hcg`, and `hct` parameters in network requests on 
 
 Open *Developer Tools*, activate the captcha, go to the **Network** tab, and find a request that starts with `get?referer=` or `check?referer=`. The value of *referer* is your `websiteURL`.
 
-![](./images/yidun-task/websiteurl.png)
+![Chrome DevTools, Network tab: the request “get?referer=https%3A%2F%2Fid.grow...” is selected; the referer value in the Request URL is underlined in red, and it is the websiteURL.](./images/yidun-task/websiteurl.png)
 
 Sometimes, the `referer` is URL-encoded, such as: *https%3A%2F%2Fid.example.com%2F*. To decode it into a readable address, you can use the browser console:
 
-![](./images/yidun-task/decode-websiteurl.png)
+![Browser console: decodeURIComponent(“https%3A%2F%2Fid.example.com%2F”) returns “https://id.example.com/”, which is underlined in red as the decoded websiteURL.](./images/yidun-task/decode-websiteurl.png)
 
 The value of *id* is the `websiteKey`.
 
-![](./images/yidun-task/websitekey.png)
+![Chrome DevTools, Network tab: the request “get?referer=...” is selected and the id= parameter value in the Request URL is framed in red; this id is the websiteKey.](./images/yidun-task/websitekey.png)
 
 ---
 
@@ -302,7 +302,7 @@ The value of *id* is the `websiteKey`.
 
 `websiteURL`, `websiteKey`, and `yidunApiServerSubdomain` can be found the same way as regular Yidun captcha - in requests starting with `get?referer=` or `check?referer=`
 
-![](./images/yidun-task/business_yidun2.png)
+![Chrome DevTools, Network tab: the “getconf?referer=...” request is selected; the host of the Request URL, the referer value and the id= value are framed in red as the websiteURL, websiteKey and API subdomain parameters.](./images/yidun-task/business_yidun2.png)
 
 ---
 
@@ -311,7 +311,7 @@ The value of *id* is the `websiteKey`.
 This is the path to the JavaScript file responsible for loading the captcha on the page.
 You can find it in the network tab - it’s usually named something like `load.min.js`.
 
-![](./images/yidun-task/business_yidun.png)
+![Chrome DevTools, Network tab, Headers: the request “load.min.js” is selected and its Request URL ending in /static/load.min.js is framed in red.](./images/yidun-task/business_yidun.png)
 
 ---
 
@@ -319,7 +319,7 @@ You can find it in the network tab - it’s usually named something like `load.m
 
 All these parameters can be found in network requests. Typically, the relevant request starts with `cscPreprocess?reflushCode=`.
 
-![](./images/yidun-task/business_yidun1.png)
+![Chrome DevTools, Network tab, Preview of the “cscPreprocess?reflushCode=...” response: the fields “challenge”, “hcg” and “hct” are underlined in red.](./images/yidun-task/business_yidun1.png)
 
 ## Use the SDK library
 
