@@ -56,7 +56,6 @@ const CATEGORY_META = {
   extension:           { label: 'Browser extension',order: 7 },
   faq:                 { label: 'Optional',         order: 90 },
   bonuses:             { label: 'Optional',         order: 91 },
-  news:                { label: 'Optional',         order: 92 },
 };
 
 // Order of pages inside a section follows the site menu: `sidebar_position` of a page and `position` of a folder's
@@ -66,6 +65,11 @@ const CATEGORY_META = {
 const FOLDER_POSITION_OVERRIDES = {
   'captchas/compleximage': 900,
 };
+
+// Pages that stay out of the text files (llms.txt, llms-full.txt, per-page .txt): paths relative to the docs root,
+// without the extension, the same in every locale. "news" is a feed drawn by a component, so it has no text of its own.
+// verify-llms.mjs keeps the same list.
+const EXCLUDE_PAGES = new Set(['news']);
 
 // Skip these paths entirely
 const EXCLUDE_PATTERNS = [
@@ -246,6 +250,8 @@ const { values } = parseArgs({
     'site-url': { type: 'string',  default: SITE_URL },
     'no-prices': { type: 'boolean', default: false },
     'no-remote-prompts': { type: 'boolean', default: false },
+    'no-spec': { type: 'boolean', default: false },
+    'allow-missing-alt': { type: 'boolean', default: false },
     verbose:    { type: 'boolean', default: false },
     help:       { type: 'boolean', short: 'h', default: false },
   },
@@ -261,6 +267,8 @@ Options:
   --site-url=<url>      Override site URL
   --no-prices           Do not fetch prices for <PriceBlock/> (offline / deterministic output)
   --no-remote-prompts   Do not fetch <RemotePrompt/> texts (the .txt then carries the link only)
+  --no-spec             Do not fetch the API spec (the .txt then has no schema links)
+  --allow-missing-alt   Do not fail on images without alt text (English only; for a local draft)
   --verbose             Print each processed file
   --help                Show this help
 `);
@@ -431,7 +439,8 @@ function mdxToMarkdown(content, ctx) {
     const text = indent
       ? m.split('\n').map((l, j) => (j === 0 ? l : l.replace(new RegExp(`^[ \\t]{0,${indent}}`), ''))).join('\n')
       : m;
-    const token = STASH(text);
+    // A closing fence indented deeper than the opening one (a slip in the source) would not close the block.
+    const token = STASH(text.replace(/\n[ \t]+(`{3,})$/, '\n$1'));
     fences.add(Number(token.match(/\d+/)[0]));
     return token;
   });
@@ -604,6 +613,13 @@ function mdxToMarkdown(content, ctx) {
   // --- Restore stashed code blocks ----------------------------------
   // A fence that is still indented 4+ spaces would be an indented code block, not a fence: move it to column 0.
   // A fence indented 1-3 spaces (list continuation) stays, and its lines get the same indent back.
+  // A fence inside a blockquote (admonition body) gets the "> " prefix on every line, not only the first.
+  result = result.replace(/^((?:[ \t]*>[ \t]?)+)\x00STASH_(\d+)\x00[ \t]*$/gm, (m, quote, i) => {
+    const text = stash[Number(i)];
+    if (!fences.has(Number(i))) return m;
+    const prefix = quote.replace(/[ \t]+$/, '') + ' ';
+    return text.split('\n').map((l) => (l ? prefix + l : prefix.trimEnd())).join('\n');
+  });
   result = result.replace(/^([ \t]*)\x00STASH_(\d+)\x00[ \t]*$/gm, (m, indent, i) => {
     const text = stash[Number(i)];
     if (!fences.has(Number(i)) || !indent) return m;
@@ -727,6 +743,37 @@ function fixDocLinks(content, { siteUrl, urlPrefix, sourceFileRel, pageUrl, know
   return content;
 }
 
+// --- API SPEC SCHEMAS ------------------------------------------------
+// A page of a task type points to that type's schema in the OpenAPI spec, so an agent takes exact field names and
+// "required" from the contract instead of guessing from examples. The type is read from the "type" of the page's
+// request examples; a link is written only for names the spec really has (the spec is fetched once per build).
+const SPEC_URL = 'https://api.capmonster.cloud/openapi.json';
+const SPEC_LINE_PREFIX = 'Schema in the API spec:';
+const specSchemaUrl = (name) => `${SPEC_URL}#/components/schemas/${name}`;
+async function fetchSpecSchemas() {
+  try {
+    const res = await fetch(SPEC_URL, { signal: AbortSignal.timeout(PRICES_TIMEOUT_MS) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const names = Object.keys((await res.json())?.components?.schemas || {});
+    if (names.length === 0) throw new Error('no schemas');
+    console.log(`Fetched ${names.length} schemas from the API spec`);
+    return new Set(names);
+  } catch (e) {
+    console.log(`WARN: API spec unavailable (${e.message}); the .txt files will have no schema links`);
+    return null;
+  }
+}
+/** Task type names of a page's request examples that have a schema in the spec ("type": "TurnstileTask"). */
+function specSchemasOf(content, schemas) {
+  if (!schemas) return [];
+  const out = [];
+  for (const m of content.matchAll(/"type"\s*:\s*"([A-Za-z0-9]+)"/g)) {
+    const name = fixTaskTypeNames(m[1]);
+    if (name.endsWith('Task') && name !== 'Task' && schemas.has(name) && !out.includes(name)) out.push(name);
+  }
+  return out.slice(0, 4);
+}
+
 // --- FILE WALK --------------------------------------------------------
 
 async function walkDocs(rootDir) {
@@ -739,6 +786,7 @@ async function walkDocs(rootDir) {
       const rel = path.relative(rootDir, full).replace(/\\/g, '/');
 
       if (EXCLUDE_PATTERNS.some((p) => p.test(rel))) continue;
+      if (EXCLUDE_PAGES.has(rel.replace(/\.(md|mdx)$/i, ''))) continue;
 
       if (entry.isDirectory()) {
         await recurse(full);
@@ -881,6 +929,27 @@ function compareSortKeys(a, b) {
   return a.length - b.length;
 }
 
+// Pictures that are only decoration (small icons next to headings and links): empty alt is right for a screen reader
+// and there is nothing to say to an agent. Listed here, not marked in the MDX: a marker inside a heading would
+// become part of the heading text and change its anchor.
+const DECORATIVE_IMAGES = new Set([
+  'Aspose.Words.bbd9194a-7e5f-4818-92e0-dfa2931e5a81.001.png', // api/block-reason: icon before a heading
+  'Aspose.Words.bbd9194a-7e5f-4818-92e0-dfa2931e5a81.003.png',
+  'Aspose.Words.bbd9194a-7e5f-4818-92e0-dfa2931e5a81.004.png',
+  'Aspose.Words.99efaca6-356f-455c-b8b5-a03b46d29ad6.001.png', // external-services: icons next to the installer link
+  'Aspose.Words.99efaca6-356f-455c-b8b5-a03b46d29ad6.002.png',
+]);
+
+/** Images with empty alt text in a page source, not counting code, comments and the decorative ones above. */
+function countImagesWithoutAlt(content) {
+  const text = content.replace(/```[\s\S]*?```/g, '').replace(/\{\/\*[\s\S]*?\*\/\}|<!--[\s\S]*?-->/g, '');
+  let n = 0;
+  for (const m of text.matchAll(/!\[\s*\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)/g)) {
+    if (!DECORATIVE_IMAGES.has(m[1].split('/').pop())) n++;
+  }
+  return n;
+}
+
 async function main() {
   const rootDir = path.resolve(cfg.docsDir);
   console.log(`Reading docs from: ${path.relative(process.cwd(), rootDir) || '.'}`);
@@ -907,6 +976,7 @@ async function main() {
     text: COMPONENT_TEXT[values.locale] || COMPONENT_TEXT.en,
     prices: values['no-prices'] ? null : await fetchPrices(),
     prompts: values['no-remote-prompts'] ? null : await fetchRemotePrompts(promptUrls),
+    specSchemas: values['no-spec'] ? null : await fetchSpecSchemas(),
     // page URL on purpose: fixDocLinks() rewrites it to the .txt URL like any other doc link
     mcpUrl: `${siteUrl}${cfg.urlPrefix}/mcp/`,
   };
@@ -924,7 +994,7 @@ async function main() {
         continue;
       }
 
-      const imagesWithoutAlt = (content.replace(/```[\s\S]*?```/g, '').match(/!\[\s*\]\(/g) || []).length;
+      const imagesWithoutAlt = countImagesWithoutAlt(content);
       if (imagesWithoutAlt) noAlt.set(path.relative(rootDir, file).replace(/\\/g, '/'), imagesWithoutAlt);
       const markdown = rewriteUserAgentPlaceholder(mdxToMarkdown(content, ctx), values.locale);
       const baseName = path.basename(file, path.extname(file));
@@ -948,6 +1018,7 @@ async function main() {
         file: path.relative(rootDir, file).replace(/\\/g, '/'),
         url, title, description,
         category: cat, position,
+        specSchemas: specSchemasOf(content, ctx.specSchemas),
         markdown,
         uaLegend: markdown.includes(UA_MARKER),
         content: null, // filled below, once every page URL is known
@@ -991,10 +1062,19 @@ async function main() {
   if (unknown.length) console.warn(`WARN: not in CATEGORY_META (sorted with order 50, label from the name): ${unknown.join(', ')}`);
 
   console.log(`Processed ${pages.length} pages`);
-  if (noAlt.size) {
+  // Every picture of the English pages needs alt text (the .txt prints it as [Image: ...]; screen readers read it).
+  // A purely decorative picture goes into DECORATIVE_IMAGES. Other locales are not checked.
+  if (noAlt.size && values.locale === 'en') {
     const total = [...noAlt.values()].reduce((a, b) => a + b, 0);
-    console.log(`NOTE: ${total} image(s) on ${noAlt.size} page(s) have no alt text; agents get nothing for them (add alt, task K6)`);
-    if (values.verbose) for (const [f, n] of noAlt) console.log(`   ${n} x ${f}`);
+    const list = [...noAlt].map(([f, n]) => `   ${n} x ${f}`).join('\n');
+    if (values['allow-missing-alt']) {
+      console.log(`WARN: ${total} image(s) on ${noAlt.size} page(s) have no alt text (--allow-missing-alt)\n${list}`);
+    } else {
+      console.error(`\nERROR: ${total} image(s) on ${noAlt.size} page(s) have no alt text:\n${list}`);
+      console.error('Describe what the picture shows for the instruction next to it: ![what it shows](path).');
+      console.error('A purely decorative icon: add its file name to DECORATIVE_IMAGES. Local draft: --allow-missing-alt.');
+      process.exit(1);
+    }
   }
 
   // --- llms.txt ------------------------------------------------------
@@ -1049,6 +1129,7 @@ async function main() {
         SEP,
         `URL: ${p.url.replace(/\/+$/, '')}.txt`,
         `Title: ${p.title}`,
+        ...p.specSchemas.map((n) => `${SPEC_LINE_PREFIX} ${specSchemaUrl(n)}`),
         `Source: ${p.file}`,
         SEP,
         '',
@@ -1084,6 +1165,7 @@ async function main() {
       '',
       `URL: ${p.url}`,
       ...(p.description ? [`> ${p.description}`, ''] : []),
+      ...(p.specSchemas.length ? [...p.specSchemas.map((n) => `${SPEC_LINE_PREFIX} ${specSchemaUrl(n)}`), ''] : []),
       '',
       ...agentBlockPage,
       '',
