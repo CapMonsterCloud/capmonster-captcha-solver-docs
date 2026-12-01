@@ -26,6 +26,10 @@
  *      every file carries the Agent Instructions block (same text everywhere, at most 8 lines, SDK
  *      package names, API key variable, links resolve, no frequently changing facts, never in the HTML);
  *      no outdated task type names (NoCaptchaTask, reCAPTCHAV2Task) in titles and descriptions.
+ *   7. "Schema in the API spec:" lines (page of a task type -> its schema in /openapi.json): well-formed,
+ *      before the Agent Instructions block.
+ *   8. Structure of the text (reported as warnings; --strict-structure turns them into failures): a heading
+ *      with nothing under it, and a line ending with ":" that nothing follows (usually a lost picture).
  */
 
 import fs from 'node:fs/promises';
@@ -42,6 +46,7 @@ const { values } = parseArgs({
   options: {
     build:  { type: 'string', default: 'build' },
     locale: { type: 'string', default: 'en' },
+    'strict-structure': { type: 'boolean', default: false },
   },
 });
 
@@ -66,6 +71,9 @@ const UA_PLACEHOLDER_RE = /userAgentPlaceholder/i;
 const UA_MARKER = '<CURRENT_USER_AGENT>';
 const UA_SOURCE_URL = 'https://capmonster.cloud/api/useragent/actual';
 const AGENT_BLOCK = '**Agent Instructions**';
+// Keep in sync with scripts/generate-llms.mjs (SPEC_URL, SPEC_LINE_PREFIX)
+const SPEC_LINE_PREFIX = 'Schema in the API spec:';
+const SPEC_LINE_RE = /^Schema in the API spec: https:\/\/api\.capmonster\.cloud\/openapi\.json#\/components\/schemas\/[A-Za-z0-9]+Task$/;
 // What generate-llms.mjs writes for a <RemotePrompt/> (COMPONENT_TEXT.promptIntro): the text, or only the link.
 const PROMPT_INTRO = { en: 'Prompt for the AI agent', ru: 'Промпт для ИИ-агента' }[values.locale] || 'Prompt for the AI agent';
 // Task type names the API no longer uses (titles and descriptions used to show them); the right one is RecaptchaV2Task.
@@ -140,13 +148,16 @@ async function walk(dir, pred) {
   return out;
 }
 
+// Pages left out of the text files on purpose; generate-llms.mjs keeps the same list.
+const EXCLUDE_PAGES = new Set(['news']);
+
 /** Publishable source docs without llms_description (a hint to write one; not a failure). */
 async function docsWithoutLlmsDescription(rootDir) {
   const files = await walk(rootDir, (f) => /\.(md|mdx)$/i.test(f));
   const out = [];
   for (const f of files) {
     const rel = path.relative(rootDir, f).replace(/\\/g, '/');
-    if (/(^|\/)_/.test(rel)) continue;
+    if (/(^|\/)_/.test(rel) || EXCLUDE_PAGES.has(rel.replace(/\.(md|mdx)$/i, ''))) continue;
     const raw = (await fs.readFile(f, 'utf-8')).replace(/^\uFEFF/, '');
     const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     if (!fm || /^draft:\s*true\s*$/m.test(fm[1])) continue;
@@ -161,7 +172,7 @@ async function countRemotePrompts(rootDir) {
   let n = 0;
   for (const f of files) {
     const rel = path.relative(rootDir, f).replace(/\\/g, '/');
-    if (/(^|\/)_/.test(rel)) continue;
+    if (/(^|\/)_/.test(rel) || EXCLUDE_PAGES.has(rel.replace(/\.(md|mdx)$/i, ''))) continue;
     const raw = (await fs.readFile(f, 'utf-8')).replace(/^\uFEFF/, '');
     if (/^---\r?\n[\s\S]*?^draft:\s*true\s*$[\s\S]*?\r?\n---/m.test(raw)) continue;
     const text = raw.replace(/```[\s\S]*?```/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/<!--[\s\S]*?-->/g, '');
@@ -175,13 +186,61 @@ async function countSourceDocs(rootDir) {
   let n = 0;
   for (const f of files) {
     const rel = path.relative(rootDir, f).replace(/\\/g, '/');
-    if (/(^|\/)_/.test(rel)) continue;
+    if (/(^|\/)_/.test(rel) || EXCLUDE_PAGES.has(rel.replace(/\.(md|mdx)$/i, ''))) continue;
     // Strip BOM like the generator does - 17 English sources carry one.
     const raw = (await fs.readFile(f, 'utf-8')).replace(/^\uFEFF/, '');
     if (/^---\r?\n[\s\S]*?^draft:\s*true\s*$[\s\S]*?\r?\n---/m.test(raw)) continue;
     n++;
   }
   return n;
+}
+
+/**
+ * Code fences read the way CommonMark reads them (up to 3 spaces of indent, a closing fence has no info string).
+ * Returns a description of the first problem: a block that never closes, or an opening fence with an info string
+ * inside an open block (the previous block swallowed it, so every block after it is inverted).
+ */
+function fenceProblem(txt) {
+  let open = null;
+  const lines = txt.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].replace(/^(?: {0,3}>)+ ?/, '');
+    if (!open) {
+      const m = l.match(/^ {0,3}(`{3,})([^`]*)$/);
+      if (m) open = { len: m[1].length, line: i + 1 };
+    } else if (new RegExp(`^ {0,3}\`{${open.len},}\\s*$`).test(l)) {
+      open = null;
+    } else if (/^ {0,3}`{3,}\S/.test(l)) {
+      return `line ${i + 1}: a code fence opens inside the block that started on line ${open.line} (that block never closed)`;
+    }
+  }
+  return open ? `the code block that starts on line ${open.line} never closes` : null;
+}
+
+/**
+ * Places where the text breaks off. Code blocks count as content (replaced by a marker line).
+ * - empty heading: a heading followed by a heading of the same or a higher level, a rule, or the end;
+ * - dangling colon: a line of prose ending with ":" followed by a rule or the end. A heading after it is normal:
+ *   a details block is a sub-heading in the text ("You can use this code:" then "#### Show code").
+ */
+function structureIssues(txt) {
+  const lines = txt.replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, '@@CODE@@').split('\n');
+  const empty = [];
+  const dangling = [];
+  for (let i = 0; i < lines.length; i++) {
+    const h = lines[i].match(/^(#{2,6}) (.*)$/);
+    const isProse = !h && lines[i].trimEnd().endsWith(':') && !lines[i].startsWith('>') && !lines[i].startsWith('|');
+    if (!h && !isProse) continue;
+    let j = i + 1;
+    // a heading may be followed by a rule (---) and then its content; a line ending with ":" may not
+    while (j < lines.length && (!lines[j].trim() || (h && /^---+\s*$/.test(lines[j])))) j++;
+    const next = lines[j];
+    const nh = next && next.match(/^(#{1,6}) /);
+    const breaksOff = next === undefined || /^---+\s*$/.test(next) || /^={5,}\s*$/.test(next);
+    if (h && (breaksOff || (nh && nh[1].length <= h[1].length))) empty.push(lines[i].trim());
+    if (isProse && breaksOff) dangling.push(lines[i].trim().slice(0, 70));
+  }
+  return { empty, dangling };
 }
 
 async function main() {
@@ -219,6 +278,9 @@ async function main() {
   let bodyLinks = 0;
   let pagesWithPrice = 0;
   let promptsFound = 0;
+  let pagesWithSpec = 0;
+  const emptyHeadings = [];
+  const danglingColons = [];
   let promptsInlined = 0;
 
   for (const f of txtFiles) {
@@ -264,8 +326,23 @@ async function main() {
     if (rootLink) fail(`${rel}: link from the site root without a host: ${rootLink[0]}`);
     const indentedFence = txt.replace(/^`{3,}[^\n]*\n[\s\S]*?^`{3,}[ \t]*$/gm, '').match(/^ {4,}```.*$/m);
     if (indentedFence) fail(`${rel}: code fence indented 4+ spaces (reads as an indented code block): ${indentedFence[0].trim()}`);
+    const fenceIssue = fenceProblem(txt);
+    if (fenceIssue) fail(`${rel}: broken code fence: ${fenceIssue}`);
     promptsFound += (txt.match(new RegExp(`^${escapeRe(PROMPT_INTRO)}(?: \\(|:)`, 'gm')) || []).length;
     promptsInlined += (txt.match(new RegExp(`^${escapeRe(PROMPT_INTRO)} \\(`, 'gm')) || []).length;
+
+    // 7. schema link lines
+    const specLines = txt.split('\n').filter((l) => l.startsWith(SPEC_LINE_PREFIX));
+    for (const l of specLines) if (!SPEC_LINE_RE.test(l)) fail(`${rel}: malformed schema line: ${l.slice(0, 120)}`);
+    if (specLines.length) {
+      pagesWithSpec++;
+      if (txt.indexOf(specLines[0]) > txt.indexOf(AGENT_BLOCK)) fail(`${rel}: schema line must come before the Agent Instructions block`);
+    }
+
+    // 8. structure
+    const issues = structureIssues(txt);
+    for (const h of issues.empty) emptyHeadings.push(`${rel}: ${h}`);
+    for (const d of issues.dangling) danglingColons.push(`${rel}: ${d}`);
 
     // 6. agent-facing text
     checkAgentText(txt, rel);
@@ -288,6 +365,13 @@ async function main() {
   if (promptsFound < srcPrompts) fail(`${srcPrompts} <RemotePrompt/> in the sources but only ${promptsFound} in the .txt files (a prompt tab would be empty)`);
   else if (promptsInlined < srcPrompts) warn(`${srcPrompts - promptsInlined} of ${srcPrompts} prompt(s) are only a link in the .txt (the raw GitHub file was unavailable during the build)`);
 
+  // 8b. structure report
+  for (const [list, what] of [[emptyHeadings, 'heading(s) with nothing under them'], [danglingColons, 'line(s) ending with ":" that nothing follows']]) {
+    if (!list.length) continue;
+    const msg = `${list.length} ${what}: ${list.slice(0, 4).join(' | ')}${list.length > 4 ? ' | ...' : ''}`;
+    if (values['strict-structure']) fail(msg); else warn(msg);
+  }
+
   // llms_description: the agent-facing one-liner of each page (K5). A reminder, not a failure.
   const noLlmsDesc = await docsWithoutLlmsDescription(path.resolve(cfg.docsDir));
   if (noLlmsDesc.length)
@@ -301,7 +385,7 @@ async function main() {
   // --- report
   console.log(
     `Checked ${txtFiles.length} per-page .txt files, ${linked} llms.txt links, ${bodyLinks} in-body links, ` +
-    `${srcCount} source docs, ${pagesWithPrice} pages with prices, ${promptsInlined}/${srcPrompts} prompts inlined`
+    `${srcCount} source docs, ${pagesWithPrice} pages with prices, ${promptsInlined}/${srcPrompts} prompts inlined, ${pagesWithSpec} pages with a schema link`
   );
   for (const w of warnings) console.warn(`WARN: ${w}`);
   if (problems.length) {
