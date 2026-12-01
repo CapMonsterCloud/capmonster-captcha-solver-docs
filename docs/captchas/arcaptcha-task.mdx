@@ -146,3 +146,208 @@ ARCaptcha — это капча, ориентированная на конфи�
 5. Найдите значение параметра `site_key` в URL запроса или проверьте HTML на наличие конфигурации виджета ARCaptcha.
 
 Также можно поискать в исходном коде страницы `site_key` или `sitekey` в тегах скриптов или коде инициализации виджета.
+
+## Используйте библиотеку SDK
+
+<Tabs className="full-width-tabs filled-tabs request-tabs" groupId="captcha-type">
+
+  <TabItem value="python" label="Python" default className="method-panel">
+<details>
+      <summary>Показать код</summary>
+```python
+# https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
+
+import asyncio
+
+from capmonstercloudclient import CapMonsterClient, ClientOptions
+from capmonstercloudclient.requests import ArCaptchaRequest
+
+API_KEY = "YOUR_API_KEY"  # Укажите ваш API-ключ CapMonster Cloud
+
+
+async def solve_arcaptcha():
+    client = CapMonsterClient(
+        options=ClientOptions(api_key=API_KEY)
+    )
+
+    arcaptcha_request = ArCaptchaRequest(
+        websiteUrl="https://yourwebsite.com/page-with-arcaptcha",
+        websiteKey="your-website-key",
+        isInvisible=False,
+        userAgent="userAgentPlaceholder",
+    )
+
+    # При необходимости можно проверить баланс
+    balance = await client.get_balance()
+    print("Balance:", balance)
+
+    result = await client.solve_captcha(arcaptcha_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_arcaptcha())
+```
+</details>
+  </TabItem>
+
+  <TabItem value="csharp" label="C#" className="method-panel">
+
+<details>
+      <summary>Показать код</summary>
+```csharp
+// https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver
+
+using System;
+using System.Threading.Tasks;
+using Zennolab.CapMonsterCloud;
+using Zennolab.CapMonsterCloud.Requests;
+
+class Program
+{
+    static async Task Main(string[] args)
+    {
+        // Укажите ваш API-ключ CapMonster Cloud
+        var clientOptions = new ClientOptions
+        {
+            ClientKey = "YOUR_API_KEY"
+        };
+
+        var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
+
+        var arcaptchaRequest = new ArCaptchaTaskRequest
+        {
+            WebsiteUrl = "https://yourwebsite.com/page-with-arcaptcha",
+            WebsiteKey = "your-website-key",
+            IsInvisible = false,
+            UserAgent = "userAgentPlaceholder"
+        };
+
+        // При необходимости можно проверить баланс
+        var balance = await cmCloudClient.GetBalanceAsync();
+        Console.WriteLine("Balance: " + balance);
+
+        var arcaptchaResult = await cmCloudClient.SolveAsync(arcaptchaRequest);
+        Console.WriteLine("Solution: " + arcaptchaResult.Solution.Value);
+    }
+}
+```
+</details>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>Показать код</summary>
+
+Для Rust используйте официальный SDK: [crates.io](https://crates.io/crates/capmonstercloud-client) и [Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver).
+
+```rust
+// https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+
+use capmonstercloud_client::requests::{ArCaptchaRequest};
+use capmonstercloud_client::{CapMonsterClient, ClientOptions};
+
+#[tokio::main]
+async fn main() -> capmonstercloud_client::Result<()> {
+    // Укажите ваш API-ключ CapMonster Cloud
+    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+
+    let request = ArCaptchaRequest::new(
+        "https://yourwebsite.com/page-with-arcaptcha",
+        "your-website-key",
+    )
+    .with_is_invisible(false)
+    .with_user_agent("userAgentPlaceholder");
+
+    let solution = client.solve_captcha(&request).await?;
+    println!("Solution: {solution}");
+    Ok(())
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="go" label="Go" className="method-panel">
+    <details>
+      <summary>Показать код</summary>
+
+Для Go используйте официальный SDK: [Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver).
+
+```go
+// https://github.com/CapMonsterCloud/capmonster-go-captcha-solver
+
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
+)
+
+func main() {
+	ctx := context.Background()
+
+	// Укажите ваш API-ключ CapMonster Cloud
+	client := capmonster.New("YOUR_API_KEY")
+
+	// При необходимости можно проверить баланс
+	balance, err := client.GetBalance(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("Balance: %.4f USD\n", balance)
+
+	request := capmonster.ArCaptchaRequest{
+		WebsiteURL:  "https://yourwebsite.com/page-with-arcaptcha",
+		WebsiteKey:  "your-website-key",
+		IsInvisible: capmonster.Bool(false),
+		UserAgent:   "userAgentPlaceholder",
+	}
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="php" label="PHP" className="method-panel">
+    <details>
+      <summary>Показать код</summary>
+
+Для PHP используйте официальный SDK: [Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver). Нужен PHP 8.1+ с расширениями `curl` и `json`. Установите SDK через Composer: `composer require capmonstercloud/capmonster-client`.
+
+```php
+<?php
+
+// https://github.com/CapMonsterCloud/capmonster-php-captcha-solver
+
+require 'vendor/autoload.php';
+
+use CapMonsterCloud\CapMonsterClient;
+use CapMonsterCloud\ClientOptions;
+use CapMonsterCloud\Requests\ArCaptchaRequest;
+
+// Укажите ваш API-ключ CapMonster Cloud
+$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+
+$request = new ArCaptchaRequest(
+    'https://yourwebsite.com/page-with-arcaptcha',
+    'your-website-key',
+    isInvisible: false,
+    userAgent: 'userAgentPlaceholder',
+);
+
+$solution = $client->solve($request);
+print_r($solution);
+```
+
+    </details>
+  </TabItem>
+</Tabs>
