@@ -345,19 +345,25 @@ const attr = (attrs, name) => (attrs.match(new RegExp(`\\b${name}=["']([^"']*)["
 function renderContainer(node, body, depth, stash) {
   const name = node.name;
   const level = Math.min(4 + depth, 6);
-  const head = (title) => `\n${'#'.repeat(level)} ${title.replace(/\s+/g, ' ').trim()}\n\n`;
+  const clean = (title) => title.replace(/\s+/g, ' ').trim();
+  // A tab or details title is a heading, unless the body has headings of its own at that level or higher: then the
+  // title would sit deeper than its own content (#### Title, then ## Inside), so it is printed as a bold line.
+  const head = (title, inner = '') => {
+    const own = [...inner.matchAll(/^(#{1,6}) /gm)].some((m) => m[1].length <= level);
+    return own ? `\n**${clean(title)}**\n\n` : `\n${'#'.repeat(level)} ${clean(title)}\n\n`;
+  };
   const block = (text) => `\n${text.trim()}\n`;
 
   if (name === 'TabItem') {
     const label = attr(node.attrs, 'label');
     const inner = convertContainers(dedentBody(body), label ? depth + 1 : depth, stash);
-    return label ? `${head(label)}${inner.trim()}\n` : block(inner);
+    return label ? `${head(label, inner)}${inner.trim()}\n` : block(inner);
   }
   if (name === 'details') {
     const sm = body.match(/^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/);
     const rest = sm ? body.slice(sm[0].length) : body;
     const inner = convertContainers(dedentBody(rest), sm ? depth + 1 : depth, stash);
-    return sm ? `${head(sm[1])}${inner.trim()}\n` : block(inner);
+    return sm ? `${head(sm[1], inner)}${inner.trim()}\n` : block(inner);
   }
   const inner = convertContainers(dedentBody(body), depth, stash);
   if (name === 'MethodItem') {

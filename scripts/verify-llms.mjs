@@ -220,7 +220,8 @@ function fenceProblem(txt) {
 /**
  * Places where the text breaks off. Code blocks count as content (replaced by a marker line).
  * - empty heading: a heading followed by a heading of the same or a higher level, a rule, or the end;
- * - dangling colon: a line of prose ending with ":" followed by a heading, a rule or the end.
+ * - dangling colon: a line of prose ending with ":" followed by a rule or the end. A heading after it is normal:
+ *   a details block is a sub-heading in the text ("You can use this code:" then "#### Show code").
  */
 function structureIssues(txt) {
   const lines = txt.replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, '@@CODE@@').split('\n');
@@ -237,7 +238,7 @@ function structureIssues(txt) {
     const nh = next && next.match(/^(#{1,6}) /);
     const breaksOff = next === undefined || /^---+\s*$/.test(next) || /^={5,}\s*$/.test(next);
     if (h && (breaksOff || (nh && nh[1].length <= h[1].length))) empty.push(lines[i].trim());
-    if (isProse && (breaksOff || nh)) dangling.push(lines[i].trim().slice(0, 70));
+    if (isProse && breaksOff) dangling.push(lines[i].trim().slice(0, 70));
   }
   return { empty, dangling };
 }
