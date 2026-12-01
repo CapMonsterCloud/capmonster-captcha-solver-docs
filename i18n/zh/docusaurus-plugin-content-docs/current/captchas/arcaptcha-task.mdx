@@ -146,3 +146,208 @@ ARCaptcha 是一种注重隐私的验证码系统，用于保护网站免受自�
 5. 在请求 URL 中找到 `site_key` 参数，或检查 HTML 中 ARCaptcha 小部件配置。
 
 或者，在页面源代码中搜索脚本标签或小部件初始化代码中的 `site_key` 或 `sitekey`。
+
+## 使用 SDK 库
+
+<Tabs className="full-width-tabs filled-tabs request-tabs" groupId="captcha-type">
+
+  <TabItem value="python" label="Python" default className="method-panel">
+<details>
+      <summary>显示代码</summary>
+```python
+# https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
+
+import asyncio
+
+from capmonstercloudclient import CapMonsterClient, ClientOptions
+from capmonstercloudclient.requests import ArCaptchaRequest
+
+API_KEY = "YOUR_API_KEY"  # 请指定您的 CapMonster Cloud API 密钥
+
+
+async def solve_arcaptcha():
+    client = CapMonsterClient(
+        options=ClientOptions(api_key=API_KEY)
+    )
+
+    arcaptcha_request = ArCaptchaRequest(
+        websiteUrl="https://yourwebsite.com/page-with-arcaptcha",
+        websiteKey="your-website-key",
+        isInvisible=False,
+        userAgent="userAgentPlaceholder",
+    )
+
+    # 如有需要，可以检查余额
+    balance = await client.get_balance()
+    print("Balance:", balance)
+
+    result = await client.solve_captcha(arcaptcha_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_arcaptcha())
+```
+</details>
+  </TabItem>
+
+  <TabItem value="csharp" label="C#" className="method-panel">
+
+<details>
+      <summary>显示代码</summary>
+```csharp
+// https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver
+
+using System;
+using System.Threading.Tasks;
+using Zennolab.CapMonsterCloud;
+using Zennolab.CapMonsterCloud.Requests;
+
+class Program
+{
+    static async Task Main(string[] args)
+    {
+        // 请指定您的 CapMonster Cloud API 密钥
+        var clientOptions = new ClientOptions
+        {
+            ClientKey = "YOUR_API_KEY"
+        };
+
+        var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
+
+        var arcaptchaRequest = new ArCaptchaTaskRequest
+        {
+            WebsiteUrl = "https://yourwebsite.com/page-with-arcaptcha",
+            WebsiteKey = "your-website-key",
+            IsInvisible = false,
+            UserAgent = "userAgentPlaceholder"
+        };
+
+        // 如有需要，可以检查余额
+        var balance = await cmCloudClient.GetBalanceAsync();
+        Console.WriteLine("Balance: " + balance);
+
+        var arcaptchaResult = await cmCloudClient.SolveAsync(arcaptchaRequest);
+        Console.WriteLine("Solution: " + arcaptchaResult.Solution.Value);
+    }
+}
+```
+</details>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+Rust 请使用官方 SDK：[crates.io](https://crates.io/crates/capmonstercloud-client) 和 [Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver)。
+
+```rust
+// https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+
+use capmonstercloud_client::requests::{ArCaptchaRequest};
+use capmonstercloud_client::{CapMonsterClient, ClientOptions};
+
+#[tokio::main]
+async fn main() -> capmonstercloud_client::Result<()> {
+    // 请填写您的 CapMonster Cloud API 密钥
+    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+
+    let request = ArCaptchaRequest::new(
+        "https://yourwebsite.com/page-with-arcaptcha",
+        "your-website-key",
+    )
+    .with_is_invisible(false)
+    .with_user_agent("userAgentPlaceholder");
+
+    let solution = client.solve_captcha(&request).await?;
+    println!("Solution: {solution}");
+    Ok(())
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="go" label="Go" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+Go 请使用官方 SDK：[Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver)。
+
+```go
+// https://github.com/CapMonsterCloud/capmonster-go-captcha-solver
+
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
+)
+
+func main() {
+	ctx := context.Background()
+
+	// 请填写您的 CapMonster Cloud API 密钥
+	client := capmonster.New("YOUR_API_KEY")
+
+	// 如有需要，可以检查余额
+	balance, err := client.GetBalance(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("Balance: %.4f USD\n", balance)
+
+	request := capmonster.ArCaptchaRequest{
+		WebsiteURL:  "https://yourwebsite.com/page-with-arcaptcha",
+		WebsiteKey:  "your-website-key",
+		IsInvisible: capmonster.Bool(false),
+		UserAgent:   "userAgentPlaceholder",
+	}
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="php" label="PHP" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+PHP 请使用官方 SDK：[Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver)。需要 PHP 8.1+，并启用 `curl` 和 `json` 扩展。使用 Composer 安装：`composer require capmonstercloud/capmonster-client`。
+
+```php
+<?php
+
+// https://github.com/CapMonsterCloud/capmonster-php-captcha-solver
+
+require 'vendor/autoload.php';
+
+use CapMonsterCloud\CapMonsterClient;
+use CapMonsterCloud\ClientOptions;
+use CapMonsterCloud\Requests\ArCaptchaRequest;
+
+// 请指定您的 CapMonster Cloud API 密钥
+$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+
+$request = new ArCaptchaRequest(
+    'https://yourwebsite.com/page-with-arcaptcha',
+    'your-website-key',
+    isInvisible: false,
+    userAgent: 'userAgentPlaceholder',
+);
+
+$solution = $client->solve($request);
+print_r($solution);
+```
+
+    </details>
+  </TabItem>
+</Tabs>

@@ -5,6 +5,8 @@ title: "Resolver automaticamente Proton Captcha | API"
 description: "Aprenda a contornar o Proton Captcha usando a API do CapMonster Cloud! Descrição detalhada dos recursos e exemplos."
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import ParamItem from '@theme/ParamItem';
 import MethodItem from '@theme/MethodItem';
 import ImageWrap from '@theme/ImageWrap';
@@ -187,3 +189,250 @@ Use o método [getTaskResult](../api/methods/get-task-result.mdx) para obter a s
 O parâmetro `pageAction` depende da ação sendo executada no site:
 - Use `login` quando o usuário estiver fazendo login
 - Use `signup` quando o usuário estiver criando uma nova conta
+
+## Usar biblioteca SDK
+
+<Tabs className="full-width-tabs filled-tabs request-tabs" groupId="captcha-type">
+
+  <TabItem value="python" label="Python" default className="method-panel">
+<details>
+      <summary>Mostrar código</summary>
+```python
+# https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
+
+import asyncio
+
+from capmonstercloudclient import CapMonsterClient, ClientOptions
+from capmonstercloudclient.requests import ProtonCustomTaskRequest
+from capmonstercloudclient.requests.proxy_info import ProxyInfo
+
+API_KEY = "YOUR_API_KEY"  # Informe sua chave de API do CapMonster Cloud
+
+
+async def solve_proton():
+    client = CapMonsterClient(
+        options=ClientOptions(api_key=API_KEY)
+    )
+
+    # O Proton Captcha só pode ser resolvido usando seu próprio proxy
+    proxy = ProxyInfo(
+        proxyType="http",
+        proxyAddress="123.45.67.89",
+        proxyPort=8080,
+        proxyLogin="username",
+        proxyPassword="password",
+    )
+
+    proton_request = ProtonCustomTaskRequest(
+        websiteUrl="https://yourwebsite.com/page-with-proton",
+        metadata={
+            "HumanVerificationToken": "your-verification-token",
+            "pageAction": "login",
+        },
+        userAgent="userAgentPlaceholder",
+        proxy=proxy,
+    )
+
+    # Se necessário, você pode verificar o saldo
+    balance = await client.get_balance()
+    print("Balance:", balance)
+
+    result = await client.solve_captcha(proton_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_proton())
+```
+</details>
+  </TabItem>
+
+  <TabItem value="csharp" label="C#" className="method-panel">
+
+<details>
+      <summary>Mostrar código</summary>
+```csharp
+// https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver
+
+using System;
+using System.Threading.Tasks;
+using Zennolab.CapMonsterCloud;
+using Zennolab.CapMonsterCloud.Requests;
+
+class Program
+{
+    static async Task Main(string[] args)
+    {
+        // Informe sua chave de API do CapMonster Cloud
+        var clientOptions = new ClientOptions
+        {
+            ClientKey = "YOUR_API_KEY"
+        };
+
+        var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
+
+        // O Proton Captcha só pode ser resolvido usando seu próprio proxy
+        var protonRequest = new ProtonCustomTaskRequest(
+            humanVerificationToken: "your-verification-token",
+            pageAction: "login")
+        {
+            WebsiteUrl = "https://yourwebsite.com/page-with-proton",
+            UserAgent = "userAgentPlaceholder",
+
+            Proxy = new ProxyContainer(
+                "123.45.67.89",
+                8080,
+                ProxyType.Http,
+                "username",
+                "password"
+            )
+        };
+
+        // Se necessário, você pode verificar o saldo
+        var balance = await cmCloudClient.GetBalanceAsync();
+        Console.WriteLine("Balance: " + balance);
+
+        var protonResult = await cmCloudClient.SolveAsync(protonRequest);
+        Console.WriteLine("Solution: " + string.Join(", ", protonResult.Solution.Data));
+    }
+}
+```
+</details>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>Mostrar código</summary>
+
+Em Rust, use o SDK oficial: [crates.io](https://crates.io/crates/capmonstercloud-client) e [Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver).
+
+```rust
+// https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+
+use capmonstercloud_client::requests::{ProtonRequest};
+use capmonstercloud_client::{CapMonsterClient, ClientOptions, ProxyInfo, ProxyType};
+
+#[tokio::main]
+async fn main() -> capmonstercloud_client::Result<()> {
+    // Informe sua chave de API do CapMonster Cloud
+    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+
+    // o proxy é obrigatório para Proton Captcha
+    let proxy = ProxyInfo::new(ProxyType::Http, "123.45.67.89", 8080)
+        .with_auth("username", "password");
+
+    let request = ProtonRequest::new(
+        "https://yourwebsite.com/page-with-proton",
+        "your-verification-token",
+        "login",
+        proxy,
+    )
+    .with_user_agent("userAgentPlaceholder");
+
+    let solution = client.solve_captcha(&request).await?;
+    println!("Solution: {solution}");
+    Ok(())
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="go" label="Go" className="method-panel">
+    <details>
+      <summary>Mostrar código</summary>
+
+Em Go, use o SDK oficial: [Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver).
+
+```go
+// https://github.com/CapMonsterCloud/capmonster-go-captcha-solver
+
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
+)
+
+func main() {
+	ctx := context.Background()
+
+	// Informe sua chave de API do CapMonster Cloud
+	client := capmonster.New("YOUR_API_KEY")
+
+	// O Proton Captcha só pode ser resolvido usando seu próprio proxy
+	proxy := &capmonster.Proxy{
+		Type:     capmonster.ProxyHTTP,
+		Address:  "123.45.67.89",
+		Port:     8080,
+		Login:    "username",
+		Password: "password",
+	}
+
+	request := capmonster.ProtonRequest{
+		WebsiteURL: "https://yourwebsite.com/page-with-proton",
+		Metadata:   capmonster.ProtonMetadata{HumanVerificationToken: "your-verification-token", PageAction: capmonster.ProtonPageActionLogin},
+		UserAgent:  "userAgentPlaceholder",
+		Proxy:      proxy,
+	}
+
+	// Se necessário, você pode verificar o saldo
+	balance, err := client.GetBalance(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("Balance: %.4f USD\n", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="php" label="PHP" className="method-panel">
+    <details>
+      <summary>Mostrar código</summary>
+
+Em PHP, use o SDK oficial: [Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver). Ele exige PHP 8.1+ com as extensões `curl` e `json`. Instale com o Composer: `composer require capmonstercloud/capmonster-client`.
+
+```php
+<?php
+
+// https://github.com/CapMonsterCloud/capmonster-php-captcha-solver
+
+require 'vendor/autoload.php';
+
+use CapMonsterCloud\CapMonsterClient;
+use CapMonsterCloud\ClientOptions;
+use CapMonsterCloud\ProxyInfo;
+use CapMonsterCloud\ProxyType;
+use CapMonsterCloud\Requests\ProtonCustomTaskRequest;
+
+// Informe sua chave de API do CapMonster Cloud
+$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+
+// O Proton Captcha só pode ser resolvido usando seu próprio proxy
+$proxy = new ProxyInfo(ProxyType::Http, '123.45.67.89', 8080, 'username', 'password');
+
+$request = new ProtonCustomTaskRequest(
+    'https://yourwebsite.com/page-with-proton',
+    humanVerificationToken: 'your-verification-token',
+    pageAction: ProtonCustomTaskRequest::ACTION_LOGIN,
+    proxy: $proxy,
+    userAgent: 'userAgentPlaceholder',
+);
+
+$solution = $client->solve($request);
+print_r($solution);
+```
+
+    </details>
+  </TabItem>
+</Tabs>

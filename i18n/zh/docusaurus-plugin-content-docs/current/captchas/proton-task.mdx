@@ -5,6 +5,8 @@ title: "自动解决 Proton Captcha | API"
 description: "了解如何使用 CapMonster Cloud API 绕过 Proton Captcha！详细功能说明和示例。"
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import ParamItem from '@theme/ParamItem';
 import MethodItem from '@theme/MethodItem';
 import ImageWrap from '@theme/ImageWrap';
@@ -187,3 +189,250 @@ Proton Captcha 是 Proton 服务中使用的安全系统，用于验证合法的
 `pageAction` 参数取决于网站上执行的操作：
 - 用户登录时使用 `login`
 - 创建新账户时使用 `signup`
+
+## 使用 SDK 库
+
+<Tabs className="full-width-tabs filled-tabs request-tabs" groupId="captcha-type">
+
+  <TabItem value="python" label="Python" default className="method-panel">
+<details>
+      <summary>显示代码</summary>
+```python
+# https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
+
+import asyncio
+
+from capmonstercloudclient import CapMonsterClient, ClientOptions
+from capmonstercloudclient.requests import ProtonCustomTaskRequest
+from capmonstercloudclient.requests.proxy_info import ProxyInfo
+
+API_KEY = "YOUR_API_KEY"  # 请指定您的 CapMonster Cloud API 密钥
+
+
+async def solve_proton():
+    client = CapMonsterClient(
+        options=ClientOptions(api_key=API_KEY)
+    )
+
+    # Proton Captcha 只能使用您自己的代理进行解决
+    proxy = ProxyInfo(
+        proxyType="http",
+        proxyAddress="123.45.67.89",
+        proxyPort=8080,
+        proxyLogin="username",
+        proxyPassword="password",
+    )
+
+    proton_request = ProtonCustomTaskRequest(
+        websiteUrl="https://yourwebsite.com/page-with-proton",
+        metadata={
+            "HumanVerificationToken": "your-verification-token",
+            "pageAction": "login",
+        },
+        userAgent="userAgentPlaceholder",
+        proxy=proxy,
+    )
+
+    # 如有需要，可以检查余额
+    balance = await client.get_balance()
+    print("Balance:", balance)
+
+    result = await client.solve_captcha(proton_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_proton())
+```
+</details>
+  </TabItem>
+
+  <TabItem value="csharp" label="C#" className="method-panel">
+
+<details>
+      <summary>显示代码</summary>
+```csharp
+// https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver
+
+using System;
+using System.Threading.Tasks;
+using Zennolab.CapMonsterCloud;
+using Zennolab.CapMonsterCloud.Requests;
+
+class Program
+{
+    static async Task Main(string[] args)
+    {
+        // 请指定您的 CapMonster Cloud API 密钥
+        var clientOptions = new ClientOptions
+        {
+            ClientKey = "YOUR_API_KEY"
+        };
+
+        var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
+
+        // Proton Captcha 只能使用您自己的代理进行解决
+        var protonRequest = new ProtonCustomTaskRequest(
+            humanVerificationToken: "your-verification-token",
+            pageAction: "login")
+        {
+            WebsiteUrl = "https://yourwebsite.com/page-with-proton",
+            UserAgent = "userAgentPlaceholder",
+
+            Proxy = new ProxyContainer(
+                "123.45.67.89",
+                8080,
+                ProxyType.Http,
+                "username",
+                "password"
+            )
+        };
+
+        // 如有需要，可以检查余额
+        var balance = await cmCloudClient.GetBalanceAsync();
+        Console.WriteLine("Balance: " + balance);
+
+        var protonResult = await cmCloudClient.SolveAsync(protonRequest);
+        Console.WriteLine("Solution: " + string.Join(", ", protonResult.Solution.Data));
+    }
+}
+```
+</details>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+Rust 请使用官方 SDK：[crates.io](https://crates.io/crates/capmonstercloud-client) 和 [Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver)。
+
+```rust
+// https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+
+use capmonstercloud_client::requests::{ProtonRequest};
+use capmonstercloud_client::{CapMonsterClient, ClientOptions, ProxyInfo, ProxyType};
+
+#[tokio::main]
+async fn main() -> capmonstercloud_client::Result<()> {
+    // 请填写您的 CapMonster Cloud API 密钥
+    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+
+    // Proton Captcha 必须使用代理
+    let proxy = ProxyInfo::new(ProxyType::Http, "123.45.67.89", 8080)
+        .with_auth("username", "password");
+
+    let request = ProtonRequest::new(
+        "https://yourwebsite.com/page-with-proton",
+        "your-verification-token",
+        "login",
+        proxy,
+    )
+    .with_user_agent("userAgentPlaceholder");
+
+    let solution = client.solve_captcha(&request).await?;
+    println!("Solution: {solution}");
+    Ok(())
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="go" label="Go" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+Go 请使用官方 SDK：[Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver)。
+
+```go
+// https://github.com/CapMonsterCloud/capmonster-go-captcha-solver
+
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
+)
+
+func main() {
+	ctx := context.Background()
+
+	// 请填写您的 CapMonster Cloud API 密钥
+	client := capmonster.New("YOUR_API_KEY")
+
+	// Proton Captcha 只能使用您自己的代理进行解决
+	proxy := &capmonster.Proxy{
+		Type:     capmonster.ProxyHTTP,
+		Address:  "123.45.67.89",
+		Port:     8080,
+		Login:    "username",
+		Password: "password",
+	}
+
+	request := capmonster.ProtonRequest{
+		WebsiteURL: "https://yourwebsite.com/page-with-proton",
+		Metadata:   capmonster.ProtonMetadata{HumanVerificationToken: "your-verification-token", PageAction: capmonster.ProtonPageActionLogin},
+		UserAgent:  "userAgentPlaceholder",
+		Proxy:      proxy,
+	}
+
+	// 如有需要，可以检查余额
+	balance, err := client.GetBalance(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("Balance: %.4f USD\n", balance)
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="php" label="PHP" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+PHP 请使用官方 SDK：[Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver)。需要 PHP 8.1+，并启用 `curl` 和 `json` 扩展。使用 Composer 安装：`composer require capmonstercloud/capmonster-client`。
+
+```php
+<?php
+
+// https://github.com/CapMonsterCloud/capmonster-php-captcha-solver
+
+require 'vendor/autoload.php';
+
+use CapMonsterCloud\CapMonsterClient;
+use CapMonsterCloud\ClientOptions;
+use CapMonsterCloud\ProxyInfo;
+use CapMonsterCloud\ProxyType;
+use CapMonsterCloud\Requests\ProtonCustomTaskRequest;
+
+// 请指定您的 CapMonster Cloud API 密钥
+$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+
+// Proton Captcha 只能使用您自己的代理进行解决
+$proxy = new ProxyInfo(ProxyType::Http, '123.45.67.89', 8080, 'username', 'password');
+
+$request = new ProtonCustomTaskRequest(
+    'https://yourwebsite.com/page-with-proton',
+    humanVerificationToken: 'your-verification-token',
+    pageAction: ProtonCustomTaskRequest::ACTION_LOGIN,
+    proxy: $proxy,
+    userAgent: 'userAgentPlaceholder',
+);
+
+$solution = $client->solve($request);
+print_r($solution);
+```
+
+    </details>
+  </TabItem>
+</Tabs>

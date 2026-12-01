@@ -161,3 +161,208 @@ FengkongCloud — это решение для защиты сайтов от а
 1. В **Инструментах разработчика** перейдите на вкладку **Network**.
 2. Отфильтруйте запросы, чтобы найти скрипт, загружаемый с `castatic.fengkongcloud.com`.
 3. Найдите файл с именем `smcp.min.js` и скопируйте его полный URL.
+
+## Используйте библиотеку SDK
+
+<Tabs className="full-width-tabs filled-tabs request-tabs" groupId="captcha-type">
+
+  <TabItem value="python" label="Python" default className="method-panel">
+<details>
+      <summary>Показать код</summary>
+```python
+# https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
+
+import asyncio
+
+from capmonstercloudclient import CapMonsterClient, ClientOptions
+from capmonstercloudclient.requests import FengkongCloudCustomTaskRequest
+
+API_KEY = "YOUR_API_KEY"  # Укажите ваш API-ключ CapMonster Cloud
+
+
+async def solve_fengkongcloud():
+    client = CapMonsterClient(
+        options=ClientOptions(api_key=API_KEY)
+    )
+
+    fengkongcloud_request = FengkongCloudCustomTaskRequest(
+        websiteUrl="https://yourwebsite.com/page-with-fengkongcloud",
+        websiteKey="your-website-key",
+        userAgent="userAgentPlaceholder",
+        metadata={"apiJsUrl": "https://castatic.fengkongcloud.com/pr/vX.X.X/smcp.min.js"},
+    )
+
+    # При необходимости можно проверить баланс
+    balance = await client.get_balance()
+    print("Balance:", balance)
+
+    result = await client.solve_captcha(fengkongcloud_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_fengkongcloud())
+```
+</details>
+  </TabItem>
+
+  <TabItem value="csharp" label="C#" className="method-panel">
+
+<details>
+      <summary>Показать код</summary>
+```csharp
+// https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver
+
+using System;
+using System.Threading.Tasks;
+using Zennolab.CapMonsterCloud;
+using Zennolab.CapMonsterCloud.Requests;
+
+class Program
+{
+    static async Task Main(string[] args)
+    {
+        // Укажите ваш API-ключ CapMonster Cloud
+        var clientOptions = new ClientOptions
+        {
+            ClientKey = "YOUR_API_KEY"
+        };
+
+        var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
+
+        var fengkongcloudRequest = new FengkongCloudCustomTaskRequest(
+            apiJsUrl: "https://castatic.fengkongcloud.com/pr/vX.X.X/smcp.min.js")
+        {
+            WebsiteUrl = "https://yourwebsite.com/page-with-fengkongcloud",
+            WebsiteKey = "your-website-key",
+            UserAgent = "userAgentPlaceholder"
+        };
+
+        // При необходимости можно проверить баланс
+        var balance = await cmCloudClient.GetBalanceAsync();
+        Console.WriteLine("Balance: " + balance);
+
+        var fengkongcloudResult = await cmCloudClient.SolveAsync(fengkongcloudRequest);
+        Console.WriteLine("Solution: " + string.Join(", ", fengkongcloudResult.Solution.Data));
+    }
+}
+```
+</details>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>Показать код</summary>
+
+Для Rust используйте официальный SDK: [crates.io](https://crates.io/crates/capmonstercloud-client) и [Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver).
+
+```rust
+// https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+
+use capmonstercloud_client::requests::{FengkongCloudRequest};
+use capmonstercloud_client::{CapMonsterClient, ClientOptions};
+
+#[tokio::main]
+async fn main() -> capmonstercloud_client::Result<()> {
+    // Укажите ваш API-ключ CapMonster Cloud
+    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+
+    let request = FengkongCloudRequest::new(
+        "https://yourwebsite.com/page-with-fengkongcloud",
+        "your-website-key",
+    )
+    .with_api_js_url("https://castatic.fengkongcloud.com/pr/vX.X.X/smcp.min.js")
+    .with_user_agent("userAgentPlaceholder");
+
+    let solution = client.solve_captcha(&request).await?;
+    println!("Solution: {solution}");
+    Ok(())
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="go" label="Go" className="method-panel">
+    <details>
+      <summary>Показать код</summary>
+
+Для Go используйте официальный SDK: [Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver).
+
+```go
+// https://github.com/CapMonsterCloud/capmonster-go-captcha-solver
+
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
+)
+
+func main() {
+	ctx := context.Background()
+
+	// Укажите ваш API-ключ CapMonster Cloud
+	client := capmonster.New("YOUR_API_KEY")
+
+	// При необходимости можно проверить баланс
+	balance, err := client.GetBalance(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("Balance: %.4f USD\n", balance)
+
+	request := capmonster.FengkongCloudRequest{
+		WebsiteURL: "https://yourwebsite.com/page-with-fengkongcloud",
+		WebsiteKey: "your-website-key",
+		UserAgent:  "userAgentPlaceholder",
+		Metadata:   &capmonster.FengkongCloudMetadata{APIJsURL: "https://castatic.fengkongcloud.com/pr/vX.X.X/smcp.min.js"},
+	}
+
+	solution, err := client.Solve(ctx, request)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Solution:", string(solution))
+}
+```
+
+    </details>
+  </TabItem>
+
+  <TabItem value="php" label="PHP" className="method-panel">
+    <details>
+      <summary>Показать код</summary>
+
+Для PHP используйте официальный SDK: [Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver). Нужен PHP 8.1+ с расширениями `curl` и `json`. Установите SDK через Composer: `composer require capmonstercloud/capmonster-client`.
+
+```php
+<?php
+
+// https://github.com/CapMonsterCloud/capmonster-php-captcha-solver
+
+require 'vendor/autoload.php';
+
+use CapMonsterCloud\CapMonsterClient;
+use CapMonsterCloud\ClientOptions;
+use CapMonsterCloud\Requests\FengkongCloudCustomTaskRequest;
+
+// Укажите ваш API-ключ CapMonster Cloud
+$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+
+$request = new FengkongCloudCustomTaskRequest(
+    'https://yourwebsite.com/page-with-fengkongcloud',
+    'your-website-key',
+    apiJsUrl: 'https://castatic.fengkongcloud.com/pr/vX.X.X/smcp.min.js',
+    userAgent: 'userAgentPlaceholder',
+);
+
+$solution = $client->solve($request);
+print_r($solution);
+```
+
+    </details>
+  </TabItem>
+</Tabs>
