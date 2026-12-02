@@ -1,0 +1,63 @@
+# Cloudflare Pages response headers. Docusaurus copies static/ to the build root, Pages reads it from there.
+# Syntax: https://developers.cloudflare.com/pages/configuration/headers/
+# - Rules match the incoming request path (/docs/foo/, not /docs/foo/index.html).
+# - Headers from every matching rule are merged; a header set by two rules is comma-joined.
+# - Not applied to responses of Pages Functions.
+# Max 100 rules, 2000 characters per line.
+
+# CCL-9133: the *.pages.dev addresses serve the live site with no noindex, so search engines could
+# index a duplicate of the docs. Covers <project>.pages.dev and every per-deployment address
+# <hash|branch>.<project>.pages.dev (Pages adds noindex itself only to preview deployments, not to
+# production ones). Host-specific: must not affect docs.capmonster.cloud.
+# Pattern from https://developers.cloudflare.com/pages/configuration/headers/
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# CCL-9129: the text copies for AI agents duplicate the HTML pages; keep them out of search results.
+# Docusaurus copies static/ into every locale build too, so /ru/, /zh/ and /pt-br/ serve the same
+# files; keep this list in sync with i18n.locales in docusaurus.config.js.
+/llms.txt
+  X-Robots-Tag: noindex
+
+/llms-full.txt
+  X-Robots-Tag: noindex
+
+/docs/*.txt
+  X-Robots-Tag: noindex
+
+/ru/llms.txt
+  X-Robots-Tag: noindex
+
+/ru/llms-full.txt
+  X-Robots-Tag: noindex
+
+/ru/docs/*.txt
+  X-Robots-Tag: noindex
+
+/zh/llms.txt
+  X-Robots-Tag: noindex
+
+/zh/llms-full.txt
+  X-Robots-Tag: noindex
+
+/zh/docs/*.txt
+  X-Robots-Tag: noindex
+
+/pt-br/llms.txt
+  X-Robots-Tag: noindex
+
+/pt-br/llms-full.txt
+  X-Robots-Tag: noindex
+
+/pt-br/docs/*.txt
+  X-Robots-Tag: noindex
+
+# CCL-9129: point agents and crawlers to the text index from every English docs page.
+# The per-page link to the page's own .txt copy is a Cloudflare Transform Rule, not here:
+# :splat would keep the trailing slash (/docs/foo/.txt).
+/docs/*
+  Link: <https://docs.capmonster.cloud/llms.txt>; rel="describedby"; type="text/plain"
+  X-Llms-Txt: https://docs.capmonster.cloud/llms.txt
