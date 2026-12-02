@@ -107,6 +107,11 @@ CapMonster Cloud по умолчанию работает через встро�
 
   ---
 
+  <ParamItem title="image (внутри metadata)" type="string" />
+  Изображение с кодом из объекта `codeChallenge` в формате Base64 или Data URL (например, `data:image/png;base64,...`). Требуется для сценария codeChallenge, см. раздел [Altcha codeChallenge: изображение с кодом](#altcha-codechallenge-изображение-с-кодом).
+
+  ---
+
   <ParamItem title="userAgent" type="string" />
   User-Agent браузера. Используйте текущее значение, поддерживаемое CapMonster Cloud: `userAgentPlaceholder`<br />
 
@@ -352,6 +357,73 @@ metadata: {
 
 Остальные поля (`algorithm`, `keyLength`, `keyPrefix`, `expiresAt` и другие) в `metadata` не передаются: для создания задачи достаточно четырёх полей из таблицы.
 
+### Altcha codeChallenge: изображение с кодом
+
+В сценарии **codeChallenge** сайт вместе с параметрами proof-of-work передаёт объект `codeChallenge` с изображением кода. Пользователь вводит код с картинки для завершения проверки. Пример объекта в ответе сайта:
+
+```json
+{
+  "codeChallenge": {
+    "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ...",
+    "audio": "https://example.com/code-challenge.wav",
+    "length": 5
+  }
+}
+```
+
+Поля объекта `codeChallenge`:
+
+- `image` - изображение с кодом в формате Base64 или Data URL;
+- `audio` - необязательная ссылка на аудиоверсию кода;
+- `length` - необязательная длина кода (количество символов).
+
+Чтобы распознать код с картинки, передайте изображение в поле `image` объекта `metadata` при создании задачи (в формате Base64 или Data URL). Обязательные параметры запроса (`type`, `class`, `websiteURL`, `metadata.challenge`, `metadata.iterations`, `metadata.salt`, `metadata.signature`) заполняются как обычно, для сценария codeChallenge дополнительно требуется `metadata.image`. Пример запроса:
+
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "CustomTask",
+    "class": "altcha",
+    "websiteURL": "https://example.com",
+    "websiteKey": "",
+    "userAgent": "userAgentPlaceholder",
+    "metadata": {
+      "challenge": "3dd28253be6cc0ac38e5ffc4c4d1b81ae1b1a0b8a4f9b3e6c0d2f1a9e7b5c3d1",
+      "iterations": "100000",
+      "salt": "46d5b1c8871e5152d902ee3f?edk=1493462145de1ce33a52fb569b27a364&codeChallenge=464Cjs7PbiJJhJZ_ReJ-y9UGGDndcpsnP6vS8x1nEJyTkhjQkJyL2jcnYEuMKcrG&expires=1761053465",
+      "signature": "4b1cf0e0be0f4e5247e50b0f9a449830f1fbca44c32ff94bc080146815f31a18",
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
+    }
+  }
+}
+```
+
+Пример ответа [getTaskResult](../api/methods/get-task-result.mdx) для такой задачи:
+
+```json
+{
+  "errorId": 0,
+  "cost": 0.0008,
+  "status": "ready",
+  "solution": {
+    "data": {
+      "token": "eyJhbG...05ifQ==",
+      "number": 41234,
+      "answer": "48152"
+    }
+  }
+}
+```
+
+Назначение полей `solution.data`:
+
+- `token` - токен с решением proof-of-work (Base64): отправляйте его сайту в поле, куда ожидается решение Altcha (payload);
+- `number` - найденное решение proof-of-work (число-счётчик);
+- `answer` - распознанный текст с изображения, переданного в `metadata.image`. В сценарии codeChallenge это код с картинки, который пользователь вводит в виджет и который сайт проверяет вместе с решением (например, в поле `code`).
+
+Поле `answer` возвращается только при переданном изображении: без `metadata.image` в `solution.data` будут только `token` и `number`.
+
 Также для получения всех параметров можно воспользоваться приведёнными ниже примерами кода:
 
 <details>
@@ -377,7 +449,7 @@ fetch(url, { method: 'GET' })
 
 ```javascript
 (function() {
-  const keywords = ['algorithm','challenge','maxnumber','salt','signature','nonce','cost','keyPrefix'];
+  const keywords = ['algorithm','challenge','maxnumber','salt','signature','nonce','cost','keyPrefix','codeChallenge','image'];
   const foundParams = {};
 
   const intercept = (url, body, text) => {
