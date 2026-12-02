@@ -108,6 +108,11 @@ CapMonster Cloud 默认通过内置代理工作——这些代理已包含在费
 
   ---
 
+  <ParamItem title="image（位于 metadata 中）" type="string" />
+  来自 `codeChallenge` 对象的带代码图像，格式为 Base64 或 Data URL（例如 `data:image/png;base64,...`）。codeChallenge 场景必需，详见 [Altcha codeChallenge：带代码的图像](#altcha-codechallenge带代码的图像) 章节。
+
+  ---
+
   <ParamItem title="userAgent" type="string" />
   浏览器 User-Agent。请使用 CapMonster Cloud 当前支持的值：`userAgentPlaceholder`<br />
 
@@ -325,6 +330,73 @@ metadata: {
 
 其余字段（`algorithm`、`keyLength`、`keyPrefix`、`expiresAt` 等）不传入 `metadata`：创建任务只需表格中的四个字段。
 
+### Altcha codeChallenge：带代码的图像
+
+在 **codeChallenge** 场景中，站点会随 proof-of-work 参数一起传递 `codeChallenge` 对象，其中包含带代码的图像。用户输入图像中的代码以完成验证。站点响应中该对象的示例：
+
+```json
+{
+  "codeChallenge": {
+    "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ...",
+    "audio": "https://example.com/code-challenge.wav",
+    "length": 5
+  }
+}
+```
+
+`codeChallenge` 对象的字段：
+
+- `image` - 带代码的图像，格式为 Base64 或 Data URL；
+- `audio` - 可选，代码音频版本的链接；
+- `length` - 可选，代码长度（字符数）。
+
+要识别图像中的代码，请在创建任务时将图像传入 `metadata` 对象的 `image` 字段（Base64 或 Data URL 格式）。其余必需的请求参数（`type`、`class`、`websiteURL`、`metadata.challenge`、`metadata.iterations`、`metadata.salt`、`metadata.signature`）按常规填写；codeChallenge 场景还需要 `metadata.image`。请求示例：
+
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "CustomTask",
+    "class": "altcha",
+    "websiteURL": "https://example.com",
+    "websiteKey": "",
+    "userAgent": "userAgentPlaceholder",
+    "metadata": {
+      "challenge": "3dd28253be6cc0ac38e5ffc4c4d1b81ae1b1a0b8a4f9b3e6c0d2f1a9e7b5c3d1",
+      "iterations": "100000",
+      "salt": "46d5b1c8871e5152d902ee3f?edk=1493462145de1ce33a52fb569b27a364&codeChallenge=464Cjs7PbiJJhJZ_ReJ-y9UGGDndcpsnP6vS8x1nEJyTkhjQkJyL2jcnYEuMKcrG&expires=1761053465",
+      "signature": "4b1cf0e0be0f4e5247e50b0f9a449830f1fbca44c32ff94bc080146815f31a18",
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
+    }
+  }
+}
+```
+
+该任务的 [getTaskResult](../api/methods/get-task-result.mdx) 响应示例：
+
+```json
+{
+  "errorId": 0,
+  "cost": 0.0008,
+  "status": "ready",
+  "solution": {
+    "data": {
+      "token": "eyJhbG...05ifQ==",
+      "number": 41234,
+      "answer": "48152"
+    }
+  }
+}
+```
+
+`solution.data` 各字段的用途：
+
+- `token` - proof-of-work 解决方案的令牌（Base64）：请将其发送到站点预期 Altcha 解决方案的字段（payload）；
+- `number` - 找到的 proof-of-work 解决方案（计数数字）；
+- `answer` - 从 `metadata.image` 传入的图像中识别出的文本。在 codeChallenge 场景中，这就是用户在组件中输入、站点与解决方案一起校验的图像代码（例如 `code` 字段）。
+
+仅在传入图像时才返回 `answer` 字段：如果没有 `metadata.image`，`solution.data` 中只有 `token` 和 `number`。
+
 也可以使用以下代码示例来获取所有参数：
 
 <details>
@@ -350,7 +422,7 @@ fetch(url, { method: 'GET' })
 
 ```javascript
 (function() {
-  const keywords = ['algorithm','challenge','maxnumber','salt','signature','nonce','cost','keyPrefix'];
+  const keywords = ['algorithm','challenge','maxnumber','salt','signature','nonce','cost','keyPrefix','codeChallenge','image'];
   const foundParams = {};
 
   const intercept = (url, body, text) => {
