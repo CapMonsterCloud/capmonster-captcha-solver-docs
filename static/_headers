@@ -18,7 +18,7 @@ https://:version.:project.pages.dev/*
 
 # CCL-9129: the text copies for AI agents duplicate the HTML pages; keep them out of search results.
 # Docusaurus copies static/ into every locale build too, so /ru/, /zh/ and /pt-br/ serve the same
-# files; keep this list in sync with i18n.locales in docusaurus.config.js.
+# files; keep this list in sync with i18n.locales in docusaurus.config.ts.
 /llms.txt
   X-Robots-Tag: noindex
 
