@@ -108,6 +108,11 @@ If you are using a proxy with IP authorization, make sure to whitelist the addre
 
   ---
 
+  <ParamItem title="image (inside metadata)" type="string" />
+  The image with the code from the `codeChallenge` object in Base64 or Data URL format (for example, `data:image/png;base64,...`). Required for the codeChallenge scenario, see the section [Altcha codeChallenge: image with the code](#altcha-codechallenge-image-with-the-code).
+
+  ---
+
   <ParamItem title="userAgent" type="string" />
   Browser User-Agent. Use the current value supported by CapMonster Cloud: `userAgentPlaceholder`<br />
 
@@ -325,6 +330,73 @@ These response fields are passed to `metadata` as follows:
 
 The remaining fields (`algorithm`, `keyLength`, `keyPrefix`, `expiresAt` and others) are not passed to `metadata`: the four fields from the table are enough to create a task.
 
+### Altcha codeChallenge: image with the code
+
+In the **codeChallenge** scenario, along with the proof-of-work parameters the site passes a `codeChallenge` object containing an image with a code. The user enters the code from the image to complete the verification. Example of the object in the site response:
+
+```json
+{
+  "codeChallenge": {
+    "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ...",
+    "audio": "https://example.com/code-challenge.wav",
+    "length": 5
+  }
+}
+```
+
+Fields of the `codeChallenge` object:
+
+- `image` - the image with the code in Base64 or Data URL format;
+- `audio` - optional link to the audio version of the code;
+- `length` - optional code length (number of characters).
+
+To recognize the code from the image, pass the image in the `image` field of the `metadata` object when creating a task (in Base64 or Data URL format). The required request parameters (`type`, `class`, `websiteURL`, `metadata.challenge`, `metadata.iterations`, `metadata.salt`, `metadata.signature`) are filled in as usual; for the codeChallenge scenario `metadata.image` is required as well. Request example:
+
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "CustomTask",
+    "class": "altcha",
+    "websiteURL": "https://example.com",
+    "websiteKey": "",
+    "userAgent": "userAgentPlaceholder",
+    "metadata": {
+      "challenge": "3dd28253be6cc0ac38e5ffc4c4d1b81ae1b1a0b8a4f9b3e6c0d2f1a9e7b5c3d1",
+      "iterations": "100000",
+      "salt": "46d5b1c8871e5152d902ee3f?edk=1493462145de1ce33a52fb569b27a364&codeChallenge=464Cjs7PbiJJhJZ_ReJ-y9UGGDndcpsnP6vS8x1nEJyTkhjQkJyL2jcnYEuMKcrG&expires=1761053465",
+      "signature": "4b1cf0e0be0f4e5247e50b0f9a449830f1fbca44c32ff94bc080146815f31a18",
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
+    }
+  }
+}
+```
+
+Response example from [getTaskResult](../api/methods/get-task-result.mdx) for such a task:
+
+```json
+{
+  "errorId": 0,
+  "cost": 0.0008,
+  "status": "ready",
+  "solution": {
+    "data": {
+      "token": "eyJhbG...05ifQ==",
+      "number": 41234,
+      "answer": "48152"
+    }
+  }
+}
+```
+
+Purpose of the `solution.data` fields:
+
+- `token` - the token with the proof-of-work solution (Base64): send it to the site in the field where the Altcha solution is expected (payload);
+- `number` - the found proof-of-work solution (the counter value);
+- `answer` - the text recognized from the image passed in `metadata.image`. In the codeChallenge scenario this is the code from the image that the user enters in the widget and that the site checks together with the solution (for example, in the `code` field).
+
+The `answer` field is returned only when an image is passed: without `metadata.image`, `solution.data` will contain only `token` and `number`.
+
 You can also use the following code examples to extract all parameters:
 
 <details>
@@ -350,7 +422,7 @@ Browser script that overrides `fetch` and `XMLHttpRequest` to automatically moni
 
 ```javascript
 (function() {
-  const keywords = ['algorithm','challenge','maxnumber','salt','signature','nonce','cost','keyPrefix'];
+  const keywords = ['algorithm','challenge','maxnumber','salt','signature','nonce','cost','keyPrefix','codeChallenge','image'];
   const foundParams = {};
 
   const intercept = (url, body, text) => {
