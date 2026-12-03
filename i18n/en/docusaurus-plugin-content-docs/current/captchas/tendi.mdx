@@ -287,6 +287,327 @@ Obtain a new Aid value before creating each task. Do not reuse an `aidEncrypted`
 :::
 
 
+## Tencent Cloud EdgeOne
+
+If a website is protected by **Tencent Cloud EdgeOne**, a two-step check may appear instead of the regular Tencent CAPTCHA widget. In this case the TenDI captcha is solved in two stages, and a separate task is created for each stage:
+
+1. **JS Challenge** - a JavaScript check whose result is set in the `EO-Bot-Js-Token` cookie.
+2. **Widget Challenge** - a widget captcha whose result is set in the `EO-Bot-Captcha-Token` cookie.
+
+To get the final page, the request must contain the cookies of both stages: `EO-Bot-Js-Token` and `EO-Bot-Captcha-Token`
+
+This is what the EdgeOne widget looks like:
+
+![](./images/tendi/tendi-edgeone-widget.png)
+
+:::info HTTP requests and browser tools
+The **JS Challenge** stage is only needed if you work with the website directly via HTTP requests. Browser tools (Playwright, Puppeteer, Selenium, MCP) pass this stage automatically, so in a browser it is enough to solve the **Widget Challenge**.
+:::
+
+### Stage 1: JS Challenge (cookie EO-Bot-Js-Token)
+
+Create a `CustomTask` task with `class: "TenDI"`: pass the challenge parameters from the page HTML (`aid`, `uuid`, `args`, `args2`) in `metadata` and a link to the JsChallengeSdk script in `captchaUrl`.
+
+To find out where to get the parameters, see the [How to get EdgeOne parameters](#how-to-get-edgeone-parameters) section.
+
+<div className="bordered-panel">
+    <ParamItem title="captchaUrl (inside metadata)" type="string" />
+    A link to the JsChallengeSdk script. Usually this is a file like `TEOJsChallengeSdk*.js`, where `*` means any string or an empty string, for example `https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js`. You can find the script among the network requests.
+
+    ---
+
+    <ParamItem title="aid (inside metadata)" type="string" />
+    The `aid` parameter value from the captcha page HTML.
+
+    ---
+
+    <ParamItem title="uuid (inside metadata)" type="string" />
+    The `uuid` parameter value from the page HTML.
+
+    ---
+
+    <ParamItem title="args (inside metadata)" type="string" />
+    The `args` parameter value from the page HTML.
+
+    ---
+
+    <ParamItem title="args2 (inside metadata)" type="string" />
+    The `args2` parameter value from the page HTML.
+</div>
+
+**Request example**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "CustomTask",
+    "class": "TenDI",
+    "websiteURL": "https://yourwebsite.com/page-with-edgeone",
+    "websiteKey": "your-website-key",
+    "userAgent": "userAgentPlaceholder",
+    "metadata": {
+      "captchaUrl": "https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js",
+      "aid": "your-aid",
+      "uuid": "your-uuid",
+      "args": "your-args",
+      "args2": "your-args2"
+    }
+  }
+}
+```
+
+Put the resulting token (the `solution.data.ticket` field in the [getTaskResult](../api/methods/get-task-result.mdx) response) into the cookie `EO-Bot-Js-Token`: `EO-Bot-Js-Token=your-js-token`
+
+### Stage 2: Widget Challenge (cookie EO-Bot-Captcha-Token)
+
+Create a `CustomTask` task with `class: "TenDI"`: pass the widget parameters from the page HTML (`sid`, `device_id`, `uuid`) in `metadata` and a link to the widget script in `captchaUrl`.
+
+To find out where to get the parameters, see the [How to get EdgeOne parameters](#how-to-get-edgeone-parameters) section.
+
+<div className="bordered-panel">
+    <ParamItem title="captchaUrl (inside metadata)" type="string" />
+    A link to the EdgeOne widget script. Usually this is a file like `TEOCaptchaWidget*.js`, where `*` means any string or an empty string, for example `https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js`. You can find the script among the network requests.
+
+    ---
+
+    <ParamItem title="sid (inside metadata)" type="string" />
+    The `sid` parameter value from the page HTML.
+
+    ---
+
+    <ParamItem title="device_id (inside metadata)" type="string" />
+    The value of the `device_id` variable from the page HTML (in the widget code it is passed as `deviceID`). Both parameter names are accepted: `device_id` and `deviceID`.
+
+    ---
+
+    <ParamItem title="uuid (inside metadata)" type="string" />
+    The `uuid` parameter value from the page HTML.
+</div>
+
+**Request example**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "CustomTask",
+    "class": "TenDI",
+    "websiteURL": "https://yourwebsite.com/page-with-edgeone",
+    "websiteKey": "your-website-key",
+    "userAgent": "userAgentPlaceholder",
+    "metadata": {
+      "captchaUrl": "https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js",
+      "sid": "your-sid",
+      "device_id": "your-device-id",
+      "uuid": "your-uuid"
+    }
+  }
+}
+```
+
+Put the resulting token (the `solution.data.ticket` field) into the cookie `EO-Bot-Captcha-Token`: `EO-Bot-Captcha-Token=your-captcha-token`
+
+### How to get EdgeOne parameters
+
+Open **Developer Tools**, go to the **Network** tab (or make a regular GET request to the page with the check) and find the SDK initialization code in the HTML. The parameters of both stages are right in the page HTML.
+
+For **JS Challenge** this is the `EOJsChallengeSDK` initialization code:
+
+```html
+<script>
+  if (window.EOJsChallengeSDK) {
+    var s = new window.EOJsChallengeSDK({
+      aid: "your-aid",
+      uuid: "your-uuid",
+      args: "your-args",
+      args2: "your-args2",
+      callback: function (r) {
+        jump(r);
+      }
+    });
+    s.start();
+  }
+</script>
+```
+
+For **Widget Challenge** this is the `TencentEOCaptchaWidget` initialization code:
+
+```html
+<script>
+  const appid = "your-website-key",
+    sid = "your-sid",
+    device_id = "your-device-id",
+    uuid = "your-uuid";
+
+  // after the widget is solved successfully the cookie is set automatically
+  function cb(r) {
+    if (r.ticket) {
+      document.cookie = "EO-Bot-Captcha-Token=" + r.ticket + ";path=/";
+    }
+  }
+
+  new TencentEOCaptchaWidget(captcha, "" + appid, cb, {
+    sid: sid,
+    deviceID: device_id,
+    uuid: uuid
+  }).show();
+</script>
+```
+
+Example of extracting parameters from HTML:
+
+<Tabs className="full-width-tabs filled-tabs request-tabs">
+  <TabItem value="js" label="JavaScript" default className="method-panel">
+    <details>
+      <summary>Show code (Node.js)</summary>
+      ```js
+      const extract = (html, name) =>
+        (html.match(new RegExp(name + "\\s*[:=]\\s*[\"']?([^\"',;]+)")) || [])[1];
+
+      (async () => {
+        const pageUrl = "https://www.yourwebsite.com/page-with-edgeone";
+
+        // HTML of the page where the JS Challenge is shown
+        const jsHtml = await (await fetch(pageUrl)).text();
+        const jsChallenge = {
+          aid: extract(jsHtml, "aid"),
+          uuid: extract(jsHtml, "uuid"),
+          args: extract(jsHtml, "args"),
+          args2: extract(jsHtml, "args2"),
+        };
+
+        // HTML of the page where the widget is shown
+        const widgetHtml = await (await fetch(pageUrl)).text();
+        const widget = {
+          sid: extract(widgetHtml, "sid"),
+          device_id: extract(widgetHtml, "device_id"),
+          uuid: extract(widgetHtml, "uuid"),
+        };
+
+        console.log(jsChallenge, widget);
+      })();
+      ```
+    </details>
+  </TabItem>
+
+  <TabItem value="python" label="Python" className="method-panel">
+    <details>
+      <summary>Show code</summary>
+      ```python
+      import re
+      import requests
+
+      def extract(html, name):
+          match = re.search(name + r"""\s*[:=]\s*["']?([^"',;]+)""", html)
+          return match.group(1) if match else None
+
+      page_url = "https://www.yourwebsite.com/page-with-edgeone"
+
+      # HTML of the page where the JS Challenge is shown
+      js_html = requests.get(page_url).text
+      js_challenge = {name: extract(js_html, name) for name in ("aid", "uuid", "args", "args2")}
+
+      # HTML of the page where the widget is shown
+      widget_html = requests.get(page_url).text
+      widget = {name: extract(widget_html, name) for name in ("sid", "device_id", "uuid")}
+
+      print(js_challenge, widget)
+      ```
+    </details>
+  </TabItem>
+  <TabItem value="csharp" label="C#" className="method-panel">
+    <details>
+      <summary>Show code</summary>
+      ```csharp
+      using System;
+      using System.Net.Http;
+      using System.Text.RegularExpressions;
+      using System.Threading.Tasks;
+
+      class Program
+      {
+          private static readonly HttpClient http = new HttpClient();
+
+          static async Task Main()
+          {
+              var pageUrl = "https://www.yourwebsite.com/page-with-edgeone";
+
+              // HTML of the page where the JS Challenge is shown
+              var jsHtml = await http.GetStringAsync(pageUrl);
+              var aid = Extract(jsHtml, "aid");
+              var uuid = Extract(jsHtml, "uuid");
+              var args = Extract(jsHtml, "args");
+              var args2 = Extract(jsHtml, "args2");
+
+              // HTML of the page where the widget is shown
+              var widgetHtml = await http.GetStringAsync(pageUrl);
+              var sid = Extract(widgetHtml, "sid");
+              var deviceId = Extract(widgetHtml, "device_id");
+
+              Console.WriteLine(aid + " " + uuid + " " + args + " " + args2 + " " + sid + " " + deviceId);
+          }
+
+          static string Extract(string html, string name)
+          {
+              var match = Regex.Match(html, name + @"\s*[:=]\s*[""']?([^""',;]+)");
+              return match.Success ? match.Groups[1].Value : null;
+          }
+      }
+      ```
+    </details>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>Show code</summary>
+      ```rust
+      // https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+      // Parameter extraction from HTML with a regular GET request.
+      // Add to Cargo.toml: reqwest, tokio, regex.
+
+      use regex::Regex;
+
+      fn extract(html: &str, name: &str) -> Option<String> {
+          let re = Regex::new(&format!(r#"{}\s*[:=]\s*["']?([^"',;]+)"#, regex::escape(name))).unwrap();
+          re.captures(html).map(|caps| caps[1].to_string())
+      }
+
+      #[tokio::main]
+      async fn main() -> Result<(), Box<dyn std::error::Error>> {
+          let page_url = "https://www.yourwebsite.com/page-with-edgeone";
+
+          // HTML of the page where the JS Challenge is shown
+          let js_html = reqwest::get(page_url).await?.text().await?;
+          let js_challenge = ["aid", "uuid", "args", "args2"].map(|name| extract(&js_html, name));
+
+          // HTML of the page where the widget is shown
+          let widget_html = reqwest::get(page_url).await?.text().await?;
+          let widget = ["sid", "device_id", "uuid"].map(|name| extract(&widget_html, name));
+
+          println!("{js_challenge:?} {widget:?}");
+          Ok(())
+      }
+      ```
+    </details>
+  </TabItem>
+
+</Tabs>
+
+The parameter values are dynamic, so it is recommended to use them right after you get them. The code snippets above are basic examples: the exact implementation depends on your page structure.
+
+### Final request with both cookies
+
+When working via HTTP requests, the final request to the website must contain the cookies of both stages: `EO-Bot-Js-Token` and `EO-Bot-Captcha-Token`
+
+```http
+GET /page-with-edgeone HTTP/1.1
+Host: www.yourwebsite.com
+User-Agent: userAgentPlaceholder
+Accept: text/html
+Cookie: EO-Bot-Js-Token=your-js-token; EO-Bot-Captcha-Token=your-captcha-token
+```
+
+In a browser scenario (Playwright, Puppeteer, Selenium, MCP) the JS Challenge stage is passed automatically and the cookies are set by the page script - you do not need to set them manually.
+
 ## How to find all required parameters for task creation
 
 ### Automatically
