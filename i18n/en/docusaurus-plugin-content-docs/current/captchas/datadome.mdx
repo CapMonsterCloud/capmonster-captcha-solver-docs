@@ -304,15 +304,11 @@ If the website uses the `tags.js` file, pass its URL in the `datadomeTagsUrl` fi
 To check whether the website uses `tags.js`:
 
 1. Open the DataDome-protected website and open DevTools (**F12**) → the **Network** tab.
-
 2. Find the POST request to `/js/` (usually `https://api-js.datadome.co/js/`; if `tags.js` is hosted on a third-party CDN, the request goes to the same host with the `/js/` path).
-
 3. Open the **Payload** tab of this request. The `jspl` field in the request data means that the website uses `tags.js`:
-
    ```text
    jspl=...&eventCounters=...&jsType=...&cid=...&ddk=...&Referer=...
    ```
-
 4. The link to the `tags.js` file is the URL of the loaded script (usually `https://js.datadome.co/tags.js`).
 
 ## Examples of automatic DataDome solving
