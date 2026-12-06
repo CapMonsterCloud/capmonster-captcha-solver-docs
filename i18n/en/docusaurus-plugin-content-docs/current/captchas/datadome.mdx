@@ -100,6 +100,14 @@ If the parameter is not specified, the legacy solving method is applied, which s
 ---
 
 
+<ParamItem title="datadomeTagsUrl (inside metadata)" type="string" />
+URL of the `tags.js` file if the website uses it. If you pass the URL, the cookies obtained from the interstitial get a higher score and are accepted by the website without solving the captcha.
+
+To check whether the website uses `tags.js` and get its URL, follow the instructions in the [How to find tags.js](#how-to-find-tagsjs) section.
+
+---
+
+
 <ParamItem title="proxyType" required type="string" />
 **http** - standard http/https proxy;<br />
 **https** - use this only if "http" does not work (required for some custom proxies);<br />
@@ -175,7 +183,8 @@ Before solving, check which script is loaded (**DevTools → Network / HTML**).
     "metadata": {
       "captchaUrl": "https://geo.captcha-delivery.com/interstitial/?initialCid=AHrlqAAAAAMA9UvsL58YLqIAXNLFPg%3D%3D&hash=C0705ACD75EBF650A07FF8291D3528&cid=7sfa5xUfDrR4bQTp1c2mhtiD7jj9TXExcQypjdNAxKVFyIi1S9tE0~_mqLa2EFpOuzxKcZloPllsNHjNnqzD9HmBA4hEv7SsEyPYEidCBvjZEaDyfRyzefFfolv0lAHM&referer=https%3A%2F%2Fwww.example.com.au%2F&s=6522&b=978936&dm=cm",
       "datadomeCookie": "datadome=cookie-value",
-      "datadomeVersion": "new"
+      "datadomeVersion": "new",
+      "datadomeTagsUrl": "https://js.datadome.co/tags.js"
     },
     "proxyType": "your-proxy-type",
     "proxyAddress": "your-proxy-address",
@@ -288,6 +297,20 @@ or:
 
 ![DevTools Network, Headers tab of a 403 Forbidden “auth?...” request: in Response Headers the “Set-Cookie” header with the value datadome=... is highlighted.](./images/datadome/datadomeCookie2.png)
 
+
+## How to find `tags.js`
+
+If the website uses the `tags.js` file, pass its URL in the `datadomeTagsUrl` field to increase the score of the cookies you obtain.
+
+To check whether the website uses `tags.js`:
+
+1. Open the DataDome-protected website and open DevTools (**F12**) → the **Network** tab.
+2. Find the POST request to `/js/` (usually `https://api-js.datadome.co/js/`; if `tags.js` is hosted on a third-party CDN, the request goes to the same host with the `/js/` path).
+3. Open the **Payload** tab of this request. The `jspl` field in the request data means that the website uses `tags.js`:
+   ```text
+   jspl=...&eventCounters=...&jsType=...&cid=...&ddk=...&Referer=...
+   ```
+4. The link to the `tags.js` file is the URL of the loaded script (usually `https://js.datadome.co/tags.js`).
 
 ## Examples of automatic DataDome solving
 
@@ -462,6 +485,7 @@ function buildCaptchaUrl(dd) {
       captchaUrl,
       datadomeCookie: `datadome=${dd.cookie}`,
       datadomeVersion: "new",
+      datadomeTagsUrl: "https://js.datadome.co/tags.js", // optional: if the website uses tags.js
     },
   });
 
@@ -765,6 +789,7 @@ async def main():
                 "captchaUrl": captcha_url,
                 "datadomeCookie": f"datadome={dd.get('cookie')}",
                 "datadomeVersion": "new",
+                "datadomeTagsUrl": "https://js.datadome.co/tags.js",  # optional: if the website uses tags.js
             },
         )
 
