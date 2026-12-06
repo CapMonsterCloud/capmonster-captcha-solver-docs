@@ -302,15 +302,11 @@ https://geo.captcha-delivery.com/captcha/?initialCid=...&hash=...&cid=...&t=fe&r
 检查网站是否使用 `tags.js`：
 
 1. 打开受 DataDome 保护的网站，打开 DevTools（**F12**）→ **Network** 选项卡。
-
 2. 找到发送到 `/js/` 的 POST 请求（通常是 `https://api-js.datadome.co/js/`；如果 `tags.js` 托管在第三方 CDN 上，请求会发送到同一主机的 `/js/` 路径）。
-
 3. 打开该请求的 **Payload** 选项卡。请求数据中包含 `jspl` 字段，说明网站使用了 `tags.js`：
-
-```text
-jspl=...&eventCounters=...&jsType=...&cid=...&ddk=...&Referer=...
-```
-
+   ```text
+   jspl=...&eventCounters=...&jsType=...&cid=...&ddk=...&Referer=...
+   ```
 4. `tags.js` 文件的链接就是加载的脚本地址（通常是 `https://js.datadome.co/tags.js`）。
 
 ## DataDome 自动化解决示例
