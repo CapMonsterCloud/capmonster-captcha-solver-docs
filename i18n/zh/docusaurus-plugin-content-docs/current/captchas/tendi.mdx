@@ -289,6 +289,423 @@ https://example.com/path/GetCaptchaAid.ashx?_=1234567890000
 
 :::
 
+## Tencent Cloud EdgeOne
+
+如果网站使用 **Tencent Cloud EdgeOne** 进行防护，可能会显示两步验证，而不是常规的 Tencent CAPTCHA 小组件。在这种情况下，TenDI 验证码分两个阶段解决，每个阶段单独创建一个任务：
+
+1. **JS Challenge** - JavaScript 检查，其结果写入 Cookie `EO-Bot-Js-Token`。
+2. **Widget Challenge** - 小组件验证码，其结果写入 Cookie `EO-Bot-Captcha-Token`。
+
+要获取最终页面，请求必须包含两个阶段的 Cookie：`EO-Bot-Js-Token` 和 `EO-Bot-Captcha-Token`
+
+EdgeOne 小组件的外观如下：
+
+![](./images/tendi/tendi-edgeone-widget.png)
+
+:::info HTTP 请求和浏览器工具
+只有在通过 HTTP 请求直接访问网站时才需要 **JS Challenge** 阶段。浏览器工具（Playwright、Puppeteer、Selenium、MCP）会自动完成此阶段，因此在浏览器中只需解决 **Widget Challenge**。
+:::
+
+### 阶段 1: JS Challenge（Cookie EO-Bot-Js-Token）
+
+创建 `CustomTask` 任务并设置 `class: "TenDI"`：将页面 HTML 中的验证参数（`aid`、`uuid`、`args`、`args2`）放入 `metadata`，并在 `captchaUrl` 中传入 JsChallengeSdk 脚本链接。
+
+参数的获取方式，请参见 [如何获取 EdgeOne 参数](#如何获取-edgeone-参数) 章节。
+
+<div className="bordered-panel">
+    <ParamItem title="captchaUrl（位于 metadata 中）" type="string" />
+    JsChallengeSdk 脚本的链接。通常是 `TEOJsChallengeSdk*.js` 形式的文件，其中 `*` 表示任意字符串或空字符串，例如 `https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js`。可以在网络请求中找到该脚本。
+
+    ---
+
+    <ParamItem title="aid（位于 metadata 中）" type="string" />
+    验证码页面 HTML 中 `aid` 参数的值。
+
+    ---
+
+    <ParamItem title="uuid（位于 metadata 中）" type="string" />
+    页面 HTML 中 `uuid` 参数的值。
+
+    ---
+
+    <ParamItem title="args（位于 metadata 中）" type="string" />
+    页面 HTML 中 `args` 参数的值。
+
+    ---
+
+    <ParamItem title="args2（位于 metadata 中）" type="string" />
+    页面 HTML 中 `args2` 参数的值。
+</div>
+
+**请求示例**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "CustomTask",
+    "class": "TenDI",
+    "websiteURL": "https://yourwebsite.com/page-with-edgeone",
+    "websiteKey": "1051664161",
+    "userAgent": "userAgentPlaceholder",
+    "metadata": {
+      "captchaUrl": "https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js",
+      "aid": "431051206",
+      "uuid": "09829199368333663583",
+      "args": "C6VwWH8tSidoXv+c5dz7Jtqa/Oeq64LcctdR5Wg2liGop6p3CkXq8V6cTUiuxCgKmBMpjuzMsfOw3+DR/v8NhzRQj4gxQ5r8MB73kAmpmesz97BjqemWtR1PqgPfPw8ckWX096zITLnx7Q0t7atERFw1IBKCBQjeLkb3CnS/L6X3aSYiWBv0SSeIS5Q77ExK7mbJu8jFFSQCJIbW9z2oMFKE7dYOAXm3q8Xt2JuJG7J14YpyE3zluvKE68ewV0CSims9ssS5hmTDjrG5QePGEIlsFKM+YBMwbch6a95MKCZ1tidHKhQxqybCS4GH5bksbaSOsw3pEVjYFEHD==",
+      "args2": "EZodxhoFQXIO9YnL#48108bbcd36980734afa98e2d8c1d10ae48a9add"
+    }
+  }
+}
+```
+
+将获得的令牌（[getTaskResult](../api/methods/get-task-result.mdx) 响应中的 `solution.data.ticket` 字段）填入 Cookie `EO-Bot-Js-Token`: `EO-Bot-Js-Token=t04zlQJmddEZ0xMwQFFByjMncY36Qu4lwojqS3B3NIOUHX4c7qDHfwvHsg8LRXNf*`
+
+### 阶段 2: Widget Challenge（Cookie EO-Bot-Captcha-Token）
+
+创建 `CustomTask` 任务并设置 `class: "TenDI"`：将页面 HTML 中的小组件参数（`sid`、`device_id`、`uuid`）放入 `metadata`，并在 `captchaUrl` 中传入小组件脚本链接。
+
+参数的获取方式，请参见 [如何获取 EdgeOne 参数](#如何获取-edgeone-参数) 章节。
+
+<div className="bordered-panel">
+    <ParamItem title="captchaUrl（位于 metadata 中）" type="string" />
+    EdgeOne 小组件脚本的链接。通常是 `TEOCaptchaWidget*.js` 形式的文件，其中 `*` 表示任意字符串或空字符串，例如 `https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js`。可以在网络请求中找到该脚本。
+
+    ---
+
+    <ParamItem title="sid（位于 metadata 中）" type="string" />
+    页面 HTML 中 `sid` 参数的值。
+
+    ---
+
+    <ParamItem title="device_id（位于 metadata 中）" type="string" />
+    页面 HTML 中 `device_id` 变量的值（在小组件代码中它以 `deviceID` 传递）。两个参数名都可用：`device_id` 和 `deviceID`。
+
+    ---
+
+    <ParamItem title="uuid（位于 metadata 中）" type="string" />
+    页面 HTML 中 `uuid` 参数的值。
+</div>
+
+**请求示例**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "CustomTask",
+    "class": "TenDI",
+    "websiteURL": "https://yourwebsite.com/page-with-edgeone",
+    "websiteKey": "1051664161",
+    "userAgent": "userAgentPlaceholder",
+    "metadata": {
+      "captchaUrl": "https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js",
+      "sid": "7972614097",
+      "device_id": "4213029785",
+      "uuid": "96939850486363262115"
+    }
+  }
+}
+```
+
+将获得的令牌（`solution.data.ticket` 字段）填入 Cookie `EO-Bot-Captcha-Token`: `EO-Bot-Captcha-Token=t04zbuhDcbHQnhlkAG7gsn1nv4epxYXIsQDYmuiIxDF5DRRNyzKcJTdPCShM2n7B*`
+
+### 如何获取 EdgeOne 参数
+
+打开**开发者工具**，转到 **Network** 选项卡（或对带有验证的页面执行普通的 GET 请求），在 HTML 中找到 SDK 初始化代码。两个阶段的参数都直接位于页面 HTML 中。
+
+对于 **JS Challenge**，这是 `EOJsChallengeSDK` 的初始化代码：
+
+```html
+<script>
+  if (window.EOJsChallengeSDK) {
+    var s = new window.EOJsChallengeSDK({
+      aid: "431051206",
+      uuid: "09829199368333663583",
+      args: "C6VwWH8tSidoXv+c5dz7Jtqa/Oeq64LcctdR5Wg2liGop6p3CkXq8V6cTUiuxCgKmBMpjuzMsfOw3+DR/v8NhzRQj4gxQ5r8MB73kAmpmesz97BjqemWtR1PqgPfPw8ckWX096zITLnx7Q0t7atERFw1IBKCBQjeLkb3CnS/L6X3aSYiWBv0SSeIS5Q77ExK7mbJu8jFFSQCJIbW9z2oMFKE7dYOAXm3q8Xt2JuJG7J14YpyE3zluvKE68ewV0CSims9ssS5hmTDjrG5QePGEIlsFKM+YBMwbch6a95MKCZ1tidHKhQxqybCS4GH5bksbaSOsw3pEVjYFEHD==",
+      args2: "EZodxhoFQXIO9YnL#48108bbcd36980734afa98e2d8c1d10ae48a9add",
+      callback: function (r) {
+        jump(r);
+      }
+    });
+    s.start();
+  }
+</script>
+```
+
+带有验证参数的页面 HTML 示例：
+
+<details>
+<summary>显示代码</summary>
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Security Verification</title>
+  <script src="https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js"></script>
+</head>
+<body>
+  <main>
+    <h1 id="title"></h1>
+    <div class="c" id="challenge"></div>
+  </main>
+  <script>
+    if (window.EOJsChallengeSDK) {
+      try {
+        var s = new window.EOJsChallengeSDK({
+          aid: "431051206",
+          uuid: "09829199368333663583",
+          args: "C6VwWH8tSidoXv+c5dz7Jtqa/Oeq64LcctdR5Wg2liGop6p3CkXq8V6cTUiuxCgKmBMpjuzMsfOw3+DR/v8NhzRQj4gxQ5r8MB73kAmpmesz97BjqemWtR1PqgPfPw8ckWX096zITLnx7Q0t7atERFw1IBKCBQjeLkb3CnS/L6X3aSYiWBv0SSeIS5Q77ExK7mbJu8jFFSQCJIbW9z2oMFKE7dYOAXm3q8Xt2JuJG7J14YpyE3zluvKE68ewV0CSims9ssS5hmTDjrG5QePGEIlsFKM+YBMwbch6a95MKCZ1tidHKhQxqybCS4GH5bksbaSOsw3pEVjYFEHD==",
+          args2: "EZodxhoFQXIO9YnL#48108bbcd36980734afa98e2d8c1d10ae48a9add",
+          callback: function (r) {
+            jump(r);
+          }
+        });
+        s.start();
+      } catch (e) {
+        localFailover();
+      }
+      setTimeout(localFailover, 60000);
+    } else {
+      localFailover();
+    }
+  </script>
+</body>
+</html>
+```
+
+</details>
+
+对于 **Widget Challenge**，这是 `TencentEOCaptchaWidget` 的初始化代码：
+
+```html
+<script>
+  const appid = "1051664161",
+    sid = "7972614097",
+    device_id = "4213029785",
+    uuid = "96939850486363262115";
+
+  // 成功解决小组件后，Cookie 会自动设置
+  function cb(r) {
+    if (r.ticket) {
+      document.cookie = "EO-Bot-Captcha-Token=" + r.ticket + ";path=/";
+    }
+  }
+
+  new TencentEOCaptchaWidget(captcha, "" + appid, cb, {
+    sid: sid,
+    deviceID: device_id,
+    uuid: uuid
+  }).show();
+</script>
+```
+
+带有小组件参数的页面 HTML 示例：
+
+<details>
+<summary>显示代码</summary>
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Security Verification</title>
+  <script src="https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js"></script>
+</head>
+<body>
+  <main>
+    <h1 id="title"></h1>
+    <p id="tip"></p>
+    <div class="c" id="captcha"></div>
+    <p class="t" id="text"></p>
+  </main>
+  <script>
+    const l2domain = ".yourwebsite.com",
+      host = "www.yourwebsite.com",
+      ticket_timeout = 2592000,
+      appid = "1051664161",
+      sid = "7972614097",
+      device_id = "4213029785",
+      passthrough = "",
+      uuid = "96939850486363262115";
+
+    function cb(r) {
+      if (r.ticket) {
+        document.cookie = "EO-Bot-Captcha-Token=" + r.ticket + ";path=/";
+      }
+    }
+
+    new TencentEOCaptchaWidget(captcha, "" + appid, cb, {
+      sid: sid,
+      deviceID: device_id,
+      passthrough: passthrough,
+      uuid: uuid
+    }).show();
+  </script>
+</body>
+</html>
+```
+
+</details>
+
+从 HTML 中提取参数的示例：
+
+<Tabs className="full-width-tabs filled-tabs request-tabs">
+  <TabItem value="js" label="JavaScript" default className="method-panel">
+    <details>
+      <summary>显示代码 (Node.js)</summary>
+      ```js
+      const extract = (html, name) =>
+        (html.match(new RegExp(name + "\\s*[:=]\\s*[\"']?([^\"',;]+)")) || [])[1];
+
+      (async () => {
+        const pageUrl = "https://www.yourwebsite.com/page-with-edgeone";
+
+        // 显示 JS Challenge 的页面 HTML
+        const jsHtml = await (await fetch(pageUrl)).text();
+        const jsChallenge = {
+          aid: extract(jsHtml, "aid"),
+          uuid: extract(jsHtml, "uuid"),
+          args: extract(jsHtml, "args"),
+          args2: extract(jsHtml, "args2"),
+        };
+
+        // 显示小组件的页面 HTML
+        const widgetHtml = await (await fetch(pageUrl)).text();
+        const widget = {
+          sid: extract(widgetHtml, "sid"),
+          device_id: extract(widgetHtml, "device_id"),
+          uuid: extract(widgetHtml, "uuid"),
+        };
+
+        console.log(jsChallenge, widget);
+      })();
+      ```
+    </details>
+  </TabItem>
+
+  <TabItem value="python" label="Python" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+      ```python
+      import re
+      import requests
+
+      def extract(html, name):
+          match = re.search(name + r"""\s*[:=]\s*["']?([^"',;]+)""", html)
+          return match.group(1) if match else None
+
+      page_url = "https://www.yourwebsite.com/page-with-edgeone"
+
+      # 显示 JS Challenge 的页面 HTML
+      js_html = requests.get(page_url).text
+      js_challenge = {name: extract(js_html, name) for name in ("aid", "uuid", "args", "args2")}
+
+      # 显示小组件的页面 HTML
+      widget_html = requests.get(page_url).text
+      widget = {name: extract(widget_html, name) for name in ("sid", "device_id", "uuid")}
+
+      print(js_challenge, widget)
+      ```
+    </details>
+  </TabItem>
+  <TabItem value="csharp" label="C#" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+      ```csharp
+      using System;
+      using System.Net.Http;
+      using System.Text.RegularExpressions;
+      using System.Threading.Tasks;
+
+      class Program
+      {
+          private static readonly HttpClient http = new HttpClient();
+
+          static async Task Main()
+          {
+              var pageUrl = "https://www.yourwebsite.com/page-with-edgeone";
+
+              // 显示 JS Challenge 的页面 HTML
+              var jsHtml = await http.GetStringAsync(pageUrl);
+              var aid = Extract(jsHtml, "aid");
+              var uuid = Extract(jsHtml, "uuid");
+              var args = Extract(jsHtml, "args");
+              var args2 = Extract(jsHtml, "args2");
+
+              // 显示小组件的页面 HTML
+              var widgetHtml = await http.GetStringAsync(pageUrl);
+              var sid = Extract(widgetHtml, "sid");
+              var deviceId = Extract(widgetHtml, "device_id");
+
+              Console.WriteLine(aid + " " + uuid + " " + args + " " + args2 + " " + sid + " " + deviceId);
+          }
+
+          static string Extract(string html, string name)
+          {
+              var match = Regex.Match(html, name + @"\s*[:=]\s*[""']?([^""',;]+)");
+              return match.Success ? match.Groups[1].Value : null;
+          }
+      }
+      ```
+    </details>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+      ```rust
+      // https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+      // 通过普通的 GET 请求从 HTML 中提取参数。
+      // 在 Cargo.toml 中添加：reqwest, tokio, regex。
+
+      use regex::Regex;
+
+      fn extract(html: &str, name: &str) -> Option<String> {
+          let re = Regex::new(&format!(r#"{}\s*[:=]\s*["']?([^"',;]+)"#, regex::escape(name))).unwrap();
+          re.captures(html).map(|caps| caps[1].to_string())
+      }
+
+      #[tokio::main]
+      async fn main() -> Result<(), Box<dyn std::error::Error>> {
+          let page_url = "https://www.yourwebsite.com/page-with-edgeone";
+
+          // 显示 JS Challenge 的页面 HTML
+          let js_html = reqwest::get(page_url).await?.text().await?;
+          let js_challenge = ["aid", "uuid", "args", "args2"].map(|name| extract(&js_html, name));
+
+          // 显示小组件的页面 HTML
+          let widget_html = reqwest::get(page_url).await?.text().await?;
+          let widget = ["sid", "device_id", "uuid"].map(|name| extract(&widget_html, name));
+
+          println!("{js_challenge:?} {widget:?}");
+          Ok(())
+      }
+      ```
+    </details>
+  </TabItem>
+
+</Tabs>
+
+参数值是动态的，因此建议在获取后立即使用。以上代码片段是基础示例：具体实现取决于您的页面结构。
+
+### 带有两个 Cookie 的最终请求
+
+通过 HTTP 请求工作时，发往网站的最终请求必须包含两个阶段的 Cookie：`EO-Bot-Js-Token` 和 `EO-Bot-Captcha-Token`
+
+```http
+GET /page-with-edgeone HTTP/1.1
+Host: www.yourwebsite.com
+User-Agent: userAgentPlaceholder
+Accept: text/html
+Cookie: EO-Bot-Js-Token=t04zlQJmddEZ0xMwQFFByjMncY36Qu4lwojqS3B3NIOUHX4c7qDHfwvHsg8LRXNf*; EO-Bot-Captcha-Token=t04zbuhDcbHQnhlkAG7gsn1nv4epxYXIsQDYmuiIxDF5DRRNyzKcJTdPCShM2n7B*
+```
+
+在浏览器场景（Playwright、Puppeteer、Selenium、MCP）中，JS Challenge 阶段会自动通过，Cookie 由页面脚本自动设置 - 无需手动设置。
+
 ## 如何查找任务创建所需的所有参数
 
 ### 自动方法

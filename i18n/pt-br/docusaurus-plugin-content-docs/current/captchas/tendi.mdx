@@ -289,6 +289,423 @@ Obtenha um novo valor de Aid antes de criar cada tarefa. Não reutilize um valor
 
 :::
 
+## Tencent Cloud EdgeOne
+
+Se um site é protegido pelo **Tencent Cloud EdgeOne**, pode ser exibida uma verificação em duas etapas em vez do widget normal do Tencent CAPTCHA. Nesse caso o captcha TenDI é resolvido em duas etapas, e uma tarefa separada é criada para cada etapa:
+
+1. **JS Challenge** - verificação JavaScript, cujo resultado é colocado no cookie `EO-Bot-Js-Token`.
+2. **Widget Challenge** - captcha em widget, cujo resultado é colocado no cookie `EO-Bot-Captcha-Token`.
+
+Para obter a página final, a requisição deve conter os cookies das duas etapas: `EO-Bot-Js-Token` e `EO-Bot-Captcha-Token`
+
+O widget do EdgeOne tem a seguinte aparência:
+
+![](./images/tendi/tendi-edgeone-widget.png)
+
+:::info Requisições HTTP e ferramentas de navegador
+A etapa **JS Challenge** é necessária apenas se você trabalha com o site diretamente por requisições HTTP. Ferramentas de navegador (Playwright, Puppeteer, Selenium, MCP) passam por essa etapa automaticamente, então no navegador basta resolver o **Widget Challenge**.
+:::
+
+### Etapa 1: JS Challenge (cookie EO-Bot-Js-Token)
+
+Crie uma tarefa `CustomTask` com `class: "TenDI"`: passe em `metadata` os parâmetros do challenge do HTML da página (`aid`, `uuid`, `args`, `args2`) e em `captchaUrl` o link para o script JsChallengeSdk.
+
+Para saber onde obter os parâmetros, consulte a seção [Como obter os parâmetros do EdgeOne](#como-obter-os-parâmetros-do-edgeone).
+
+<div className="bordered-panel">
+    <ParamItem title="captchaUrl (dentro da metadata)" type="string" />
+    Um link para o script JsChallengeSdk. Normalmente é um arquivo como `TEOJsChallengeSdk*.js`, onde `*` significa qualquer sequência de caracteres ou uma sequência vazia, por exemplo `https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js`. Você pode encontrar o script entre as requisições de rede.
+
+    ---
+
+    <ParamItem title="aid (dentro da metadata)" type="string" />
+    O valor do parâmetro `aid` do HTML da página com o captcha.
+
+    ---
+
+    <ParamItem title="uuid (dentro da metadata)" type="string" />
+    O valor do parâmetro `uuid` do HTML da página.
+
+    ---
+
+    <ParamItem title="args (dentro da metadata)" type="string" />
+    O valor do parâmetro `args` do HTML da página.
+
+    ---
+
+    <ParamItem title="args2 (dentro da metadata)" type="string" />
+    O valor do parâmetro `args2` do HTML da página.
+</div>
+
+**Exemplo de requisição**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "CustomTask",
+    "class": "TenDI",
+    "websiteURL": "https://yourwebsite.com/page-with-edgeone",
+    "websiteKey": "1051664161",
+    "userAgent": "userAgentPlaceholder",
+    "metadata": {
+      "captchaUrl": "https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js",
+      "aid": "431051206",
+      "uuid": "09829199368333663583",
+      "args": "C6VwWH8tSidoXv+c5dz7Jtqa/Oeq64LcctdR5Wg2liGop6p3CkXq8V6cTUiuxCgKmBMpjuzMsfOw3+DR/v8NhzRQj4gxQ5r8MB73kAmpmesz97BjqemWtR1PqgPfPw8ckWX096zITLnx7Q0t7atERFw1IBKCBQjeLkb3CnS/L6X3aSYiWBv0SSeIS5Q77ExK7mbJu8jFFSQCJIbW9z2oMFKE7dYOAXm3q8Xt2JuJG7J14YpyE3zluvKE68ewV0CSims9ssS5hmTDjrG5QePGEIlsFKM+YBMwbch6a95MKCZ1tidHKhQxqybCS4GH5bksbaSOsw3pEVjYFEHD==",
+      "args2": "EZodxhoFQXIO9YnL#48108bbcd36980734afa98e2d8c1d10ae48a9add"
+    }
+  }
+}
+```
+
+Coloque o token recebido (campo `solution.data.ticket` na resposta de [getTaskResult](../api/methods/get-task-result.mdx)) no cookie `EO-Bot-Js-Token`: `EO-Bot-Js-Token=t04zlQJmddEZ0xMwQFFByjMncY36Qu4lwojqS3B3NIOUHX4c7qDHfwvHsg8LRXNf*`
+
+### Etapa 2: Widget Challenge (cookie EO-Bot-Captcha-Token)
+
+Crie uma tarefa `CustomTask` com `class: "TenDI"`: passe em `metadata` os parâmetros do widget do HTML da página (`sid`, `device_id`, `uuid`) e em `captchaUrl` o link para o script do widget.
+
+Para saber onde obter os parâmetros, consulte a seção [Como obter os parâmetros do EdgeOne](#como-obter-os-parâmetros-do-edgeone).
+
+<div className="bordered-panel">
+    <ParamItem title="captchaUrl (dentro da metadata)" type="string" />
+    Um link para o script do widget do EdgeOne. Normalmente é um arquivo como `TEOCaptchaWidget*.js`, onde `*` significa qualquer sequência de caracteres ou uma sequência vazia, por exemplo `https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js`. Você pode encontrar o script entre as requisições de rede.
+
+    ---
+
+    <ParamItem title="sid (dentro da metadata)" type="string" />
+    O valor do parâmetro `sid` do HTML da página.
+
+    ---
+
+    <ParamItem title="device_id (dentro da metadata)" type="string" />
+    O valor da variável `device_id` do HTML da página (no código do widget ela é passada como `deviceID`). Os dois nomes de parâmetro são aceitos: `device_id` e `deviceID`.
+
+    ---
+
+    <ParamItem title="uuid (dentro da metadata)" type="string" />
+    O valor do parâmetro `uuid` do HTML da página.
+</div>
+
+**Exemplo de requisição**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "CustomTask",
+    "class": "TenDI",
+    "websiteURL": "https://yourwebsite.com/page-with-edgeone",
+    "websiteKey": "1051664161",
+    "userAgent": "userAgentPlaceholder",
+    "metadata": {
+      "captchaUrl": "https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js",
+      "sid": "7972614097",
+      "device_id": "4213029785",
+      "uuid": "96939850486363262115"
+    }
+  }
+}
+```
+
+Coloque o token recebido (campo `solution.data.ticket`) no cookie `EO-Bot-Captcha-Token`: `EO-Bot-Captcha-Token=t04zbuhDcbHQnhlkAG7gsn1nv4epxYXIsQDYmuiIxDF5DRRNyzKcJTdPCShM2n7B*`
+
+### Como obter os parâmetros do EdgeOne
+
+Abra as **Ferramentas de Desenvolvedor**, vá à aba **Network** (ou faça uma requisição GET comum à página com a verificação) e procure no HTML o código de inicialização do SDK. Os parâmetros das duas etapas estão direto no HTML da página.
+
+Para o **JS Challenge** esse é o código de inicialização do `EOJsChallengeSDK`:
+
+```html
+<script>
+  if (window.EOJsChallengeSDK) {
+    var s = new window.EOJsChallengeSDK({
+      aid: "431051206",
+      uuid: "09829199368333663583",
+      args: "C6VwWH8tSidoXv+c5dz7Jtqa/Oeq64LcctdR5Wg2liGop6p3CkXq8V6cTUiuxCgKmBMpjuzMsfOw3+DR/v8NhzRQj4gxQ5r8MB73kAmpmesz97BjqemWtR1PqgPfPw8ckWX096zITLnx7Q0t7atERFw1IBKCBQjeLkb3CnS/L6X3aSYiWBv0SSeIS5Q77ExK7mbJu8jFFSQCJIbW9z2oMFKE7dYOAXm3q8Xt2JuJG7J14YpyE3zluvKE68ewV0CSims9ssS5hmTDjrG5QePGEIlsFKM+YBMwbch6a95MKCZ1tidHKhQxqybCS4GH5bksbaSOsw3pEVjYFEHD==",
+      args2: "EZodxhoFQXIO9YnL#48108bbcd36980734afa98e2d8c1d10ae48a9add",
+      callback: function (r) {
+        jump(r);
+      }
+    });
+    s.start();
+  }
+</script>
+```
+
+Exemplo de HTML da página com os parâmetros do challenge:
+
+<details>
+<summary>Mostrar código</summary>
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Security Verification</title>
+  <script src="https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js"></script>
+</head>
+<body>
+  <main>
+    <h1 id="title"></h1>
+    <div class="c" id="challenge"></div>
+  </main>
+  <script>
+    if (window.EOJsChallengeSDK) {
+      try {
+        var s = new window.EOJsChallengeSDK({
+          aid: "431051206",
+          uuid: "09829199368333663583",
+          args: "C6VwWH8tSidoXv+c5dz7Jtqa/Oeq64LcctdR5Wg2liGop6p3CkXq8V6cTUiuxCgKmBMpjuzMsfOw3+DR/v8NhzRQj4gxQ5r8MB73kAmpmesz97BjqemWtR1PqgPfPw8ckWX096zITLnx7Q0t7atERFw1IBKCBQjeLkb3CnS/L6X3aSYiWBv0SSeIS5Q77ExK7mbJu8jFFSQCJIbW9z2oMFKE7dYOAXm3q8Xt2JuJG7J14YpyE3zluvKE68ewV0CSims9ssS5hmTDjrG5QePGEIlsFKM+YBMwbch6a95MKCZ1tidHKhQxqybCS4GH5bksbaSOsw3pEVjYFEHD==",
+          args2: "EZodxhoFQXIO9YnL#48108bbcd36980734afa98e2d8c1d10ae48a9add",
+          callback: function (r) {
+            jump(r);
+          }
+        });
+        s.start();
+      } catch (e) {
+        localFailover();
+      }
+      setTimeout(localFailover, 60000);
+    } else {
+      localFailover();
+    }
+  </script>
+</body>
+</html>
+```
+
+</details>
+
+Para o **Widget Challenge** esse é o código de inicialização do `TencentEOCaptchaWidget`:
+
+```html
+<script>
+  const appid = "1051664161",
+    sid = "7972614097",
+    device_id = "4213029785",
+    uuid = "96939850486363262115";
+
+  // após a resolução bem-sucedida do widget o cookie é definido automaticamente
+  function cb(r) {
+    if (r.ticket) {
+      document.cookie = "EO-Bot-Captcha-Token=" + r.ticket + ";path=/";
+    }
+  }
+
+  new TencentEOCaptchaWidget(captcha, "" + appid, cb, {
+    sid: sid,
+    deviceID: device_id,
+    uuid: uuid
+  }).show();
+</script>
+```
+
+Exemplo de HTML da página com os parâmetros do widget:
+
+<details>
+<summary>Mostrar código</summary>
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Security Verification</title>
+  <script src="https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js"></script>
+</head>
+<body>
+  <main>
+    <h1 id="title"></h1>
+    <p id="tip"></p>
+    <div class="c" id="captcha"></div>
+    <p class="t" id="text"></p>
+  </main>
+  <script>
+    const l2domain = ".yourwebsite.com",
+      host = "www.yourwebsite.com",
+      ticket_timeout = 2592000,
+      appid = "1051664161",
+      sid = "7972614097",
+      device_id = "4213029785",
+      passthrough = "",
+      uuid = "96939850486363262115";
+
+    function cb(r) {
+      if (r.ticket) {
+        document.cookie = "EO-Bot-Captcha-Token=" + r.ticket + ";path=/";
+      }
+    }
+
+    new TencentEOCaptchaWidget(captcha, "" + appid, cb, {
+      sid: sid,
+      deviceID: device_id,
+      passthrough: passthrough,
+      uuid: uuid
+    }).show();
+  </script>
+</body>
+</html>
+```
+
+</details>
+
+Exemplo de extração de parâmetros do HTML:
+
+<Tabs className="full-width-tabs filled-tabs request-tabs">
+  <TabItem value="js" label="JavaScript" default className="method-panel">
+    <details>
+      <summary>Mostrar código (Node.js)</summary>
+      ```js
+      const extract = (html, name) =>
+        (html.match(new RegExp(name + "\\s*[:=]\\s*[\"']?([^\"',;]+)")) || [])[1];
+
+      (async () => {
+        const pageUrl = "https://www.yourwebsite.com/page-with-edgeone";
+
+        // HTML da página onde o JS Challenge é exibido
+        const jsHtml = await (await fetch(pageUrl)).text();
+        const jsChallenge = {
+          aid: extract(jsHtml, "aid"),
+          uuid: extract(jsHtml, "uuid"),
+          args: extract(jsHtml, "args"),
+          args2: extract(jsHtml, "args2"),
+        };
+
+        // HTML da página onde o widget é exibido
+        const widgetHtml = await (await fetch(pageUrl)).text();
+        const widget = {
+          sid: extract(widgetHtml, "sid"),
+          device_id: extract(widgetHtml, "device_id"),
+          uuid: extract(widgetHtml, "uuid"),
+        };
+
+        console.log(jsChallenge, widget);
+      })();
+      ```
+    </details>
+  </TabItem>
+
+  <TabItem value="python" label="Python" className="method-panel">
+    <details>
+      <summary>Mostrar código</summary>
+      ```python
+      import re
+      import requests
+
+      def extract(html, name):
+          match = re.search(name + r"""\s*[:=]\s*["']?([^"',;]+)""", html)
+          return match.group(1) if match else None
+
+      page_url = "https://www.yourwebsite.com/page-with-edgeone"
+
+      # HTML da página onde o JS Challenge é exibido
+      js_html = requests.get(page_url).text
+      js_challenge = {name: extract(js_html, name) for name in ("aid", "uuid", "args", "args2")}
+
+      # HTML da página onde o widget é exibido
+      widget_html = requests.get(page_url).text
+      widget = {name: extract(widget_html, name) for name in ("sid", "device_id", "uuid")}
+
+      print(js_challenge, widget)
+      ```
+    </details>
+  </TabItem>
+  <TabItem value="csharp" label="C#" className="method-panel">
+    <details>
+      <summary>Mostrar código</summary>
+      ```csharp
+      using System;
+      using System.Net.Http;
+      using System.Text.RegularExpressions;
+      using System.Threading.Tasks;
+
+      class Program
+      {
+          private static readonly HttpClient http = new HttpClient();
+
+          static async Task Main()
+          {
+              var pageUrl = "https://www.yourwebsite.com/page-with-edgeone";
+
+              // HTML da página onde o JS Challenge é exibido
+              var jsHtml = await http.GetStringAsync(pageUrl);
+              var aid = Extract(jsHtml, "aid");
+              var uuid = Extract(jsHtml, "uuid");
+              var args = Extract(jsHtml, "args");
+              var args2 = Extract(jsHtml, "args2");
+
+              // HTML da página onde o widget é exibido
+              var widgetHtml = await http.GetStringAsync(pageUrl);
+              var sid = Extract(widgetHtml, "sid");
+              var deviceId = Extract(widgetHtml, "device_id");
+
+              Console.WriteLine(aid + " " + uuid + " " + args + " " + args2 + " " + sid + " " + deviceId);
+          }
+
+          static string Extract(string html, string name)
+          {
+              var match = Regex.Match(html, name + @"\s*[:=]\s*[""']?([^""',;]+)");
+              return match.Success ? match.Groups[1].Value : null;
+          }
+      }
+      ```
+    </details>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>Mostrar código</summary>
+      ```rust
+      // https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+      // Extração de parâmetros do HTML com uma requisição GET comum.
+      // Adicione ao Cargo.toml: reqwest, tokio, regex.
+
+      use regex::Regex;
+
+      fn extract(html: &str, name: &str) -> Option<String> {
+          let re = Regex::new(&format!(r#"{}\s*[:=]\s*["']?([^"',;]+)"#, regex::escape(name))).unwrap();
+          re.captures(html).map(|caps| caps[1].to_string())
+      }
+
+      #[tokio::main]
+      async fn main() -> Result<(), Box<dyn std::error::Error>> {
+          let page_url = "https://www.yourwebsite.com/page-with-edgeone";
+
+          // HTML da página onde o JS Challenge é exibido
+          let js_html = reqwest::get(page_url).await?.text().await?;
+          let js_challenge = ["aid", "uuid", "args", "args2"].map(|name| extract(&js_html, name));
+
+          // HTML da página onde o widget é exibido
+          let widget_html = reqwest::get(page_url).await?.text().await?;
+          let widget = ["sid", "device_id", "uuid"].map(|name| extract(&widget_html, name));
+
+          println!("{js_challenge:?} {widget:?}");
+          Ok(())
+      }
+      ```
+    </details>
+  </TabItem>
+
+</Tabs>
+
+Os valores dos parâmetros são dinâmicos, então recomenda-se usá-los logo após a obtenção. Os trechos de código acima são exemplos básicos: a implementação exata depende da estrutura da sua página.
+
+### Requisição final com os dois cookies
+
+Ao trabalhar por requisições HTTP, a requisição final ao site deve conter os cookies das duas etapas: `EO-Bot-Js-Token` e `EO-Bot-Captcha-Token`
+
+```http
+GET /page-with-edgeone HTTP/1.1
+Host: www.yourwebsite.com
+User-Agent: userAgentPlaceholder
+Accept: text/html
+Cookie: EO-Bot-Js-Token=t04zlQJmddEZ0xMwQFFByjMncY36Qu4lwojqS3B3NIOUHX4c7qDHfwvHsg8LRXNf*; EO-Bot-Captcha-Token=t04zbuhDcbHQnhlkAG7gsn1nv4epxYXIsQDYmuiIxDF5DRRNyzKcJTdPCShM2n7B*
+```
+
+No cenário de navegador (Playwright, Puppeteer, Selenium, MCP) a etapa JS Challenge é passada automaticamente e os cookies são definidos pelo script da página - não é necessário defini-los manualmente.
+
 ## Como Encontrar Todos os Parâmetros Necessários para a Criação da Tarefa
 
 ### Automaticamente
