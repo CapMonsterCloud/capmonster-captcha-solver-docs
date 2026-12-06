@@ -98,6 +98,13 @@ Se o parâmetro não for especificado, será utilizado o método antigo, que ofe
 	  
 ---
 
+<ParamItem title="datadomeTagsUrl (dentro de metadata)" type="string" />
+Link para o arquivo `tags.js`, se o site o utiliza. Se o link for passado, os cookies obtidos no interstitial recebem um score maior e são aceitos pelo site sem resolver o captcha.
+
+Para verificar se o site usa `tags.js` e obter o link, siga as instruções da seção [Como encontrar tags.js](#como-encontrar-tagsjs).
+
+---
+
 <ParamItem title="proxyType" required type="string" />
 **http** - proxy http/https padrão;<br />
 **https** - use apenas se "http" não funcionar (necessário para alguns proxies customizados);<br />
@@ -174,7 +181,8 @@ Antes de resolver, verifique qual script está carregado (**DevTools → Network
     "metadata": {
       "captchaUrl": "https://geo.captcha-delivery.com/interstitial/?initialCid=AHrlqAAAAAMA9UvsL58YLqIAXNLFPg%3D%3D&hash=C0705ACD75EBF650A07FF8291D3528&cid=7sfa5xUfDrR4bQTp1c2mhtiD7jj9TXExcQypjdNAxKVFyIi1S9tE0~_mqLa2EFpOuzxKcZloPllsNHjNnqzD9HmBA4hEv7SsEyPYEidCBvjZEaDyfRyzefFfolv0lAHM&referer=https%3A%2F%2Fwww.example.com.au%2F&s=6522&b=978936&dm=cm",
       "datadomeCookie": "datadome=cookie-value",
-      "datadomeVersion": "new"
+      "datadomeVersion": "new",
+      "datadomeTagsUrl": "https://js.datadome.co/tags.js"
     },
     "proxyType": "your-proxy-type",
     "proxyAddress": "your-proxy-address",
@@ -286,6 +294,24 @@ ou:
 
 ![](./images/datadome/datadomeCookie2.png)
 
+
+## Como encontrar `tags.js`
+
+Se o site usa o arquivo `tags.js`, passe o link dele no campo `datadomeTagsUrl` para aumentar o score dos cookies obtidos.
+
+Para verificar se o site usa `tags.js`:
+
+1. Abra o site protegido pelo DataDome e abra o DevTools (**F12**) → aba **Network**.
+
+2. Encontre a requisição POST para `/js/` (normalmente `https://api-js.datadome.co/js/`; se o `tags.js` estiver hospedado em um CDN de terceiros, a requisição vai para o mesmo host no caminho `/js/`).
+
+3. Abra a aba **Payload** dessa requisição. O campo `jspl` nos dados da requisição significa que o site usa `tags.js`:
+
+```text
+jspl=...&eventCounters=...&jsType=...&cid=...&ddk=...&Referer=...
+```
+
+4. O link do arquivo `tags.js` é o endereço do script carregado (normalmente `https://js.datadome.co/tags.js`).
 
 ## Exemplos de solução automática do DataDome
 
@@ -460,6 +486,7 @@ function buildCaptchaUrl(dd) {
       captchaUrl,
       datadomeCookie: `datadome=${dd.cookie}`,
       datadomeVersion: "new",
+      datadomeTagsUrl: "https://js.datadome.co/tags.js", // opcional: se o site usa tags.js
     },
   });
 
@@ -763,6 +790,7 @@ async def main():
                 "captchaUrl": captcha_url,
                 "datadomeCookie": f"datadome={dd.get('cookie')}",
                 "datadomeVersion": "new",
+                "datadomeTagsUrl": "https://js.datadome.co/tags.js",  # opcional: se o site usa tags.js
             },
         )
 
