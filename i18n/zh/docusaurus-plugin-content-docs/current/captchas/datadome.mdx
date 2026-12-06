@@ -98,6 +98,14 @@ https://geo.captcha-delivery.com/captcha/?initialCid=...&hash=...&cid=...&t=fe&r
     ---
     
 
+   <ParamItem title="datadomeTagsUrl（位于 metadata 中）" type="string" />
+    如果网站使用 `tags.js` 文件，请在该字段中传入其链接。传入链接后，从 interstitial 获取的 Cookie 将获得更高的评分（score），网站会直接接受这些 Cookie，无需解决验证码。
+
+检查网站是否使用 `tags.js` 并获取链接的方法，请参见[如何找到 tags.js](#如何找到-tagsjs)章节。
+
+    ---
+    
+
 <ParamItem title="proxyType" required type="string" />
 **http** - 常规http/https代理；<br />
 **https** - 仅在http不工作时使用（某些自定义代理需要）；<br />
@@ -173,7 +181,8 @@ https://geo.captcha-delivery.com/captcha/?initialCid=...&hash=...&cid=...&t=fe&r
     "metadata": {
       "captchaUrl": "https://geo.captcha-delivery.com/interstitial/?initialCid=AHrlqAAAAAMA9UvsL58YLqIAXNLFPg%3D%3D&hash=C0705ACD75EBF650A07FF8291D3528&cid=7sfa5xUfDrR4bQTp1c2mhtiD7jj9TXExcQypjdNAxKVFyIi1S9tE0~_mqLa2EFpOuzxKcZloPllsNHjNnqzD9HmBA4hEv7SsEyPYEidCBvjZEaDyfRyzefFfolv0lAHM&referer=https%3A%2F%2Fwww.example.com.au%2F&s=6522&b=978936&dm=cm",
       "datadomeCookie": "datadome=cookie-value",
-      "datadomeVersion": "new"
+      "datadomeVersion": "new",
+      "datadomeTagsUrl": "https://js.datadome.co/tags.js"
     },
     "proxyType": "your-proxy-type",
     "proxyAddress": "your-proxy-address",
@@ -285,6 +294,24 @@ https://geo.captcha-delivery.com/captcha/?initialCid=...&hash=...&cid=...&t=fe&r
 
 ![](./images/datadome/datadomeCookie2.png)
 
+
+## 如何找到 `tags.js`
+
+如果网站使用 `tags.js` 文件，请在 `datadomeTagsUrl` 字段中传入其链接，以提高所获取 Cookie 的评分（score）。
+
+检查网站是否使用 `tags.js`：
+
+1. 打开受 DataDome 保护的网站，打开 DevTools（**F12**）→ **Network** 选项卡。
+
+2. 找到发送到 `/js/` 的 POST 请求（通常是 `https://api-js.datadome.co/js/`；如果 `tags.js` 托管在第三方 CDN 上，请求会发送到同一主机的 `/js/` 路径）。
+
+3. 打开该请求的 **Payload** 选项卡。请求数据中包含 `jspl` 字段，说明网站使用了 `tags.js`：
+
+```text
+jspl=...&eventCounters=...&jsType=...&cid=...&ddk=...&Referer=...
+```
+
+4. `tags.js` 文件的链接就是加载的脚本地址（通常是 `https://js.datadome.co/tags.js`）。
 
 ## DataDome 自动化解决示例
 
@@ -457,6 +484,7 @@ function buildCaptchaUrl(dd) {
       captchaUrl,
       datadomeCookie: `datadome=${dd.cookie}`,
       datadomeVersion: "new",
+      datadomeTagsUrl: "https://js.datadome.co/tags.js", // 可选：如果网站使用 tags.js
     },
   });
 
@@ -757,6 +785,7 @@ async def main():
                 "captchaUrl": captcha_url,
                 "datadomeCookie": f"datadome={dd.get('cookie')}",
                 "datadomeVersion": "new",
+                "datadomeTagsUrl": "https://js.datadome.co/tags.js",  # 可选：如果网站使用 tags.js
             },
         )
 
