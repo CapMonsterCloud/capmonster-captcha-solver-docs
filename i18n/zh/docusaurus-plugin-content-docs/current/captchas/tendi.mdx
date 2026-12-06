@@ -345,20 +345,20 @@ EdgeOne 小组件的外观如下：
     "type": "CustomTask",
     "class": "TenDI",
     "websiteURL": "https://yourwebsite.com/page-with-edgeone",
-    "websiteKey": "your-website-key",
+    "websiteKey": "1051664161",
     "userAgent": "userAgentPlaceholder",
     "metadata": {
       "captchaUrl": "https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js",
-      "aid": "your-aid",
-      "uuid": "your-uuid",
-      "args": "your-args",
-      "args2": "your-args2"
+      "aid": "431051206",
+      "uuid": "09829199368333663583",
+      "args": "C6VwWH8tSidoXv+c5dz7Jtqa/Oeq64LcctdR5Wg2liGop6p3CkXq8V6cTUiuxCgKmBMpjuzMsfOw3+DR/v8NhzRQj4gxQ5r8MB73kAmpmesz97BjqemWtR1PqgPfPw8ckWX096zITLnx7Q0t7atERFw1IBKCBQjeLkb3CnS/L6X3aSYiWBv0SSeIS5Q77ExK7mbJu8jFFSQCJIbW9z2oMFKE7dYOAXm3q8Xt2JuJG7J14YpyE3zluvKE68ewV0CSims9ssS5hmTDjrG5QePGEIlsFKM+YBMwbch6a95MKCZ1tidHKhQxqybCS4GH5bksbaSOsw3pEVjYFEHD==",
+      "args2": "EZodxhoFQXIO9YnL#48108bbcd36980734afa98e2d8c1d10ae48a9add"
     }
   }
 }
 ```
 
-将获得的令牌（[getTaskResult](../api/methods/get-task-result.mdx) 响应中的 `solution.data.ticket` 字段）填入 Cookie `EO-Bot-Js-Token`: `EO-Bot-Js-Token=your-js-token`
+将获得的令牌（[getTaskResult](../api/methods/get-task-result.mdx) 响应中的 `solution.data.ticket` 字段）填入 Cookie `EO-Bot-Js-Token`: `EO-Bot-Js-Token=t04zlQJmddEZ0xMwQFFByjMncY36Qu4lwojqS3B3NIOUHX4c7qDHfwvHsg8LRXNf*`
 
 ### 阶段 2: Widget Challenge（Cookie EO-Bot-Captcha-Token）
 
@@ -394,19 +394,19 @@ EdgeOne 小组件的外观如下：
     "type": "CustomTask",
     "class": "TenDI",
     "websiteURL": "https://yourwebsite.com/page-with-edgeone",
-    "websiteKey": "your-website-key",
+    "websiteKey": "1051664161",
     "userAgent": "userAgentPlaceholder",
     "metadata": {
       "captchaUrl": "https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js",
-      "sid": "your-sid",
-      "device_id": "your-device-id",
-      "uuid": "your-uuid"
+      "sid": "7972614097",
+      "device_id": "4213029785",
+      "uuid": "96939850486363262115"
     }
   }
 }
 ```
 
-将获得的令牌（`solution.data.ticket` 字段）填入 Cookie `EO-Bot-Captcha-Token`: `EO-Bot-Captcha-Token=your-captcha-token`
+将获得的令牌（`solution.data.ticket` 字段）填入 Cookie `EO-Bot-Captcha-Token`: `EO-Bot-Captcha-Token=t04zbuhDcbHQnhlkAG7gsn1nv4epxYXIsQDYmuiIxDF5DRRNyzKcJTdPCShM2n7B*`
 
 ### 如何获取 EdgeOne 参数
 
@@ -418,10 +418,10 @@ EdgeOne 小组件的外观如下：
 <script>
   if (window.EOJsChallengeSDK) {
     var s = new window.EOJsChallengeSDK({
-      aid: "your-aid",
-      uuid: "your-uuid",
-      args: "your-args",
-      args2: "your-args2",
+      aid: "431051206",
+      uuid: "09829199368333663583",
+      args: "C6VwWH8tSidoXv+c5dz7Jtqa/Oeq64LcctdR5Wg2liGop6p3CkXq8V6cTUiuxCgKmBMpjuzMsfOw3+DR/v8NhzRQj4gxQ5r8MB73kAmpmesz97BjqemWtR1PqgPfPw8ckWX096zITLnx7Q0t7atERFw1IBKCBQjeLkb3CnS/L6X3aSYiWBv0SSeIS5Q77ExK7mbJu8jFFSQCJIbW9z2oMFKE7dYOAXm3q8Xt2JuJG7J14YpyE3zluvKE68ewV0CSims9ssS5hmTDjrG5QePGEIlsFKM+YBMwbch6a95MKCZ1tidHKhQxqybCS4GH5bksbaSOsw3pEVjYFEHD==",
+      args2: "EZodxhoFQXIO9YnL#48108bbcd36980734afa98e2d8c1d10ae48a9add",
       callback: function (r) {
         jump(r);
       }
@@ -431,14 +431,60 @@ EdgeOne 小组件的外观如下：
 </script>
 ```
 
+带有验证参数的页面 HTML 示例：
+
+<details>
+<summary>显示代码</summary>
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Security Verification</title>
+  <script src="https://gcaptcha.eo.gtimg.com/TEOJsChallengeSdk-global.js"></script>
+</head>
+<body>
+  <main>
+    <h1 id="title"></h1>
+    <div class="c" id="challenge"></div>
+  </main>
+  <script>
+    if (window.EOJsChallengeSDK) {
+      try {
+        var s = new window.EOJsChallengeSDK({
+          aid: "431051206",
+          uuid: "09829199368333663583",
+          args: "C6VwWH8tSidoXv+c5dz7Jtqa/Oeq64LcctdR5Wg2liGop6p3CkXq8V6cTUiuxCgKmBMpjuzMsfOw3+DR/v8NhzRQj4gxQ5r8MB73kAmpmesz97BjqemWtR1PqgPfPw8ckWX096zITLnx7Q0t7atERFw1IBKCBQjeLkb3CnS/L6X3aSYiWBv0SSeIS5Q77ExK7mbJu8jFFSQCJIbW9z2oMFKE7dYOAXm3q8Xt2JuJG7J14YpyE3zluvKE68ewV0CSims9ssS5hmTDjrG5QePGEIlsFKM+YBMwbch6a95MKCZ1tidHKhQxqybCS4GH5bksbaSOsw3pEVjYFEHD==",
+          args2: "EZodxhoFQXIO9YnL#48108bbcd36980734afa98e2d8c1d10ae48a9add",
+          callback: function (r) {
+            jump(r);
+          }
+        });
+        s.start();
+      } catch (e) {
+        localFailover();
+      }
+      setTimeout(localFailover, 60000);
+    } else {
+      localFailover();
+    }
+  </script>
+</body>
+</html>
+```
+
+</details>
+
 对于 **Widget Challenge**，这是 `TencentEOCaptchaWidget` 的初始化代码：
 
 ```html
 <script>
-  const appid = "your-website-key",
-    sid = "your-sid",
-    device_id = "your-device-id",
-    uuid = "your-uuid";
+  const appid = "1051664161",
+    sid = "7972614097",
+    device_id = "4213029785",
+    uuid = "96939850486363262115";
 
   // 成功解决小组件后，Cookie 会自动设置
   function cb(r) {
@@ -454,6 +500,56 @@ EdgeOne 小组件的外观如下：
   }).show();
 </script>
 ```
+
+带有小组件参数的页面 HTML 示例：
+
+<details>
+<summary>显示代码</summary>
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Security Verification</title>
+  <script src="https://gcaptcha.eo.gtimg.com/TEOCaptchaWidget-global.js"></script>
+</head>
+<body>
+  <main>
+    <h1 id="title"></h1>
+    <p id="tip"></p>
+    <div class="c" id="captcha"></div>
+    <p class="t" id="text"></p>
+  </main>
+  <script>
+    const l2domain = ".yourwebsite.com",
+      host = "www.yourwebsite.com",
+      ticket_timeout = 2592000,
+      appid = "1051664161",
+      sid = "7972614097",
+      device_id = "4213029785",
+      passthrough = "",
+      uuid = "96939850486363262115";
+
+    function cb(r) {
+      if (r.ticket) {
+        document.cookie = "EO-Bot-Captcha-Token=" + r.ticket + ";path=/";
+      }
+    }
+
+    new TencentEOCaptchaWidget(captcha, "" + appid, cb, {
+      sid: sid,
+      deviceID: device_id,
+      passthrough: passthrough,
+      uuid: uuid
+    }).show();
+  </script>
+</body>
+</html>
+```
+
+</details>
 
 从 HTML 中提取参数的示例：
 
@@ -605,7 +701,7 @@ GET /page-with-edgeone HTTP/1.1
 Host: www.yourwebsite.com
 User-Agent: userAgentPlaceholder
 Accept: text/html
-Cookie: EO-Bot-Js-Token=your-js-token; EO-Bot-Captcha-Token=your-captcha-token
+Cookie: EO-Bot-Js-Token=t04zlQJmddEZ0xMwQFFByjMncY36Qu4lwojqS3B3NIOUHX4c7qDHfwvHsg8LRXNf*; EO-Bot-Captcha-Token=t04zbuhDcbHQnhlkAG7gsn1nv4epxYXIsQDYmuiIxDF5DRRNyzKcJTdPCShM2n7B*
 ```
 
 在浏览器场景（Playwright、Puppeteer、Selenium、MCP）中，JS Challenge 阶段会自动通过，Cookie 由页面脚本自动设置 - 无需手动设置。
