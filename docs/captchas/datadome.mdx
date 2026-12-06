@@ -333,15 +333,11 @@ https://ru.api.capmonster.cloud/getTaskResult
 Чтобы проверить, использует ли сайт `tags.js`:
 
 1. Откройте сайт, защищённый DataDome, и откройте DevTools (**F12**) → вкладка **Network** (Сеть).
-
 2. Найдите POST-запрос на `/js/` (стандартно `https://api-js.datadome.co/js/`; если `tags.js` размещен на стороннем CDN, запрос идёт на тот же хост с путём `/js/`).
-
 3. Откройте вкладку **Payload** (Полезная нагрузка) этого запроса. Поле `jspl` в данных запроса означает, что сайт использует `tags.js`:
-
    ```text
    jspl=...&eventCounters=...&jsType=...&cid=...&ddk=...&Referer=...
    ```
-
 4. Ссылка на файл `tags.js` - это адрес подгружаемого скрипта (стандартно `https://js.datadome.co/tags.js`).
 
 ## Примеры автоматического решения DataDome
