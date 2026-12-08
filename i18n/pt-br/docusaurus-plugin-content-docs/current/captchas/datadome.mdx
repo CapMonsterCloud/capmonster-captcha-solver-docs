@@ -315,6 +315,8 @@ Para verificar se o site usa `tags.js`:
 Os exemplos abaixo são fornecidos apenas para fins informativos e para demonstrar a lógica geral.
 
 Como os sites diferem em seus mecanismos de proteção, estrutura de requisições e parâmetros, as soluções podem exigir adaptação adicional e testes para um recurso específico.
+
+Eles demonstram um dos possíveis fluxos do DataDome com uma URL no formato `/captcha/`. Em outro cenário, o formato da URL pode ser diferente, por exemplo `/interstitial/`. Nesse caso, use os parâmetros e o formato da URL do desafio real.
 :::
 
 <Tabs className="full-width-tabs filled-tabs request-tabs">
@@ -858,6 +860,26 @@ asyncio.run(main())
 </Tabs>
 ---
 
+
+## Solução de problemas
+
+Abaixo estão as causas comuns de problemas ao resolver o DataDome. Esta não é uma lista completa: para um site específico podem ser necessárias verificações adicionais.
+
+Para a lista completa de códigos de erro da API, consulte a seção [Descrição dos erros](../api/api-errors.mdx).
+
+### `ERROR_PROXY_BANNED`
+
+Em vez da página do captcha, o navegador mostra `Access Denied` ou `Access Restricted`.
+
+Uma causa comum é a divergência de cabeçalhos ou User-Agent na requisição inicial. O DataDome verifica a consistência das requisições e, em caso de divergência, pode exibir o bloqueio em vez do captcha. Verifique se os cabeçalhos e o User-Agent da requisição inicial são os mesmos passados na tarefa.
+
+Se os dados coincidem, tente outro proxy: o IP atual pode estar banido.
+
+### Os cookies são retornados, mas o site não os aceita
+
+Uma causa comum é o uso incorreto dos cookies retornados. Verifique se os cookies são definidos para o domínio correto e enviados junto com a requisição repetida. A requisição repetida deve usar os mesmos cabeçalhos e User-Agent da requisição inicial.
+
+---
 
 ## Usar biblioteca SDK
 

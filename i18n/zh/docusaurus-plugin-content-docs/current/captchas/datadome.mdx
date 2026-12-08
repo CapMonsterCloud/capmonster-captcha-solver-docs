@@ -315,6 +315,8 @@ https://geo.captcha-delivery.com/captcha/?initialCid=...&hash=...&cid=...&t=fe&r
 下面的示例仅用于了解和演示总体逻辑。
 
 由于各网站的防护机制、请求结构和参数各不相同，解决方案可能需要针对具体网站进行额外的适配和测试。
+
+它们展示了一种可能的 DataDome 流程，使用 `/captcha/` 格式的 URL。在其他场景中，URL 格式可能不同，例如 `/interstitial/`。在这种情况下，请使用实际 challenge 的参数和 URL 格式。
 :::
 
 <Tabs className="full-width-tabs filled-tabs request-tabs">
@@ -849,6 +851,26 @@ asyncio.run(main())
 </details>
 </TabItem>
 </Tabs>
+---
+
+## 疑难解答
+
+以下列出了在解决 DataDome 时出现问题的常见原因。这不是完整清单：针对具体网站可能需要额外的检查。
+
+API 错误代码的完整列表请参阅 [错误说明](../api/api-errors.mdx) 部分。
+
+### `ERROR_PROXY_BANNED`
+
+浏览器显示的不是验证码页面，而是 `Access Denied` 或 `Access Restricted`。
+
+常见原因是初始请求中的请求头或 User-Agent 不一致。DataDome 会校验请求的一致性，如有不一致，可能显示拦截页面而不是验证码。请确保初始请求的请求头和 User-Agent 与任务中传递的完全一致。
+
+如果数据一致，请更换代理：当前 IP 可能已被封禁。
+
+### 返回了 cookies，但网站不接受它们
+
+常见原因是返回的 cookies 使用不正确。请检查 cookies 是否设置在正确的域名上并随重复请求一起发送。重复请求必须使用与初始请求相同的请求头和 User-Agent。
+
 ---
 
 ## 使用 SDK 库
