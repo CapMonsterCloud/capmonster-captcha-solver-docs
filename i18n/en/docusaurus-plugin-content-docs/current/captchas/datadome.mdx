@@ -318,6 +318,8 @@ To check whether the website uses `tags.js`:
 The examples below are provided for informational purposes and to demonstrate the general logic.
 
 Since websites differ in protection mechanisms, request structures, and parameters, these solutions may require additional adaptation and testing for a specific site.
+
+They demonstrate one possible DataDome flow and use a URL in the `/captcha/` format. In another scenario, the URL format may differ, for example `/interstitial/`. In this case, use the parameters and URL format of the actual challenge.
 :::
 
 <Tabs className="full-width-tabs filled-tabs request-tabs">
@@ -860,6 +862,26 @@ asyncio.run(main())
 </TabItem>
 </Tabs>
 
+
+## Troubleshooting
+
+Below are common causes of issues when solving DataDome. This is not an exhaustive list: a specific site may require additional checks.
+
+For the full list of API error codes, see the [Error descriptions](../api/api-errors.mdx) section.
+
+### `ERROR_PROXY_BANNED`
+
+Instead of the captcha page, the browser shows `Access Denied` or `Access Restricted`.
+
+A common cause is a mismatch of headers or User-Agent in the initial request. DataDome checks request consistency and on a mismatch may show a block instead of the captcha. Make sure that the headers and User-Agent of the initial request match those passed in the task.
+
+If the data matches, try a different proxy: the current IP may be banned.
+
+### Cookies are returned, but the site does not accept them
+
+A common cause is incorrect use of the returned cookies. Make sure that the cookies are set for the correct domain and sent along with the repeated request. The repeated request must use the same headers and User-Agent as the initial one.
+
+---
 
 ## Use SDK library
 
