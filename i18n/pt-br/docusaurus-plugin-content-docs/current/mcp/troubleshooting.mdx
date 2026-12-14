@@ -1,0 +1,129 @@
+---
+sidebar_position: 3
+title: Solução de problemas
+sidebar_label: Solução de problemas
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Solução de problemas
+
+## O servidor MCP não inicia
+
+Verifique se o comando da configuração está disponível no mesmo ambiente em que o cliente MCP está sendo executado:
+
+<Tabs groupId="mcp-runtime">
+<TabItem value="npm" label="TypeScript / npm" default>
+
+```bash
+node --version
+npx --version
+npx -y capmonster-mcp
+```
+
+</TabItem>
+
+<TabItem value="python" label="Python / PyPI">
+
+```bash
+uvx --version
+uvx capmonster-mcp
+```
+
+</TabItem>
+</Tabs>
+
+Se o comando iniciar e não produzir nenhuma saída, isso não significa necessariamente que há um erro: o servidor MCP STDIO está aguardando a conexão de um cliente. Você pode interromper a execução de teste com `Ctrl+C`.
+
+Verifique também se:
+
+- a configuração JSON não contém comentários, vírgulas finais ou colchetes/chaves não fechados;
+
+- os nomes dos campos `mcpServers`, `command`, `args` e `env` estão escritos corretamente;
+
+- o cliente MCP foi reiniciado completamente após a alteração da configuração;
+
+- o download de pacotes por `npx` ou `uvx` não está sendo bloqueado pela rede, proxy, antivírus ou política corporativa.
+
+## O comando `capmonster-mcp` não é encontrado após a instalação do pacote
+
+Um comando CLI pré-instalado deve estar disponível no `PATH` do processo que inicia o cliente MCP.
+
+Verifique a localização do comando:
+
+<Tabs>
+<TabItem value="command-path-windows" label="Windows" default>
+
+```powershell
+where.exe capmonster-mcp
+```
+
+</TabItem>
+
+<TabItem value="command-path-unix" label="macOS / Linux">
+
+```bash
+which capmonster-mcp
+```
+
+</TabItem>
+</Tabs>
+
+Se o terminal encontrar o comando, mas o aplicativo Desktop não, feche completamente e abra o aplicativo novamente. Se necessário, informe o caminho completo para o executável no campo `command`.
+
+## As ferramentas `capmonster` ou `patchright` não são exibidas
+
+Peça ao agente para verificar de onde a sessão atual carrega a configuração MCP. O local depende do cliente, do escopo da configuração e da forma como o servidor foi conectado:
+
+- no Claude Code, os servidores podem ser configurados no nível do projeto ou do usuário; a configuração pode ser armazenada em `.mcp.json`, `.claude.json` ou gerenciada por comandos do Claude Code;
+
+- o Claude Desktop usa `claude_desktop_config.json`;
+
+- o Codex usa `~/.codex/config.toml`, `%USERPROFILE%\.codex\config.toml` ou um `.codex/config.toml` no nível do projeto;
+
+- no ChatGPT Desktop, os servidores locais também podem ser adicionados pelas configurações de MCP.
+
+Após corrigir a configuração, reinicie completamente o cliente e abra uma nova sessão. No Claude Code, você pode verificar a conexão com `/mcp`; no Codex, use `/mcp` ou `codex mcp list`.
+
+## `get_balance` retorna um erro
+
+Peça ao agente para verificar a configuração do `capmonster`. Normalmente, é necessário garantir que:
+
+- a variável `CM_API_KEY` contenha uma chave de API válida do CapMonster Cloud;
+
+- o valor de exemplo `YOUR_API_KEY` tenha sido substituído;
+
+- a chave seja passada no bloco `env` do servidor `capmonster`, e não do `patchright`.
+
+Depois de alterar a chave, reinicie o cliente MCP. O agente poderá verificar novamente a conexão e o saldo.
+
+Se o saldo for zero, faça uma recarga antes de criar tarefas.
+
+## `get_docs` não carrega a documentação
+
+Peça ao agente para verificar o acesso de rede do cliente MCP a `https://docs.capmonster.cloud/` e se ele consegue carregar o arquivo a seguir:
+
+```text
+https://docs.capmonster.cloud/llms.txt
+```
+
+Se a documentação estiver temporariamente indisponível ou se os parâmetros da tarefa precisarem de verificação adicional, o agente poderá usar a especificação da API:
+
+```text
+https://api.capmonster.cloud/docs/swagger-ui/spec.js
+```
+
+## `patchright` não abre a página
+
+Verifique o `node`, o `npx` e o comando de inicialização:
+
+```bash
+npx -y capmonster-mcp-patchright
+```
+
+Se a página exigir proxy, User-Agent ou locale, forneça esses parâmetros ao agente. Ele poderá usá-los ao iniciar o navegador por meio do `patchright`.
+
+## Ainda não funciona?
+
+Se a configuração não funcionar, envie a mensagem de erro ao agente. Ele pode verificar o runtime, os comandos de inicialização, as configurações MCP do usuário e do projeto e sugerir ou aplicar as correções necessárias.

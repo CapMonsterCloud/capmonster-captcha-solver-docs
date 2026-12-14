@@ -1,0 +1,39 @@
+---
+sidebar_position: 4
+title: Perguntas frequentes
+sidebar_label: Perguntas frequentes
+---
+
+# Perguntas frequentes
+
+## Preciso conectar os dois servidores MCP?
+
+Não. Você pode usar o `capmonster` sozinho se os parâmetros do CAPTCHA já forem conhecidos e não for necessária interação com o navegador. O `patchright` é necessário quando o agente precisa abrir uma página, obter parâmetros do CAPTCHA ou aplicar a solução.
+
+## Qual implementação devo escolher: npm ou Python?
+
+As duas implementações do `capmonster-mcp` fornecem as mesmas ferramentas. Escolha a opção que corresponde ao seu ambiente:
+
+- npm — se o Node.js e o `npx` já estiverem instalados;
+
+- Python — se você usar Python 3.11 ou posterior e tiver o `uvx` instalado.
+
+Em ambos os casos, o `patchright` requer Node.js e `npx`.
+
+## Onde devo armazenar a chave de API?
+
+Passe a chave de API por meio da variável de ambiente `CM_API_KEY` na configuração do servidor `capmonster`. Não a inclua no prompt, em mensagens de chat, exemplos de código ou em um repositório público.
+
+Se o arquivo de configuração contiver uma chave real, exclua-o do Git ou use um mecanismo seguro de armazenamento de segredos compatível com o cliente MCP.
+
+## Preciso enviar o prompt antes de cada CAPTCHA?
+
+Não. Após a configuração, durante a sessão atual, basta fornecer novas URLs, condições de exibição do CAPTCHA e tarefas de integração.
+
+Em uma nova sessão, recomendamos enviar o prompt novamente se o agente não preservar as instruções carregadas e os resultados da verificação do ambiente.
+
+## Preciso configurar um proxy na configuração MCP?
+
+Não necessariamente. Se o navegador exigir um proxy, forneça os parâmetros ao agente — ele poderá usá-los ao iniciar o navegador sem alterar a configuração MCP.
+
+Se o tipo de CAPTCHA selecionado exigir seu próprio proxy, o agente também deverá passar os parâmetros na tarefa do CapMonster Cloud. Para CAPTCHAs vinculados a um endereço IP ou a uma sessão, o mesmo proxy deve ser usado no navegador e na tarefa.

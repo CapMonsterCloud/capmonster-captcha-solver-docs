@@ -224,7 +224,9 @@
 }
 
 /* MCP */
-.theme-doc-sidebar-item-link-level-1:nth-child(6) > .menu__link::before {
+.theme-doc-sidebar-item-category-level-1:nth-child(6)
+  > .menu__list-item-collapsible
+  .menu__link::before {
   content: '';
   background: url('/img/18x18_mcp.svg') center / contain no-repeat;
   width: 18px;
@@ -360,6 +362,38 @@ summary:before {
 pre {
   background: #f5f5ff !important;
 }
+/* Collapsed blocks that hold ordinary page content (a table, screenshots): the site-wide details style above makes
+   everything inside bold and purple, keep that only for the summary line */
+details.plain-details {
+  font-weight: normal;
+}
+
+details.plain-details > summary {
+  font-weight: 600;
+}
+
+details.plain-details div[class^='collapsibleContent'],
+details.plain-details div[class^='collapsibleContent'] a {
+  color: var(--ifm-font-color-base);
+}
+
+details.plain-details div[class^='collapsibleContent'] a {
+  color: var(--ifm-link-color);
+  text-decoration-color: var(--ifm-link-color);
+}
+
+/* the tool table fills the block; tool names stay on one line */
+@media (min-width: 641px) {
+  details.plain-details table {
+    display: table;
+    width: 100%;
+  }
+
+  details.plain-details td:first-child code {
+    white-space: nowrap;
+  }
+}
+
 [data-theme='dark'] .details_node_modules-\@docusaurus-theme-classic-lib-theme-Details-styles-module {
   background: #323440;
   border: none !important;
@@ -544,6 +578,15 @@ a[class*='cardContainer'] {
   border-bottom: 2px solid #7d6eff;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
+}
+
+/* Tabs that switch a whole section (MCP "Prompt setup / Manual setup"): filled tabs plus a rule along the
+   panel, so they differ from the plain tabs nested inside it. The class lands on the tab list; the panels are in
+   the next div. */
+.setup-tabs + div > [role='tabpanel'] {
+  margin-top: 1rem;
+  padding-left: 1.25rem;
+  border-left: 3px solid #7d6eff;
 }
 
 /* 5 tabs (JavaScript / Python / C# / Rust / Go) do not fit a phone with the default padding */

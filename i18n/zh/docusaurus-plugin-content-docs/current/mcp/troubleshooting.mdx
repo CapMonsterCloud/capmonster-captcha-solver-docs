@@ -1,0 +1,129 @@
+---
+sidebar_position: 3
+title: 故障排除
+sidebar_label: 故障排除
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# 故障排除
+
+## MCP 服务器无法启动
+
+确认配置中的命令在 MCP 客户端运行的同一环境中可用：
+
+<Tabs groupId="mcp-runtime">
+<TabItem value="npm" label="TypeScript / npm" default>
+
+```bash
+node --version
+npx --version
+npx -y capmonster-mcp
+```
+
+</TabItem>
+
+<TabItem value="python" label="Python / PyPI">
+
+```bash
+uvx --version
+uvx capmonster-mcp
+```
+
+</TabItem>
+</Tabs>
+
+如果命令启动后没有任何输出，这不一定表示出错：STDIO MCP 服务器正在等待客户端连接。可以使用 `Ctrl+C` 停止测试运行。
+
+还请确认：
+
+- JSON 配置中没有注释、多余的尾随逗号或未闭合的括号；
+
+- `mcpServers`、`command`、`args` 和 `env` 字段名称拼写正确；
+
+- 修改配置后已完全重启 MCP 客户端；
+
+- 通过 `npx` 或 `uvx` 下载包时未被网络、代理、防病毒软件或企业策略阻止。
+
+## 安装包后找不到 `capmonster-mcp` 命令
+
+预先安装的 CLI 命令必须存在于启动 MCP 客户端的进程 `PATH` 中。
+
+检查命令位置：
+
+<Tabs>
+<TabItem value="command-path-windows" label="Windows" default>
+
+```powershell
+where.exe capmonster-mcp
+```
+
+</TabItem>
+
+<TabItem value="command-path-unix" label="macOS / Linux">
+
+```bash
+which capmonster-mcp
+```
+
+</TabItem>
+</Tabs>
+
+如果终端可以找到该命令，但 Desktop 应用无法找到，请完全关闭并重新打开应用。如有必要，请在 `command` 字段中指定可执行文件的完整路径。
+
+## `capmonster` 或 `patchright` 工具未显示
+
+请让代理检查当前会话从何处加载 MCP 配置。具体位置取决于客户端、配置作用域以及服务器的连接方式：
+
+- 在 Claude Code 中，服务器可以在项目级或用户级配置；配置可能存储在 `.mcp.json`、`.claude.json` 中，也可能通过 Claude Code 命令管理；
+
+- Claude Desktop 使用 `claude_desktop_config.json`；
+
+- Codex 使用 `~/.codex/config.toml`、`%USERPROFILE%\.codex\config.toml` 或项目级 `.codex/config.toml`；
+
+- 在 ChatGPT Desktop 中，也可以通过 MCP 设置添加本地服务器。
+
+修复配置后，请完全重启客户端并打开新会话。在 Claude Code 中，可以使用 `/mcp` 检查连接；在 Codex 中，可以使用 `/mcp` 或 `codex mcp list`。
+
+## `get_balance` 返回错误
+
+请让代理检查 `capmonster` 配置。通常需要确认：
+
+- `CM_API_KEY` 变量中包含有效的 CapMonster Cloud API 密钥；
+
+- 已将占位值 `YOUR_API_KEY` 替换为实际密钥；
+
+- 密钥传递在 `capmonster` 服务器的 `env` 配置块中，而不是 `patchright` 中。
+
+更改密钥后，请重启 MCP 客户端。随后，代理可以再次检查连接和余额。
+
+如果余额为零，请先充值再创建任务。
+
+## `get_docs` 无法加载文档
+
+请让代理检查 MCP 客户端是否可以访问 `https://docs.capmonster.cloud/`，以及是否能够加载以下文件：
+
+```text
+https://docs.capmonster.cloud/llms.txt
+```
+
+如果文档暂时不可用，或者需要进一步验证任务参数，代理可以使用 API 规范：
+
+```text
+https://api.capmonster.cloud/docs/swagger-ui/spec.js
+```
+
+## `patchright` 无法打开页面
+
+检查 `node`、`npx` 和启动命令：
+
+```bash
+npx -y capmonster-mcp-patchright
+```
+
+如果页面需要代理、User-Agent 或 locale，请将这些参数提供给代理。代理可以在通过 `patchright` 启动浏览器时使用这些参数。
+
+## 仍然无法解决？
+
+如果配置无法正常工作，请将错误信息发送给代理。代理可以检查运行环境、启动命令、用户和项目 MCP 配置，并建议或应用所需修复。

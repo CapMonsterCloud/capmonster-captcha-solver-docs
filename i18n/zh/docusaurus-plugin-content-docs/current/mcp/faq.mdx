@@ -1,0 +1,39 @@
+---
+sidebar_position: 4
+title: 常见问题
+sidebar_label: 常见问题
+---
+
+# 常见问题
+
+## 必须连接两个 MCP 服务器吗？
+
+不必须。如果 CAPTCHA 参数已知，并且不需要浏览器交互，可以单独使用 `capmonster`。当代理需要打开页面、获取 CAPTCHA 参数或应用解决结果时，则需要 `patchright`。
+
+## 应该选择哪种实现：npm 还是 Python？
+
+两种 `capmonster-mcp` 实现提供相同的工具。请选择与您的环境匹配的方式：
+
+- npm — 如果已经安装 Node.js 和 `npx`；
+
+- Python — 如果使用 Python 3.11 或更高版本，并且已安装 `uvx`。
+
+无论哪种方式，`patchright` 都需要 Node.js 和 `npx`。
+
+## API 密钥应该存储在哪里？
+
+通过 `capmonster` 服务器配置中的 `CM_API_KEY` 环境变量传递 API 密钥。不要将密钥添加到 prompt、聊天消息、代码示例或公共仓库中。
+
+如果配置文件中包含真实密钥，请将其排除在 Git 之外，或使用 MCP 客户端支持的安全密钥存储机制。
+
+## 每次解决 CAPTCHA 前都需要发送 prompt 吗？
+
+不需要。完成配置后，在当前会话中只需提供新的 URL、CAPTCHA 出现条件和集成任务即可。
+
+在新会话中，如果代理不会保留已加载的说明和环境检查结果，建议再次发送 prompt。
+
+## 需要在 MCP 配置中设置代理吗？
+
+不一定。如果浏览器需要代理，请将代理参数提供给 AI 代理 — 它可以在不修改 MCP 配置的情况下启动浏览器并使用这些参数。
+
+如果所选 CAPTCHA 类型要求使用自有代理，代理还必须在 CapMonster Cloud 任务中传递相应参数。对于与 IP 地址或会话绑定的 CAPTCHA，浏览器和任务必须使用同一个代理。

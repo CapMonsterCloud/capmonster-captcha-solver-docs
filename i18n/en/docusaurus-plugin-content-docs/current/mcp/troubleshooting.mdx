@@ -1,0 +1,101 @@
+---
+sidebar_position: 3
+sidebar_label: Troubleshooting
+title: MCP troubleshooting
+llms_description: "What to do when the CapMonster Cloud MCP server does not start, the capmonster or patchright tools are not displayed, or get_balance or get_docs fail."
+description: Fixes for the common problems with the CapMonster Cloud MCP server.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import TxtAlternate from '@site/src/components/TxtAlternate';
+
+<TxtAlternate />
+
+# MCP troubleshooting
+
+## The MCP server does not start
+
+Make sure the command from the configuration is available in the same environment where the MCP client is running:
+
+<Tabs groupId="mcp-runtime">
+<TabItem value="npm" label="TypeScript / npm" default>
+
+```bash
+node --version
+npx --version
+npx -y capmonster-mcp
+```
+
+</TabItem>
+
+<TabItem value="python" label="Python / PyPI">
+
+```bash
+uvx --version
+node --version
+uvx capmonster-mcp
+```
+
+</TabItem>
+</Tabs>
+
+If the command starts and produces no output, this is not necessarily an error: the STDIO MCP server is waiting for a client connection. You can stop the test run with `Ctrl+C`.
+
+Also make sure that:
+
+- the JSON configuration contains no comments, trailing commas, or unclosed brackets;
+
+- the `mcpServers`, `command`, `args`, and `env` field names are spelled correctly;
+
+- the MCP client was fully restarted after the configuration was changed;
+
+- package downloads through `npx` or `uvx` are not blocked by the network, proxy, antivirus software, or corporate policy.
+
+## `capmonster` or `patchright` tools are not displayed
+
+Make sure both servers are in your client's configuration (see [Connect the server](/docs/mcp/getting-started#2-connect-the-server)). If you are not sure which configuration the current session uses, ask the agent to check.
+
+After fixing the configuration, fully restart the client and [check the connection](/docs/mcp/getting-started#3-check-the-connection) again.
+
+## `get_balance` returns an error
+
+Ask the agent to check the `capmonster` configuration. Usually, you need to make sure that:
+
+- the `CAPMONSTER_API_KEY` variable contains a valid CapMonster Cloud API key;
+
+- the placeholder `YOUR_API_KEY` has been replaced;
+
+- the key is passed in the `env` block of the `capmonster` server, not `patchright`.
+
+After changing the key, restart the MCP client. The agent can then check the connection and balance again.
+
+If the balance is zero, top it up before creating tasks.
+
+## `get_docs` does not load the documentation
+
+Ask the agent to check the MCP client’s network access to `https://docs.capmonster.cloud/` and whether it can load the following file:
+
+```text
+https://docs.capmonster.cloud/llms.txt
+```
+
+If the documentation is temporarily unavailable or the task parameters need additional verification, the agent can use the API specification:
+
+```text
+https://api.capmonster.cloud/openapi.json
+```
+
+## `patchright` does not open the page
+
+Make sure Google Chrome is installed, then check `node`, `npx`, and the startup command:
+
+```bash
+npx -y capmonster-mcp-patchright
+```
+
+If the page requires a proxy, User-Agent, or locale, provide these parameters to the agent. It can use them when launching the browser through `patchright`.
+
+## Still not working?
+
+Run `npx -y capmonster-mcp setup --dry-run`: it shows what would change and warns about problems. Then restart the client and run the `check_setup` prompt. If that does not help, send the error message to the agent: it can check the runtime, startup commands, and user and project MCP configurations.

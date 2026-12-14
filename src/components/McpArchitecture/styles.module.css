@@ -1,0 +1,194 @@
+/* AI agent -> two MCP servers -> what each one talks to.
+   Typography and colors follow the rest of the site: page font, regular weight, the lilac "code" chip colors,
+   the soft borders of .bordered-panel. Everything switches with the theme. */
+.root {
+  --line: #d2d8de;
+  --border: #e9ebee;
+  --chip-bg: var(--ifm-code-background);
+  --chip-border: #d2d2ff;
+  --chip-text: #8264ff;
+  --muted: #6b7280;
+  --row-h: 64px;
+  --stub: 20px;
+
+  display: grid;
+  grid-template-columns: auto 28px auto;
+  justify-content: center;
+  align-items: center;
+  margin: 1.5rem 0;
+  padding: 20px;
+  border: 1px solid #f0f2f5;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #14193c;
+}
+
+[data-theme='dark'] .root {
+  --line: #4c4d4f;
+  --border: #373c46;
+  --chip-border: #3c3764;
+  --chip-bg: #3c3764;
+  --chip-text: #b4a0ff;
+  --muted: #a3a9b5;
+  border-color: #373c46;
+  color: #d2d7e1;
+}
+
+.node {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 400;
+}
+
+.node small {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.agent {
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-color: var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.trunk {
+  align-self: stretch;
+  position: relative;
+}
+
+.trunk::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+}
+
+.branches {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* vertical bar joining the two branches, from the middle of the first row to the middle of the second */
+.branches::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(var(--row-h) / 2);
+  bottom: calc(var(--row-h) / 2);
+  border-left: 1px solid var(--line);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--row-h);
+  padding-left: var(--stub);
+}
+
+.row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: var(--stub);
+  border-top: 1px solid var(--line);
+}
+
+.server {
+  flex: 0 0 132px;
+  border-color: var(--chip-border);
+  background: var(--chip-bg);
+}
+
+.name {
+  color: var(--chip-text);
+  font-size: 15px;
+}
+
+.arrow {
+  position: relative;
+  flex: 0 0 32px;
+  border-top: 1px solid var(--line);
+}
+
+.arrow::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: -5px;
+  border-left: 7px solid var(--line);
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+}
+
+.target {
+  flex: 0 1 260px;
+  width: 260px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 15px;
+}
+
+@media (max-width: 640px) {
+  .root {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+    padding: 14px;
+    --stub: 0px;
+  }
+
+  .agent {
+    justify-self: start;
+  }
+
+  .trunk {
+    height: 18px;
+    margin-left: 28px;
+    border-left: 1px solid var(--line);
+  }
+
+  .trunk::before,
+  .branches::before,
+  .row::before {
+    display: none;
+  }
+
+  .row {
+    height: auto;
+  }
+
+  .server {
+    flex-basis: 112px;
+  }
+
+  .arrow {
+    flex-basis: 20px;
+  }
+
+  .target {
+    flex: 1 1 0;
+  }
+}
