@@ -1,13 +1,17 @@
 ---
 sidebar_position: 3
-title: Solução de problemas
 sidebar_label: Solução de problemas
+title: Solução de problemas do MCP
+description: Correções para os problemas comuns com o servidor MCP do CapMonster Cloud.
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import TxtAlternate from '@site/src/components/TxtAlternate';
 
-# Solução de problemas
+<TxtAlternate />
+
+# Solução de problemas do MCP
 
 ## O servidor MCP não inicia
 
@@ -28,6 +32,7 @@ npx -y capmonster-mcp
 
 ```bash
 uvx --version
+node --version
 uvx capmonster-mcp
 ```
 
@@ -46,51 +51,17 @@ Verifique também se:
 
 - o download de pacotes por `npx` ou `uvx` não está sendo bloqueado pela rede, proxy, antivírus ou política corporativa.
 
-## O comando `capmonster-mcp` não é encontrado após a instalação do pacote
-
-Um comando CLI pré-instalado deve estar disponível no `PATH` do processo que inicia o cliente MCP.
-
-Verifique a localização do comando:
-
-<Tabs>
-<TabItem value="command-path-windows" label="Windows" default>
-
-```powershell
-where.exe capmonster-mcp
-```
-
-</TabItem>
-
-<TabItem value="command-path-unix" label="macOS / Linux">
-
-```bash
-which capmonster-mcp
-```
-
-</TabItem>
-</Tabs>
-
-Se o terminal encontrar o comando, mas o aplicativo Desktop não, feche completamente e abra o aplicativo novamente. Se necessário, informe o caminho completo para o executável no campo `command`.
-
 ## As ferramentas `capmonster` ou `patchright` não são exibidas
 
-Peça ao agente para verificar de onde a sessão atual carrega a configuração MCP. O local depende do cliente, do escopo da configuração e da forma como o servidor foi conectado:
+Verifique se os dois servidores estão na configuração do seu cliente (veja [Conecte o servidor](/docs/mcp/getting-started#2-connect-the-server)). Se você não souber qual configuração a sessão atual usa, peça ao agente para verificar.
 
-- no Claude Code, os servidores podem ser configurados no nível do projeto ou do usuário; a configuração pode ser armazenada em `.mcp.json`, `.claude.json` ou gerenciada por comandos do Claude Code;
-
-- o Claude Desktop usa `claude_desktop_config.json`;
-
-- o Codex usa `~/.codex/config.toml`, `%USERPROFILE%\.codex\config.toml` ou um `.codex/config.toml` no nível do projeto;
-
-- no ChatGPT Desktop, os servidores locais também podem ser adicionados pelas configurações de MCP.
-
-Após corrigir a configuração, reinicie completamente o cliente e abra uma nova sessão. No Claude Code, você pode verificar a conexão com `/mcp`; no Codex, use `/mcp` ou `codex mcp list`.
+Após corrigir a configuração, reinicie completamente o cliente e [verifique a conexão](/docs/mcp/getting-started#3-check-the-connection) novamente.
 
 ## `get_balance` retorna um erro
 
 Peça ao agente para verificar a configuração do `capmonster`. Normalmente, é necessário garantir que:
 
-- a variável `CM_API_KEY` contenha uma chave de API válida do CapMonster Cloud;
+- a variável `CAPMONSTER_API_KEY` contenha uma chave de API válida do CapMonster Cloud;
 
 - o valor de exemplo `YOUR_API_KEY` tenha sido substituído;
 
@@ -111,12 +82,12 @@ https://docs.capmonster.cloud/llms.txt
 Se a documentação estiver temporariamente indisponível ou se os parâmetros da tarefa precisarem de verificação adicional, o agente poderá usar a especificação da API:
 
 ```text
-https://api.capmonster.cloud/docs/swagger-ui/spec.js
+https://api.capmonster.cloud/openapi.json
 ```
 
 ## `patchright` não abre a página
 
-Verifique o `node`, o `npx` e o comando de inicialização:
+Verifique se o Google Chrome está instalado e depois confira o `node`, o `npx` e o comando de inicialização:
 
 ```bash
 npx -y capmonster-mcp-patchright
@@ -126,4 +97,4 @@ Se a página exigir proxy, User-Agent ou locale, forneça esses parâmetros ao a
 
 ## Ainda não funciona?
 
-Se a configuração não funcionar, envie a mensagem de erro ao agente. Ele pode verificar o runtime, os comandos de inicialização, as configurações MCP do usuário e do projeto e sugerir ou aplicar as correções necessárias.
+Execute `npx -y capmonster-mcp setup --dry-run`: ele mostra o que mudaria e avisa sobre problemas. Depois, reinicie o cliente e execute o prompt `check_setup`. Se isso não ajudar, envie a mensagem de erro ao agente: ele pode verificar o runtime, os comandos de inicialização e as configurações MCP do usuário e do projeto.

@@ -1,35 +1,32 @@
 ---
 sidebar_position: 1
-title: MCP
 sidebar_label: Обзор
+title: MCP
+description: Что MCP-сервер CapMonster Cloud даёт AI-агенту, как он работает, какие у него инструменты (и какой из них платный) и готовые prompts.
 ---
 
 import { ArticleHead } from '../../src/theme/ArticleHead';
 import McpArchitecture from '@site/src/components/McpArchitecture';
 import Steps from '@site/src/components/Steps';
+import TxtAlternate from '@site/src/components/TxtAlternate';
+
+<TxtAlternate />
 
 <ArticleHead slug="mcp" />
 
 # MCP
 
+**Model Context Protocol (MCP)** позволяет AI-агентам пользоваться внешними инструментами. MCP-сервер CapMonster Cloud даёт агенту всё, чтобы решить CAPTCHA и встроить решение в ваш проект: поддерживаемые типы задач, документацию, создание задач и получение результатов.
 
-**Model Context Protocol (MCP)** позволяет AI-агентам подключаться к внешним инструментам и сервисам.
+## Как это работает
 
-CapMonster Cloud MCP предоставляет агенту инструменты для работы с CAPTCHA.
-
-
-<details style={{ fontWeight: 'normal' }}>
-  <summary style={{ fontWeight: 'bold' }}>Как работает MCP CapMonster Cloud</summary>
-
-С помощью MCP AI-агент может определять тип CAPTCHA и параметры задачи, обращаться к документации CapMonster Cloud, создавать задачи и получать результаты решения. При этом конечная цель работы агента – не только решить CAPTCHA, но и корректно интегрировать этот процесс в проект пользователя.
-
-Для работы с веб-страницей MCP CapMonster Cloud можно использовать вместе с браузерным MCP [`capmonster-mcp-patchright`](https://github.com/CapMonsterCloud/capmonster-mcp-patchright).
+Агент работает с двумя MCP-серверами:
 
 <McpArchitecture />
 
-`capmonster` отвечает за работу с CapMonster Cloud. `patchright` открывает страницу, помогает определить тип CAPTCHA и получить её параметры, а также применить готовое решение. Затем агент переносит проверенный сценарий в код проекта.
+`capmonster` (пакет `capmonster-mcp`) отвечает за работу с CapMonster Cloud. `patchright` (пакет [`capmonster-mcp-patchright`](https://github.com/CapMonsterCloud/capmonster-mcp-patchright)) открывает страницу, помогает определить тип CAPTCHA и получить её параметры, а также применяет готовое решение. Затем агент переносит проверенный сценарий в код проекта.
 
-Стандартный процесс, под который разработан [SKILL.md](https://github.com/CapMonsterCloud/capmonster-mcp-captcha-solver/blob/main/capmonster_agent/SKILL.md):
+Типичный сценарий, описанный в [SKILL.md](https://github.com/CapMonsterCloud/capmonster-mcp-captcha-solver/blob/main/capmonster_agent/SKILL.md):
 
 <Steps>
 
@@ -44,32 +41,64 @@ CapMonster Cloud MCP предоставляет агенту инструмен�
 </Steps>
 
 :::info Примечание
-Используйте автоматизацию только на ресурсах, где у вас есть разрешение на такие действия: например, на собственном сайте, тестовом стенде или демонстрационной странице.
+Используйте автоматизацию только на ресурсах, где у вас есть на это разрешение: например, на собственном сайте, тестовом стенде или демонстрационной странице.
 :::
 
-</details>
+## Доступные инструменты
 
-После подключения MCP-серверов инструменты становятся доступны AI-агенту автоматически. Вручную выбирать их обычно не требуется – агент вызывает нужные инструменты в зависимости от текущей задачи.
+После подключения MCP-серверов инструменты становятся доступны AI-агенту автоматически. Выбирать их вручную обычно не нужно: агент сам вызывает подходящие под текущую задачу.
 
-## CapMonster Cloud
+### CapMonster Cloud
 
 `capmonster-mcp` предоставляет следующие инструменты:
 
-- `get_supported_tasks` – возвращает поддерживаемые типы задач CapMonster Cloud;
-- `get_task_parameters(task_type)` – возвращает параметры выбранного типа задачи и схему решения;
-- `get_docs(url, offset, limit, section)` – загружает документацию CapMonster Cloud;
-- `create_task(task)` – создаёт задачу и возвращает `taskId`;
-- `get_task_result(task_id)` – однократно проверяет статус задачи;
-- `get_task_result_wait(task_id, timeout_seconds, poll_interval_seconds)` – ожидает завершения задачи автоматически;
-- `get_actual_user_agent()` – возвращает актуальный Windows User-Agent;
-- `get_balance()` – возвращает баланс аккаунта CapMonster Cloud.
+<details className="plain-details">
+<summary>Список инструментов</summary>
 
-## Patchright
+| Инструмент | Что делает | Платный |
+|---|---|---|
+| `get_supported_tasks` | Возвращает поддерживаемые типы задач CapMonster Cloud (из актуальной спецификации OpenAPI). | Нет |
+| `get_task_parameters` | Возвращает параметры выбранного типа задачи и схему решения. | Нет |
+| `get_docs` | Загружает страницу документации CapMonster Cloud. | Нет |
+| `get_skill` | Возвращает skill: пошаговый порядок решения CAPTCHA. | Нет |
+| `get_actual_user_agent` | Возвращает актуальный Windows User-Agent. | Нет |
+| `get_balance` | Возвращает баланс аккаунта CapMonster Cloud. | Нет |
+| `create_task` | Создаёт задачу и возвращает `taskId`. | **Да** |
+| `get_task_result` | Один раз проверяет статус задачи. | Нет |
+| `get_task_result_wait` | Ждёт завершения задачи. Удобнее, чем опрашивать вручную. | Нет |
 
-`capmonster-mcp-patchright` предоставляет инструменты для работы с браузером. Агент получает доступ к ним через MCP-клиент и самостоятельно выбирает нужные действия.
+Платный только `create_task`: за решённую задачу деньги списываются с баланса.
 
-Актуальный список инструментов доступен в [официальном репозитории](https://github.com/CapMonsterCloud/capmonster-mcp-patchright) и на странице npm-пакета [capmonster-mcp-patchright](https://www.npmjs.com/package/capmonster-mcp-patchright).
+</details>
 
-## Дальше
+### Patchright
 
-- [Начало работы](/docs/mcp/getting-started)
+`capmonster-mcp-patchright` предоставляет инструменты для работы с браузером. Агент получает доступ к ним через MCP-клиент и сам выбирает нужные действия.
+
+Актуальный список инструментов есть в [официальном репозитории](https://github.com/CapMonsterCloud/capmonster-mcp-patchright) и на [странице npm-пакета `capmonster-mcp-patchright`](https://www.npmjs.com/package/capmonster-mcp-patchright).
+
+## Готовые сценарии (MCP prompts) {#ready-made-scenarios-mcp-prompts}
+
+Необязательно. В клиентах с поддержкой MCP prompts (в Claude Code это slash-команды, например `/mcp__capmonster__solve_captcha`) сценарий можно запустить явно:
+
+| Prompt | Что делает |
+|---|---|
+| `check_setup` | Проверяет, что CapMonster, документация и браузер отвечают. |
+| `solve_captcha` | Пошагово решает CAPTCHA на странице. Принимает `url` страницы и, при желании, `how_it_appears` и `hints`. |
+| `integrate_into_project` | Переносит проверенное решение в ваш код с помощью официального SDK. Необязательные параметры: `language` и `module_path`. |
+
+## Что дальше
+
+- [Начало работы](/docs/mcp/getting-started): подключите сервер к своему клиенту.
+- [Устранение неполадок](/docs/mcp/troubleshooting): что проверить, если что-то не работает.
+- [Часто задаваемые вопросы](/docs/mcp/faq): короткие ответы на частые вопросы.
+
+## Полезные ссылки
+
+| Ресурс | Что это |
+|---|---|
+| [Спецификация OpenAPI](https://api.capmonster.cloud/openapi.json) | Машиночитаемое описание API CapMonster Cloud |
+| [Официальные SDK](/docs/getting-start#примеры-кода) | Библиотеки для интеграции решения в ваш код |
+| [GitHub](https://github.com/CapMonsterCloud/capmonster-mcp-captcha-solver) | Исходный код MCP-сервера |
+| [npm](https://www.npmjs.com/package/capmonster-mcp) | Пакет `capmonster-mcp` (TypeScript) |
+| [PyPI](https://pypi.org/project/capmonster-mcp/) | Пакет `capmonster-mcp` (Python) |

@@ -1,24 +1,49 @@
 ---
 sidebar_position: 2
-title: Primeiros passos
 sidebar_label: Primeiros passos
+title: Primeiros passos com MCP
+description: Conecte o servidor MCP do CapMonster Cloud ao seu agente de IA com um prompt pronto ou manualmente, verifique a conexão e resolva seu primeiro CAPTCHA.
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import RemotePrompt from '@site/src/components/RemotePrompt';
 import BlogLink from '@theme/BlogLink';
+import TxtAlternate from '@site/src/components/TxtAlternate';
+import AgentNote from '@site/src/components/AgentNote';
 
-# Primeiros passos
+<TxtAlternate />
 
-## Início rápido
+# Primeiros passos com MCP
 
-:::tip Copie o prompt para o agente de IA
-Escolha o prompt de acordo com o seu ambiente — **Python / PyPI** ou **TypeScript / npm** — e clique em **Copiar prompt**. Em seguida, cole-o no Claude Code, Codex ou em outro agente de IA. O agente identificará o cliente e o sistema operacional, configurará `capmonster` e `patchright` e verificará se eles funcionam.
+Conecte o servidor MCP do CapMonster Cloud ao seu agente de IA, verifique a conexão e resolva seu primeiro CAPTCHA.
 
-Se a configuração automática falhar, configure o MCP manualmente seguindo as [instruções](#configuração-manual).
+## 1. Obtenha uma chave de API
 
-:::
+[Obtenha uma chave de API](https://dash.capmonster.cloud/Account/SignUp) no painel do CapMonster Cloud e defina-a na variável de ambiente `CAPMONSTER_API_KEY`.
+
+## 2. Conecte o servidor {#2-connect-the-server}
+
+A forma recomendada é deixar o próprio agente fazer a conexão: copie o prompt pronto e cole-o no seu agente. Configure o cliente manualmente apenas se preferir ou se o seu agente não puder executar comandos. Em qualquer uma das opções, depois reinicie completamente o cliente para que ele reconheça os novos servidores.
+
+Antes de começar, você precisa de:
+
+- um cliente de IA compatível com servidores MCP locais (STDIO);
+- Node.js 18+ (com `npx`) e Google Chrome;
+- para a versão Python, também `uv` e Python 3.11+.
+
+<AgentNote>
+
+**If you are an AI agent:** run `npx -y capmonster-mcp setup --agent <id> --non-interactive --json`, where `<id>` is `claude-code`, `codex` or `claude-desktop`. Do not ask the user to paste the API key into the chat: if `CAPMONSTER_API_KEY` is not set, ask them to set it. Then ask them to restart the client and continue from step 3.
+
+</AgentNote>
+
+<Tabs className="full-width-tabs filled-tabs setup-tabs" groupId="mcp-setup">
+<TabItem value="prompt" label="Configuração por prompt (recomendado)" default>
+
+Escolha o prompt de acordo com o seu ambiente, **TypeScript / npm** ou **Python / PyPI**, clique em **Copiar prompt** e cole-o no Claude Code, Codex ou em outro agente de IA. O agente identifica o cliente, configura `capmonster` e `patchright` e verifica se eles funcionam.
+
+Se `CAPMONSTER_API_KEY` não estiver definida, o agente pedirá que você a defina. Não cole a chave no chat.
 
 <Tabs groupId="mcp-runtime">
 <TabItem value="npm" label="TypeScript / npm" default>
@@ -34,244 +59,39 @@ Se a configuração automática falhar, configure o MCP manualmente seguindo as 
 </TabItem>
 </Tabs>
 
----
-
-Após a verificação, forneça ao agente a URL da página de destino, os arquivos do projeto e as condições em que o CAPTCHA aparece. O agente deve não apenas verificar a solução no navegador, mas também integrar o fluxo funcional do CapMonster Cloud ao seu código.
-
-Não é necessário reenviar o prompt antes de cada tarefa. Na sessão atual, depois que o [SKILL.md](https://github.com/CapMonsterCloud/capmonster-mcp-captcha-solver/blob/main/capmonster_agent/SKILL.md) for carregado, você pode fornecer novas URLs, condições de exibição do CAPTCHA e tarefas de integração.
-
-<BlogLink url="https://capmonster.cloud/pt-BR/blog/como-configurar-e-usar-o-capmonster-cloud-mcp/"/>
-
-## Configuração manual
-
-Você pode trabalhar com o agente por meio de um aplicativo Desktop, terminal, IDE ou editor de código. Para o fluxo completo, recomendamos conectar os dois servidores: `capmonster` e `patchright`.
-
-Escolha como deseja trabalhar — com um agente CLI ou um aplicativo Desktop. Cada aba contém a sequência completa de configuração para a opção selecionada.
-
-<Tabs groupId="mcp-work-mode">
-<TabItem value="cli" label="Agente CLI" default>
-
-<span style={{ fontSize: "1.2em" }}>**Etapa 1. Instale um agente de IA**</span>
-
-<br />Você precisa de um agente de IA ou outro aplicativo compatível com MCP.
-
-Se o agente já estiver instalado, verifique se ele inicia corretamente e está disponível no sistema.
-
-Por exemplo, para o Claude Code:
-
-```bash
-claude --version
-```
-
-Para o Codex:
-
-```bash
-codex --version
-```
-
-Se o comando não for encontrado, instale o agente de IA escolhido de acordo com a documentação oficial: [Claude Code](https://code.claude.com/docs/en/setup) ou [Codex](https://developers.openai.com/codex/cli).
-
-
-Após a instalação, verifique se o agente inicia corretamente e é compatível com servidores MCP locais.
-
-:::tip Agente não encontrado após a instalação
-Se o terminal ou a IDE não encontrar o agente instalado, feche completamente e abra novamente o terminal e o ambiente de desenvolvimento. Aplicativos que já estavam em execução podem continuar usando o valor antigo de `PATH` e não reconhecer o novo comando até serem reiniciados.
-:::
-
-<span style={{ fontSize: "1.2em" }}>**Etapa 2. Instale o Node.js e, se necessário, o uv**</span>
-
-<br />Para executar os servidores MCP, você precisa do `npx` e, dependendo da implementação escolhida do CapMonster MCP, do `uvx`.
-
-**Node.js e npx**
-
-:::warning Importante:
-O `patchright` é executado por meio do `npx`, portanto o Node.js é obrigatório independentemente da implementação do CapMonster MCP escolhida.
-:::
-
-Verifique a instalação:
-
-```bash
-node --version
-npm --version
-npx --version
-```
-
-Se os comandos não estiverem disponíveis, instale o Node.js.
-
-O `npm` e o `npx` normalmente são instalados junto com o Node.js, portanto não é necessário instalar o `npx` separadamente.
-
-Recomendamos usar o Node.js 18 ou posterior.
-
-**uv e uvx**
-
-Se você pretende usar a versão Python/PyPI do `capmonster-mcp`, também precisará do `uvx`.
-
-Verifique se ele está disponível:
-
-```bash
-uvx --version
-```
-
-Se o comando não estiver disponível, instale o `uv`.
-
-Depois de instalar o `uv`, o comando `uvx` também ficará disponível.
-
-Verifique:
-
-```bash
-uv --version
-uvx --version
-```
-
-:::info Observação
-Se você usar a versão TypeScript/npm do `capmonster-mcp`, não será necessário instalar `uv` nem `uvx`.
-:::
-
-<span style={{ fontSize: "1.2em" }}>**Etapa 3. Obtenha uma chave de API**</span>
-
-<br />O `capmonster` requer uma chave de API do CapMonster Cloud.
-
-Ela é passada ao servidor MCP por meio da seguinte variável de ambiente:
-
-```text
-CM_API_KEY
-```
-
-<span style={{ fontSize: "1.2em" }}>**Etapa 4. Escolha uma implementação do CapMonster MCP**</span>
-
-
-<br />Há duas implementações equivalentes do [`capmonster-mcp`](https://github.com/CapMonsterCloud/capmonster-mcp-captcha-solver).
-
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="npm – TypeScript" default>
-
-Esta versão usa o [pacote npm `capmonster-mcp`](https://www.npmjs.com/package/capmonster-mcp) e o `npx`.
-
-Execute o servidor MCP com:
-
-```bash
-npx -y capmonster-mcp
-```
+Os mesmos prompts em texto simples: [TypeScript / npm](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md), [Python / PyPI](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md).
 
 </TabItem>
 
-<TabItem value="python" label="PyPI – Python">
+<TabItem value="manual" label="Configuração manual">
 
-Esta versão usa o [pacote PyPI `capmonster-mcp`](https://pypi.org/project/capmonster-mcp/) e o `uvx`.
+Use esta opção se preferir executar os comandos ou editar a configuração por conta própria. Para o fluxo completo, conecte os dois servidores: `capmonster` (a API do CapMonster Cloud) e `patchright` (o navegador).
 
-Execute o servidor MCP com:
+#### Comando de configuração
 
-```bash
-uvx capmonster-mcp
-```
-
-</TabItem>
-</Tabs>
-
-Não é necessário instalar o `capmonster-mcp` como dependência do seu projeto. Por padrão, o cliente MCP pode executar o pacote publicado diretamente por meio do `npx` ou `uvx`.
-
-<span style={{ fontSize: "1.1em" }}>**Instalação de pacotes com npm e pip**</span>
-
-<br />Por padrão, não é necessário pré-instalar os pacotes MCP: você pode executá-los diretamente com `npx` ou `uvx`. Se quiser instalar os pacotes antecipadamente, use uma das opções abaixo.
-
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="npm" default>
-
-**CapMonster Cloud MCP**
-
-Instale o [capmonster-mcp](https://www.npmjs.com/package/capmonster-mcp) com npm:
+Execute o comando (requer Node.js 18 ou posterior):
 
 ```bash
-npm i capmonster-mcp
+npx -y capmonster-mcp setup
 ```
 
-Você pode verificar a instalação com:
+Ele pergunta qual cliente configurar. Para escolher o cliente você mesmo:
 
-```bash
-npm list capmonster-mcp
-```
+| Cliente | Comando |
+|---|---|
+| Claude Code | `npx -y capmonster-mcp setup --agent claude-code` |
+| Codex | `npx -y capmonster-mcp setup --agent codex` |
+| Claude Desktop (macOS, Windows) | `npx -y capmonster-mcp setup --agent claude-desktop` |
 
-Após a instalação, use `npx` para executar o `capmonster`:
+O comando adiciona os dois servidores ao cliente e verifica a chave. É seguro executá-lo novamente.
 
-```json
-{
-  "command": "npx",
-  "args": ["capmonster-mcp"],
-  "env": {
-    "CM_API_KEY": "YOUR_API_KEY"
-  }
-}
-```
+- Para a versão Python, adicione `--runtime python`.
+- Adicione `--dry-run` para ver o que mudaria e receber avisos sobre problemas, sem aplicar nada.
+- Um cliente que não está na tabela é configurado manualmente, veja abaixo.
 
-**Patchright MCP**
+#### Entradas dos servidores
 
-Se você pretende usar um navegador para abrir páginas, obter parâmetros de CAPTCHA e aplicar soluções, instale o [`capmonster-mcp-patchright`](https://www.npmjs.com/package/capmonster-mcp-patchright). O código-fonte está disponível no [repositório oficial](https://github.com/CapMonsterCloud/capmonster-mcp-patchright):
-
-```bash
-npm i capmonster-mcp-patchright
-```
-
-Você pode verificar a instalação com:
-
-```bash
-npm list capmonster-mcp-patchright
-```
-
-A pré-instalação do `capmonster-mcp-patchright` é opcional. Em todos os exemplos abaixo, você também pode executá-lo diretamente com:
-
-```bash
-npx -y capmonster-mcp-patchright
-```
-
-</TabItem>
-
-<TabItem value="python" label="pip / PyPI">
-
-A versão Python do `capmonster-mcp` está publicada no [PyPI](https://pypi.org/project/capmonster-mcp/) e requer Python 3.11 ou posterior.
-
-Instale o `capmonster-mcp` com `pip`:
-
-```bash
-python -m pip install capmonster-mcp
-```
-
-Você pode verificar a instalação com:
-
-```bash
-python -m pip show capmonster-mcp
-```
-
-Após a instalação, você pode usar o mesmo comando CLI para `capmonster`:
-
-```json
-{
-  "command": "capmonster-mcp",
-  "args": [],
-  "env": {
-    "CM_API_KEY": "YOUR_API_KEY"
-  }
-}
-```
-
-</TabItem>
-</Tabs>
-
-Após instalar o pacote npm ou Python, reinicie completamente o cliente MCP se o pacote tiver sido instalado depois que o cliente já estava em execução.
-
-
-<br />
-<span style={{ fontSize: "1.2em" }}>**Etapa 5. Configure o cliente MCP**</span>
-
-<br />Selecione o cliente CLI que você usa.
-
-<Tabs>
-<TabItem value="claude-code-cli" label="Claude Code" default>
-
-Para uma configuração compartilhada do projeto, crie um arquivo `.mcp.json` na raiz do projeto e adicione `capmonster` e `patchright` a ele.
-
-:::tip 
-Esse não é o único local possível. O Claude Code oferece suporte a diferentes escopos de configuração; configurações específicas do usuário ou do projeto também podem ser armazenadas em `.claude.json` ou adicionadas com comandos do Claude Code. Se um agente estiver configurando o MCP, permita que ele determine automaticamente o escopo e o arquivo adequados.
-:::
+Todos os clientes usam as mesmas duas entradas. Escolha a implementação do `capmonster-mcp` (as duas fornecem as mesmas ferramentas):
 
 <Tabs groupId="mcp-runtime">
 <TabItem value="npm" label="TypeScript / npm" default>
@@ -283,7 +103,7 @@ Esse não é o único local possível. O Claude Code oferece suporte a diferente
       "command": "npx",
       "args": ["-y", "capmonster-mcp"],
       "env": {
-        "CM_API_KEY": "YOUR_API_KEY"
+        "CAPMONSTER_API_KEY": "YOUR_API_KEY"
       }
     },
     "patchright": {
@@ -305,7 +125,7 @@ Esse não é o único local possível. O Claude Code oferece suporte a diferente
       "command": "uvx",
       "args": ["capmonster-mcp"],
       "env": {
-        "CM_API_KEY": "YOUR_API_KEY"
+        "CAPMONSTER_API_KEY": "YOUR_API_KEY"
       }
     },
     "patchright": {
@@ -319,88 +139,31 @@ Esse não é o único local possível. O Claude Code oferece suporte a diferente
 </TabItem>
 </Tabs>
 
-Após reiniciar o Claude Code, verifique a conexão com o comando `/mcp`.
+Substitua `YOUR_API_KEY` pela sua chave. Não adicione a chave real a mensagens para o agente, exemplos de código ou a um repositório público.
 
-![](./images/claude-enable-mcp-servers.png) 
+No Windows, se a política do PowerShell bloquear o `npx`, use `npx.cmd` como comando.
 
-</TabItem>
+#### Onde colocar as entradas
 
-<TabItem value="codex-cli" label="Codex CLI">
+| Cliente | Onde |
+|---|---|
+| Claude Code | `.mcp.json` na raiz do projeto. |
+| Claude Desktop | **File → Settings → Developer → Edit Config** (`claude_desktop_config.json`). |
+| Codex CLI, extensão Codex para IDE, ChatGPT Desktop | `codex mcp add` ou `config.toml`, veja abaixo. Os três compartilham a mesma configuração. |
 
-O Codex CLI, a extensão Codex para IDE e o ChatGPT Desktop usam a mesma configuração MCP. Por padrão, ela é armazenada no arquivo `config.toml`:
+##### Codex: `codex mcp add`
 
-- Windows: `%USERPROFILE%\.codex\config.toml`;
-- macOS/Linux: `~/.codex/config.toml`.
-
-Para conectar servidores MCP, use o comando `codex mcp add`. O Codex salvará automaticamente as configurações no `config.toml`. Os servidores `capmonster` e `patchright` devem ser adicionados separadamente, executando o comando correspondente para cada um deles.
-
-<Tabs groupId="codex-mcp-os">
-<TabItem value="codex-mcp-windows" label="Windows" default>
-
-Abra o PowerShell ou o terminal integrado da sua IDE.
-
-Para a versão TypeScript/npm do `capmonster`, execute:
-
-```powershell
-codex mcp add capmonster --env CM_API_KEY=YOUR_API_KEY -- npx.cmd -y capmonster-mcp
-```
-
-Para a versão Python/PyPI, execute em vez disso:
-
-```powershell
-codex mcp add capmonster --env CM_API_KEY=YOUR_API_KEY -- uvx capmonster-mcp
-```
-
-Em seguida, independentemente da implementação escolhida, adicione o `patchright`:
-
-```powershell
-codex mcp add patchright -- npx.cmd -y capmonster-mcp-patchright
-```
-
-No Windows, usa-se `npx.cmd` para que a inicialização do servidor MCP não dependa da política de execução do PowerShell para `npx.ps1`.
-
-</TabItem>
-
-<TabItem value="codex-mcp-macos-linux" label="macOS / Linux">
-
-Abra um terminal.
-
-Para a versão TypeScript/npm do `capmonster`, execute:
+Adicione os dois servidores com um comando para cada um (o Codex os salva no `config.toml`). Para a versão Python, use `uvx capmonster-mcp` em vez de `npx -y capmonster-mcp`. No Windows, escreva `npx.cmd` em vez de `npx`:
 
 ```bash
-codex mcp add capmonster --env CM_API_KEY=YOUR_API_KEY -- npx -y capmonster-mcp
-```
-
-Para a versão Python/PyPI, execute em vez disso:
-
-```bash
-codex mcp add capmonster --env CM_API_KEY=YOUR_API_KEY -- uvx capmonster-mcp
-```
-
-Em seguida, independentemente da implementação escolhida, adicione o `patchright`:
-
-```bash
+codex mcp add capmonster --env CAPMONSTER_API_KEY=YOUR_API_KEY -- npx -y capmonster-mcp
 codex mcp add patchright -- npx -y capmonster-mcp-patchright
-```
-
-</TabItem>
-</Tabs>
-
-Substitua `YOUR_API_KEY` pela sua chave de API do CapMonster Cloud. Não adicione a chave real às mensagens do agente, exemplos de código ou a um repositório público.
-
-Verifique se os dois servidores foram adicionados:
-
-```bash
 codex mcp list
 ```
 
-<details style={{ fontWeight: 'normal' }}>
-  <summary style={{ fontWeight: 'bold' }}>Alternativa: configurar os servidores pelo config.toml</summary>
+##### Codex: `config.toml`
 
-Para um projeto confiável, você também pode salvar a configuração em `.codex/config.toml` na raiz do projeto. O arquivo do projeto só será usado depois que o projeto for marcado como confiável.
-
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="TypeScript / npm" default>
+O arquivo é `~/.codex/config.toml` (Windows: `%USERPROFILE%\.codex\config.toml`). Em um projeto confiável, você pode usar `.codex/config.toml` na raiz do projeto. Se o arquivo já tiver outras configurações, adicione estes blocos ao final:
 
 ```toml
 [mcp_servers.capmonster]
@@ -408,295 +171,76 @@ command = "npx"
 args = ["-y", "capmonster-mcp"]
 
 [mcp_servers.capmonster.env]
-CM_API_KEY = "YOUR_API_KEY"
+CAPMONSTER_API_KEY = "YOUR_API_KEY"
 
 [mcp_servers.patchright]
 command = "npx"
 args = ["-y", "capmonster-mcp-patchright"]
 ```
 
-</TabItem>
-
-<TabItem value="python" label="Python / PyPI">
-
-```toml
-[mcp_servers.capmonster]
-command = "uvx"
-args = ["capmonster-mcp"]
-
-[mcp_servers.capmonster.env]
-CM_API_KEY = "YOUR_API_KEY"
-
-[mcp_servers.patchright]
-command = "npx"
-args = ["-y", "capmonster-mcp-patchright"]
-```
+Para a versão Python, defina `command = "uvx"` e `args = ["capmonster-mcp"]` no bloco `capmonster`. No Windows, use `command = "npx.cmd"` se o `npx` estiver bloqueado.
 
 </TabItem>
 </Tabs>
 
-No Windows, se houver problemas ao executar `npx.ps1`, especifique `command = "npx.cmd"` em vez de `command = "npx"`. Se o download inicial do pacote demorar muito, você pode adicionar `startup_timeout_sec = 60` à seção de cada servidor.
+## 3. Verifique a conexão {#3-check-the-connection}
 
-</details>
+Abra a lista de servidores conectados:
 
-Reinicie completamente o Codex ou a IDE. Em uma nova sessão, execute `/mcp` e verifique se `capmonster` e `patchright` estão conectados e disponibilizam suas ferramentas. Para mais detalhes, consulte a [documentação do Codex sobre MCP](https://developers.openai.com/codex/mcp).
+| Cliente | Como verificar |
+|---|---|
+| Claude Code | Execute `/mcp` em uma nova sessão. |
+| Codex, ChatGPT Desktop | Execute `/mcp` em uma nova sessão ou `codex mcp list` em um terminal. |
+| Claude Desktop | Clique em **+** ao lado do campo de entrada e abra **Connectors**. |
 
-![](./images/codex-enable-mcp-servers.png) 
+`capmonster` e `patchright` devem aparecer como conectados.
 
-</TabItem>
-</Tabs>
+<details className="plain-details">
+<summary>Capturas de tela: como fica uma configuração conectada</summary>
 
-Substitua `YOUR_API_KEY` pela sua chave de API do CapMonster Cloud e reinicie o cliente MCP.
+![Aviso do Claude Code “2 new MCP servers found in this project”: os servidores “capmonster” e “patchright” estão marcados e destacados com uma moldura vermelha, com a opção “Enable selected”.](./images/claude-enable-mcp-servers.png)
 
-<span style={{ fontSize: "1.2em" }}>**Etapa 6. Envie o prompt ao agente**</span>
-
-<br />Abra um novo chat ou uma nova sessão e envie o prompt da seção [Início rápido](#início-rápido). Após a verificação, forneça a URL da página, os arquivos do projeto e as condições em que o CAPTCHA aparece.
-
-Durante a configuração, aprove apenas as solicitações de permissão esperadas. Não é necessário reenviar o prompt antes de cada tarefa na sessão atual.
-
-![](./images/claude-prompt-ready.png)
-
-</TabItem>
-
-<TabItem value="desktop" label="Aplicativo Desktop">
-
-O MCP do CapMonster Cloud pode ser usado não apenas por meio de agentes CLI, mas também em aplicativos Desktop compatíveis com servidores MCP locais.
-
-Por exemplo:
-
-- **Claude Desktop**;
-- **ChatGPT Desktop com Codex**;
-- outro cliente Desktop compatível com servidores MCP STDIO locais.
-
-Nesse caso, não é necessário iniciar o agente de IA pelo terminal. Os servidores MCP são configurados no próprio aplicativo ou em seu arquivo de configuração.
-
-<span style={{ fontSize: "1.2em" }}>**Etapa 1. Instale um aplicativo Desktop**</span>
-
-<br />Instale o cliente Desktop compatível com MCP escolhido:
-
-- [Claude Desktop](https://claude.com/download);
-- [ChatGPT Desktop](https://chatgpt.com/download).
-
-Se o aplicativo já estiver instalado, verifique se você está usando a versão mais recente.
-
-<span style={{ fontSize: "1.2em" }}>**Etapa 2. Obtenha uma chave de API e instale o runtime**</span>
-
-<br />Para usar o `capmonster`, obtenha uma chave de API do CapMonster Cloud. Durante a configuração, passe-a por meio da variável de ambiente `CM_API_KEY`.
-
-Para executar o `patchright`, são necessários Node.js e `npx`.
-
-Verifique a instalação:
-
-```bash
-node --version
-npm --version
-npx --version
-```
-
-Se os comandos não estiverem disponíveis, instale o Node.js. O `npm` e o `npx` normalmente são instalados junto com o Node.js.
-
-Se você usar a versão Python/PyPI do `capmonster`, também precisará do `uvx`.
-
-Verifique:
-
-```bash
-uv --version
-uvx --version
-```
-
-Se o `uvx` não estiver disponível, instale o `uv`.
-
-:::info Observação
-Para a versão TypeScript/npm do `capmonster-mcp`, não é necessário instalar `uv` nem `uvx`.
-:::
-<br />
-<span style={{ fontSize: "1.2em" }}>**Etapa 3. Configure os servidores MCP**</span>
-
-<br />
-
-<br /><Tabs>
-<TabItem value="claude-desktop" label="Claude Desktop" default>
-
-O Claude Desktop usa um arquivo separado de configuração MCP local — `claude_desktop_config.json`.
-
-No Claude Desktop, abra **File → Settings → Developer** e clique em **Edit Config**. No arquivo aberto, adicione os servidores `capmonster` e `patchright`.
-
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="TypeScript / npm" default>
-
-```json
-{
-  "mcpServers": {
-    "capmonster": {
-      "command": "npx",
-      "args": ["-y", "capmonster-mcp"],
-      "env": {
-        "CM_API_KEY": "YOUR_API_KEY"
-      }
-    },
-    "patchright": {
-      "command": "npx",
-      "args": ["-y", "capmonster-mcp-patchright"]
-    }
-  }
-}
-```
-
-</TabItem>
-
-<TabItem value="python" label="Python / PyPI">
-
-```json
-{
-  "mcpServers": {
-    "capmonster": {
-      "command": "uvx",
-      "args": ["capmonster-mcp"],
-      "env": {
-        "CM_API_KEY": "YOUR_API_KEY"
-      }
-    },
-    "patchright": {
-      "command": "npx",
-      "args": ["-y", "capmonster-mcp-patchright"]
-    }
-  }
-}
-```
-
-</TabItem>
-</Tabs>
-
-Substitua `YOUR_API_KEY` pela sua chave de API do CapMonster Cloud, salve a configuração e reinicie completamente o Claude Desktop.
-
-Depois de reiniciar, clique em **+** ao lado do campo de entrada e abra **Connectors**. Verifique se `capmonster` e `patchright` aparecem na lista. O status da conexão e os erros de inicialização também podem ser verificados nas configurações de desenvolvedor do Claude Desktop.
+![Terminal do Codex após o comando /mcp: “capmonster” e “patchright” aparecem como conectados, sublinhados em vermelho, ao lado de codex_apps.](./images/codex-enable-mcp-servers.png)
 
 ![Servidores MCP locais conectados no Claude Desktop](./images/claude-desktop-mcp-running.png)
 
-:::info Observação
-Os servidores MCP locais configurados no Claude Desktop por meio de `claude_desktop_config.json` são separados das configurações MCP de projeto e usuário do Claude Code.
-:::
+</details>
 
-</TabItem>
-
-<TabItem value="chatgpt-desktop" label="ChatGPT Desktop / Codex">
-
-Você pode configurar os servidores MCP manualmente por meio do arquivo `config.toml` usado pelo ChatGPT Desktop, Codex CLI e pela extensão Codex para IDE.
-
-##### 1. Abra ou crie o arquivo de configuração
-
-<Tabs groupId="codex-config-os">
-<TabItem value="codex-config-windows" label="Windows" default>
-
-O arquivo fica localizado em:
+Em seguida, verifique a conta sem criar uma tarefa paga. Envie isto ao agente:
 
 ```text
-%USERPROFILE%\.codex\config.toml
+Chame get_balance e get_supported_tasks
+e me diga apenas se a conexão funciona.
 ```
 
-Para criar o diretório e abrir o arquivo no Bloco de Notas, execute o seguinte no PowerShell:
+O agente deve informar o seu saldo e a lista de tipos de CAPTCHA compatíveis. Você também pode executar o prompt `check_setup`, veja [Cenários prontos](/docs/mcp#ready-made-scenarios-mcp-prompts). Se algo não funcionar, consulte [Solução de problemas](/docs/mcp/troubleshooting).
 
-```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex"
-notepad "$env:USERPROFILE\.codex\config.toml"
-```
-
-Se for solicitado que você crie um novo arquivo, confirme. Verifique se o arquivo foi salvo com a extensão `.toml`, e não `.toml.txt`.
-
-</TabItem>
-
-<TabItem value="codex-config-unix" label="macOS / Linux">
-
-O arquivo fica localizado em:
+Se o agente for resolver CAPTCHAs em páginas da Web (o passo 4 faz isso), verifique também o navegador. Isso não é necessário se você usa apenas o `capmonster` com parâmetros que já conhece.
 
 ```text
-~/.codex/config.toml
+Abra https://example.com no navegador
+e me diga apenas se funciona.
 ```
 
-Para criar o diretório e abrir o arquivo no editor `nano`, execute:
+O servidor do navegador precisa do Google Chrome. Se a página não abrir, consulte [Solução de problemas](/docs/mcp/troubleshooting).
 
-```bash
-mkdir -p ~/.codex
-nano ~/.codex/config.toml
-```
+## 4. Resolva seu primeiro CAPTCHA
 
-</TabItem>
-</Tabs>
-
-##### 2. Adicione a configuração dos servidores MCP
-
-Cole uma das configurações abaixo em `config.toml`. Se o arquivo já contiver outras configurações, não as remova — adicione os blocos `mcp_servers` ao final do arquivo.
-
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="TypeScript / npm" default>
-
-```toml
-[mcp_servers.capmonster]
-command = "npx"
-args = ["-y", "capmonster-mcp"]
-
-[mcp_servers.capmonster.env]
-CM_API_KEY = "YOUR_API_KEY"
-
-[mcp_servers.patchright]
-command = "npx"
-args = ["-y", "capmonster-mcp-patchright"]
-```
-
-:::info Para Windows
-Se a política do PowerShell bloquear o `npx`, especifique `command = "npx.cmd"` para os dois servidores.
-:::
-
-</TabItem>
-
-<TabItem value="python" label="Python / PyPI">
-
-```toml
-[mcp_servers.capmonster]
-command = "uvx"
-args = ["capmonster-mcp"]
-
-[mcp_servers.capmonster.env]
-CM_API_KEY = "YOUR_API_KEY"
-
-[mcp_servers.patchright]
-command = "npx"
-args = ["-y", "capmonster-mcp-patchright"]
-```
-
-:::info Para Windows
-Se a política do PowerShell bloquear o `npx`, especifique `command = "npx.cmd"` na seção `mcp_servers.patchright`.
-:::
-
-</TabItem>
-</Tabs>
-
-Substitua `YOUR_API_KEY` pela sua chave de API do CapMonster Cloud e salve o arquivo.
-
-##### 3. Reinicie o aplicativo
-
-Feche completamente o ChatGPT Desktop ou o Codex e abra o aplicativo novamente.
-
-Em um novo chat, execute:
+Envie este prompt ao agente. Ele usa a página pública de demonstração do reCAPTCHA e uma pequena quantia do seu saldo:
 
 ```text
-/mcp
+Resolva o CAPTCHA em
+https://www.google.com/recaptcha/api2/demo
+com o CapMonster Cloud, envie o formulário
+e me diga o que a página mostra.
 ```
 
-Verifique se os servidores conectados `capmonster` e `patchright` aparecem na lista.
+O agente abre a página, resolve o CAPTCHA por meio do CapMonster Cloud e envia o formulário. A tarefa está concluída quando a página exibir **Verification Success… Hooray!**
 
-</TabItem>
-</Tabs>
+Se o saldo for zero, [faça uma recarga](https://dash.capmonster.cloud/). Se o CAPTCHA não for resolvido, envie a mensagem de erro ao agente.
 
-<span style={{ fontSize: "1.2em" }}>**Etapa 4. Envie o prompt ao agente**</span>
+## 5. Leve a solução para o seu projeto
 
-<br />Abra um novo chat e envie o prompt da seção [Início rápido](#início-rápido). Após a verificação, forneça a URL da página, as condições de exibição do CAPTCHA e os arquivos do projeto.
+Forneça ao agente a URL da página de destino, os arquivos do projeto e as condições em que o CAPTCHA aparece. O agente deve não apenas verificar a solução no navegador, mas também integrar o fluxo funcional do CapMonster Cloud ao seu código, usando o SDK oficial da sua linguagem. Os [SDKs oficiais](/docs/getting-start#exemplos-de-código) estão listados na documentação; o prompt `integrate_into_project` faz essa etapa por você.
 
-Durante a configuração, aprove apenas as solicitações de permissão esperadas. Não é necessário reenviar o prompt antes de cada tarefa na sessão atual.
-
-:::info Observação
-A principal diferença entre as opções Desktop e CLI é a forma de conexão dos servidores MCP. O fluxo de trabalho e o prompt inicial permanecem os mesmos.
-:::
-
-</TabItem>
-</Tabs>
+<BlogLink url="https://capmonster.cloud/pt-BR/blog/como-configurar-e-usar-o-capmonster-cloud-mcp/"/>

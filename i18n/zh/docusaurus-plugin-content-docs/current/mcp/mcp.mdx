@@ -1,33 +1,30 @@
 ---
 sidebar_position: 1
-title: MCP
 sidebar_label: 概述
+title: MCP
+description: CapMonster Cloud MCP 服务器为 AI 代理提供什么、如何工作、包含哪些工具（哪个收费）以及预置的 prompt。
 ---
 
 import { ArticleHead } from '../../../../../src/theme/ArticleHead';
 import McpArchitecture from '@site/src/components/McpArchitecture';
 import Steps from '@site/src/components/Steps';
+import TxtAlternate from '@site/src/components/TxtAlternate';
+
+<TxtAlternate />
 
 <ArticleHead slug="mcp" />
 
 # MCP
 
+**Model Context Protocol (MCP)** 让 AI 代理能够使用外部工具。CapMonster Cloud MCP 服务器为代理提供解决 CAPTCHA 并将解决方案集成到您项目中所需的一切：支持的任务类型、文档、任务创建和结果获取。
 
-**Model Context Protocol (MCP)** 允许 AI 代理连接外部工具和服务。
+## 工作原理
 
-CapMonster Cloud MCP 为代理提供处理 CAPTCHA 所需的工具。
-
-
-<details style={{ fontWeight: 'normal' }}>
-  <summary style={{ fontWeight: 'bold' }}>CapMonster Cloud MCP 的工作原理</summary>
-
-借助 MCP，AI 代理可以识别 CAPTCHA 类型和任务参数、访问 CapMonster Cloud 文档、创建任务并获取识别结果。代理的最终目标不仅是解决 CAPTCHA，还要将这一流程正确集成到用户项目中。
-
-处理网页时，可以将 CapMonster Cloud MCP 与浏览器 MCP [`capmonster-mcp-patchright`](https://github.com/CapMonsterCloud/capmonster-mcp-patchright) 配合使用。
+代理使用两个 MCP 服务器：
 
 <McpArchitecture />
 
-`capmonster` 负责与 CapMonster Cloud 交互。`patchright` 打开页面，帮助识别 CAPTCHA 类型、获取其参数并应用已完成的解决结果。随后，代理会将已验证的流程集成到项目代码中。
+`capmonster`（`capmonster-mcp` 包）负责与 CapMonster Cloud 交互。`patchright`（[`capmonster-mcp-patchright`](https://github.com/CapMonsterCloud/capmonster-mcp-patchright) 包）打开页面，帮助识别 CAPTCHA 类型、获取其参数并应用解决结果。随后，代理会将已验证的流程集成到项目代码中。
 
 [SKILL.md](https://github.com/CapMonsterCloud/capmonster-mcp-captcha-solver/blob/main/capmonster_agent/SKILL.md) 所覆盖的典型流程：
 
@@ -47,29 +44,61 @@ CapMonster Cloud MCP 为代理提供处理 CAPTCHA 所需的工具。
 仅在您有权执行自动化操作的资源上使用自动化，例如您自己的网站、测试环境或演示页面。
 :::
 
-</details>
+## 可用工具
 
-连接 MCP 服务器后，相关工具会自动提供给 AI 代理。通常无需手动选择 — 代理会根据当前任务调用所需工具。
+连接 MCP 服务器后，相关工具会自动提供给 AI 代理。通常无需手动选择：代理会根据当前任务调用合适的工具。
 
-## CapMonster Cloud
+### CapMonster Cloud
 
 `capmonster-mcp` 提供以下工具：
 
-- `get_supported_tasks` — 返回 CapMonster Cloud 支持的任务类型；
-- `get_task_parameters(task_type)` — 返回所选任务类型的参数和解决方案结构；
-- `get_docs(url, offset, limit, section)` — 加载 CapMonster Cloud 文档；
-- `create_task(task)` — 创建任务并返回 `taskId`；
-- `get_task_result(task_id)` — 单次检查任务状态；
-- `get_task_result_wait(task_id, timeout_seconds, poll_interval_seconds)` — 自动等待任务完成；
-- `get_actual_user_agent()` — 返回当前 Windows User-Agent；
-- `get_balance()` — 返回 CapMonster Cloud 账户余额。
+<details className="plain-details">
+<summary>工具列表</summary>
 
-## Patchright
+| 工具 | 功能 | 收费 |
+|---|---|---|
+| `get_supported_tasks` | 返回 CapMonster Cloud 支持的任务类型（来自实时的 OpenAPI 规范）。 | 否 |
+| `get_task_parameters` | 返回所选任务类型的参数和解决结果结构。 | 否 |
+| `get_docs` | 加载 CapMonster Cloud 文档页面。 | 否 |
+| `get_skill` | 返回 skill：解决 CAPTCHA 的分步流程。 | 否 |
+| `get_actual_user_agent` | 返回当前的 Windows User-Agent。 | 否 |
+| `get_balance` | 返回 CapMonster Cloud 账户余额。 | 否 |
+| `create_task` | 创建任务并返回 `taskId`。 | **是** |
+| `get_task_result` | 单次检查任务状态。 | 否 |
+| `get_task_result_wait` | 等待任务完成。建议使用它，而不是手动轮询。 | 否 |
+
+只有 `create_task` 收费：已解决的任务会从您的余额中扣费。
+
+</details>
+
+### Patchright
 
 `capmonster-mcp-patchright` 提供浏览器交互工具。代理通过 MCP 客户端访问这些工具，并自动选择所需操作。
 
 当前工具列表可在[官方仓库](https://github.com/CapMonsterCloud/capmonster-mcp-patchright)和 [`capmonster-mcp-patchright` npm 包页面](https://www.npmjs.com/package/capmonster-mcp-patchright)中查看。
 
+## 预置场景（MCP prompts） {#ready-made-scenarios-mcp-prompts}
+
+可选。在支持 MCP prompts 的客户端中（在 Claude Code 中它们是斜杠命令，例如 `/mcp__capmonster__solve_captcha`），您可以显式启动某个场景：
+
+| Prompt | 功能 |
+|---|---|
+| `check_setup` | 检查 CapMonster、文档和浏览器是否有响应。 |
+| `solve_captcha` | 分步解决页面上的 CAPTCHA。接收页面 `url`，可选 `how_it_appears` 和 `hints`。 |
+| `integrate_into_project` | 使用官方 SDK 将已验证的解决方案集成到您的代码中。可选 `language` 和 `module_path`。 |
+
 ## 下一步
 
-- [入门指南](/docs/mcp/getting-started)
+- [入门指南](/docs/mcp/getting-started)：将服务器连接到您的客户端。
+- [故障排除](/docs/mcp/troubleshooting)：出现问题时应检查什么。
+- [常见问题](/docs/mcp/faq)：常见问题的简短解答。
+
+## 实用链接
+
+| 资源 | 说明 |
+|---|---|
+| [OpenAPI 规范](https://api.capmonster.cloud/openapi.json) | CapMonster Cloud API 的机器可读描述 |
+| [官方 SDK](/docs/getting-start#代码示例) | 用于将解决方案集成到您代码中的库 |
+| [GitHub](https://github.com/CapMonsterCloud/capmonster-mcp-captcha-solver) | MCP 服务器源代码 |
+| [npm](https://www.npmjs.com/package/capmonster-mcp) | `capmonster-mcp` 包（TypeScript） |
+| [PyPI](https://pypi.org/project/capmonster-mcp/) | `capmonster-mcp` 包（Python） |

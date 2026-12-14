@@ -1,10 +1,15 @@
 ---
 sidebar_position: 4
-title: Perguntas frequentes
 sidebar_label: Perguntas frequentes
+title: Perguntas frequentes sobre MCP
+description: Respostas para dúvidas comuns sobre o servidor MCP do CapMonster Cloud.
 ---
 
-# Perguntas frequentes
+import TxtAlternate from '@site/src/components/TxtAlternate';
+
+<TxtAlternate />
+
+# Perguntas frequentes sobre MCP
 
 ## Preciso conectar os dois servidores MCP?
 
@@ -22,15 +27,15 @@ Em ambos os casos, o `patchright` requer Node.js e `npx`.
 
 ## Onde devo armazenar a chave de API?
 
-Passe a chave de API por meio da variável de ambiente `CM_API_KEY` na configuração do servidor `capmonster`. Não a inclua no prompt, em mensagens de chat, exemplos de código ou em um repositório público.
+Defina a variável de ambiente `CAPMONSTER_API_KEY`. O comando `setup` obtém a chave dela. Não inclua a chave no prompt, em mensagens de chat, exemplos de código ou em um repositório público.
 
-Se o arquivo de configuração contiver uma chave real, exclua-o do Git ou use um mecanismo seguro de armazenamento de segredos compatível com o cliente MCP.
+Se um arquivo de configuração contiver uma chave real, exclua-o do Git ou use um mecanismo seguro de armazenamento de segredos compatível com o cliente MCP.
+
+O nome antigo `CM_API_KEY` está obsoleto: o `setup` o substitui.
 
 ## Preciso enviar o prompt antes de cada CAPTCHA?
 
-Não. Após a configuração, durante a sessão atual, basta fornecer novas URLs, condições de exibição do CAPTCHA e tarefas de integração.
-
-Em uma nova sessão, recomendamos enviar o prompt novamente se o agente não preservar as instruções carregadas e os resultados da verificação do ambiente.
+Não. O prompt de configuração é necessário apenas uma vez. Em uma nova sessão, o próprio agente lê a skill (ferramenta `get_skill`), então basta informar a URL da página e as condições em que o CAPTCHA aparece.
 
 ## Preciso configurar um proxy na configuração MCP?
 
