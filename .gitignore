@@ -11,6 +11,7 @@
 # Generated LLM text files (built by scripts/generate-llms.mjs)
 /static/llms.txt
 /static/llms-full.txt
+/static/.well-known/llms.txt
 /static/docs/
 
 # Misc
