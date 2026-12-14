@@ -223,7 +223,7 @@ const SDK_PACKAGES = [
 
 /**
  * @param {string} siteUrl   site origin, no trailing slash
- * @param {string} mcpTxtUrl absolute URL of the MCP page as .txt
+ * @param {string} mcpTxtUrl absolute URL of the MCP setup page (Getting started with MCP) as .txt
  * @param {boolean} withIndex add the pointer to llms.txt (per-page files only: llms.txt and llms-full.txt are the index)
  */
 function buildAgentInstructions(siteUrl, mcpTxtUrl, withIndex) {
@@ -320,8 +320,8 @@ function parseFrontmatter(raw) {
 // --- CONTAINERS (tabs, details, wrappers) ----------------------------
 // The MDX sources wrap content in <TabItem>, <details>, <MethodItem> and a few <div>-like wrappers, indented as JSX.
 // Markdown reads 4+ spaces of indent as a code block, so each body is dedented. Tabs and details become headings:
-// a tab or details inside another one gets a deeper heading level (####, #####, ######), so "Python" > "Show code"
-// keeps its hierarchy. Handled by a small scanner with a stack, because a regex cannot tell nested tags apart.
+// one level below the heading they stand under (at most ####), and a tab or details inside another one goes one
+// level deeper, so "Python" > "Show code" keeps its hierarchy. Handled by a small scanner with a stack, because a regex cannot tell nested tags apart.
 const CONTAINER_TAGS = 'TabItem|details|MethodItem|MethodDescription|ImageWrap|ImagesLayout|Tabs|div';
 const CONTAINER_TAG_RE = new RegExp(`<(${CONTAINER_TAGS})\\b([^>]*)>|<\\/(${CONTAINER_TAGS})>`, 'g');
 
@@ -342,9 +342,15 @@ const unescapeAlt = (alt) => alt.replace(/\\([\\`*_{}<>\[\]()#+\-.!|~&])/g, '$1'
 
 const attr = (attrs, name) => (attrs.match(new RegExp(`\\b${name}=["']([^"']*)["']`)) || [])[1];
 
-function renderContainer(node, body, depth, stash) {
+/** Heading level for the titles of a top-level container: one below the last heading before it, #### at most. */
+function containerBaseLevel(before) {
+  const last = [...before.matchAll(/^(#{1,6}) /gm)].pop();
+  return last ? Math.max(2, Math.min(4, last[1].length + 1)) : 4;
+}
+
+function renderContainer(node, body, depth, stash, base) {
   const name = node.name;
-  const level = Math.min(4 + depth, 6);
+  const level = Math.min(base + depth, 6);
   const clean = (title) => title.replace(/\s+/g, ' ').trim();
   // A tab or details title is a heading, unless the body has headings of its own at that level or higher: then the
   // title would sit deeper than its own content (#### Title, then ## Inside), so it is printed as a bold line.
@@ -356,16 +362,16 @@ function renderContainer(node, body, depth, stash) {
 
   if (name === 'TabItem') {
     const label = attr(node.attrs, 'label');
-    const inner = convertContainers(dedentBody(body), label ? depth + 1 : depth, stash);
+    const inner = convertContainers(dedentBody(body), label ? depth + 1 : depth, stash, base);
     return label ? `${head(label, inner)}${inner.trim()}\n` : block(inner);
   }
   if (name === 'details') {
     const sm = body.match(/^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/);
     const rest = sm ? body.slice(sm[0].length) : body;
-    const inner = convertContainers(dedentBody(rest), sm ? depth + 1 : depth, stash);
+    const inner = convertContainers(dedentBody(rest), sm ? depth + 1 : depth, stash, base);
     return sm ? `${head(sm[1], inner)}${inner.trim()}\n` : block(inner);
   }
-  const inner = convertContainers(dedentBody(body), depth, stash);
+  const inner = convertContainers(dedentBody(body), depth, stash, base);
   if (name === 'MethodItem') {
     // The HTML shows the HTTP method as a badge before the address (default POST); the code block alone lacks it.
     const method = attr(node.attrs, 'type') || 'POST';
@@ -389,7 +395,7 @@ function renderContainer(node, body, depth, stash) {
   return block(inner); // Tabs, MethodDescription, ImagesLayout, div: only the wrapper goes
 }
 
-function convertContainers(src, depth, stash) {
+function convertContainers(src, depth, stash, base) {
   const re = new RegExp(CONTAINER_TAG_RE.source, 'g');
   const stack = [];
   let out = '';
@@ -410,7 +416,7 @@ function convertContainers(src, depth, stash) {
       const node = stack[k];
       stack.length = k;
       if (stack.length === 0) {
-        out += renderContainer(node, src.slice(node.bodyStart, m.index), depth, stash);
+        out += renderContainer(node, src.slice(node.bodyStart, m.index), depth, stash, base ?? containerBaseLevel(out));
         last = re.lastIndex;
       }
     }
@@ -1091,7 +1097,7 @@ async function main() {
   }
 
   // Same text everywhere; the per-page files also get the pointer to the index (llms.txt itself is the index).
-  const mcpTxtUrl = `${siteUrl}${cfg.urlPrefix}/mcp.txt`;
+  const mcpTxtUrl = `${siteUrl}${cfg.urlPrefix}/mcp/getting-started.txt`;
   const agentBlock = buildAgentInstructions(siteUrl, mcpTxtUrl, false);
   const agentBlockPage = buildAgentInstructions(siteUrl, mcpTxtUrl, true);
 
@@ -1102,7 +1108,7 @@ async function main() {
       `> ${TAGLINE}`,
       '',
       `Documentation site: ${siteUrl}/`,
-      `Full text dump: ${siteUrl}/llms-full.txt`,
+      `Full text dump: ${siteUrl}/llms-full.txt (large, about 1 MB: prefer the per-page .txt files linked below)`,
       '',
       ...agentBlock,
       '',
@@ -1175,7 +1181,8 @@ async function main() {
       '',
       ...agentBlockPage,
       '',
-      p.content,
+      // The file already starts with the title: drop the same H1 from the body.
+      p.content.startsWith(`# ${p.title}\n`) ? p.content.slice(p.title.length + 3).replace(/^\n+/, '') : p.content,
       '',
     ].join('\n');
     await fs.writeFile(filePath, pageContent, 'utf-8');

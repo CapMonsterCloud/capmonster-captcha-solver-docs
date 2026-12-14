@@ -83,7 +83,7 @@ const STALE_TASK_TYPES_RE = /\b(?:NoCaptchaTask(?:Proxyless)?|reCAPTCHAV2Task)\b
 // What the Agent Instructions block must say (the text lives in generate-llms.mjs, one place).
 const BLOCK_MAX_LINES = 8;
 const BLOCK_MUST_CONTAIN = [
-  'CAPMONSTER_API_KEY', UA_SOURCE_URL, `${SITE_URL}${cfg.urlPrefix}/mcp.txt`,
+  'CAPMONSTER_API_KEY', UA_SOURCE_URL, `${SITE_URL}${cfg.urlPrefix}/mcp/getting-started.txt`,
   // official SDK package names (keep in sync with docs/getting-start.mdx)
   'capmonstercloudclient', '@zennolab_com/capmonstercloud-client', 'Zennolab.CapMonsterCloud.Client',
   'github.com/CapMonsterCloud/capmonster-go-captcha-solver', 'capmonstercloud/capmonster-client', 'capmonstercloud-client',
@@ -349,7 +349,7 @@ async function main() {
   }
 
   // 7. the block's MCP link resolves, and the block never reaches the HTML pages for people
-  if (!(await exists(path.join(buildDir, cfg.urlPrefix.replace(/^\//, ''), 'mcp.txt')))) fail('Agent Instructions link to mcp.txt but that file is not in the build');
+  if (!(await exists(path.join(buildDir, cfg.urlPrefix.replace(/^\//, ''), 'mcp', 'getting-started.txt')))) fail('Agent Instructions link to mcp/getting-started.txt but that file is not in the build');
   const htmlFiles = await walk(buildDir, (f) => f.endsWith('.html'));
   for (const f of htmlFiles) {
     if ((await fs.readFile(f, 'utf-8')).includes(AGENT_BLOCK)) fail(`${path.relative(buildDir, f)}: HTML contains the Agent Instructions block (agents only)`);
