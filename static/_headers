@@ -25,6 +25,9 @@ https://:version.:project.pages.dev/*
 /llms-full.txt
   X-Robots-Tag: noindex
 
+/.well-known/llms.txt
+  X-Robots-Tag: noindex
+
 /docs/*.txt
   X-Robots-Tag: noindex
 
@@ -32,6 +35,9 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 
 /ru/llms-full.txt
+  X-Robots-Tag: noindex
+
+/ru/.well-known/llms.txt
   X-Robots-Tag: noindex
 
 /ru/docs/*.txt
@@ -43,6 +49,9 @@ https://:version.:project.pages.dev/*
 /zh/llms-full.txt
   X-Robots-Tag: noindex
 
+/zh/.well-known/llms.txt
+  X-Robots-Tag: noindex
+
 /zh/docs/*.txt
   X-Robots-Tag: noindex
 
@@ -50,6 +59,9 @@ https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex
 
 /pt-br/llms-full.txt
+  X-Robots-Tag: noindex
+
+/pt-br/.well-known/llms.txt
   X-Robots-Tag: noindex
 
 /pt-br/docs/*.txt

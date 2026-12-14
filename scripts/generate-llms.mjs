@@ -66,6 +66,19 @@ const FOLDER_POSITION_OVERRIDES = {
   'captchas/compleximage': 900,
 };
 
+// Folders whose pages are listed in a nested index instead of one by one in llms.txt: llms.txt carries a single link
+// to it. The index is <folder>.txt, the text copy of the folder's menu page (the "page address + .txt" rule), so such a
+// folder must have no page of its own at that address. Keys are paths relative to the docs root (verify-llms.mjs keeps
+// the same list). The pages keep their own .txt files and
+// stay in llms-full.txt. verify-llms.mjs checks that every page is reachable from llms.txt or a nested index.
+const NESTED_INDEXES = {
+  'captchas/compleximage': {
+    title: 'Complex Image modules (ComplexImageTask)',
+    intro: 'Modules of ComplexImageTask for rarely used captchas. Each module has its own page with the request and the response format.',
+  },
+};
+const nestedKeyOf = (page) => Object.keys(NESTED_INDEXES).find((k) => page.file.startsWith(`${k}/`));
+
 // Pages that stay out of the text files (llms.txt, llms-full.txt, per-page .txt): paths relative to the docs root,
 // without the extension, the same in every locale. "news" is a feed drawn by a component, so it has no text of its own.
 // verify-llms.mjs keeps the same list.
@@ -230,9 +243,10 @@ function buildAgentInstructions(siteUrl, mcpTxtUrl, withIndex) {
   return [
     ...(withIndex ? [`> **Documentation index:** all pages with descriptions: ${siteUrl}/llms.txt`, '>'] : []),
     '> **Agent Instructions**',
-    `> - Solving a captcha in this session: use the CapMonster MCP tools if they are connected (setup: ${mcpTxtUrl}).`,
+    '> - Solving a captcha in this session: use the CapMonster MCP tools if they are connected. To connect them, run ' +
+      `\`npx -y capmonster-mcp setup --agent <id> --non-interactive\` (\`--help\` lists the ids; the key comes from the environment), details: ${mcpTxtUrl}.`,
     '> - Solving it from the user\'s code: use the official SDK for the project\'s language, not hand-written REST: ' +
-      SDK_PACKAGES.join(', ') + '. Use REST only if no SDK fits the stack.',
+      SDK_PACKAGES.join(', ') + `. Use REST only if no SDK fits the stack. The REST API is described in ${SPEC_URL}.`,
     '> - Read the API key from the `CAPMONSTER_API_KEY` environment variable; never hardcode it or put it in client-side code.',
     '> - Take task type names from the `type` field of the request examples in the docs, not from page URLs or file names (some are old slugs such as no-captcha-task); never guess a name.',
     `> - Use one current User-Agent for the whole flow: get it from ${UA_SOURCE_URL} (or the MCP tool \`get_actual_user_agent\`), ` +
@@ -700,6 +714,8 @@ function fixDocLinks(content, { siteUrl, urlPrefix, sourceFileRel, pageUrl, know
   const indexUrl = `${siteUrl}${urlPrefix.replace(/\/docs$/, '')}/llms.txt`;
   const toTarget = (absNoSlash, anchor) => {
     const page = `${absNoSlash}/`;
+    const nested = Object.keys(NESTED_INDEXES).find((k) => absNoSlash === `${docsBase}/${k}`);
+    if (nested && !knownUrls.has(page)) return `${docsBase}/${nested}.txt`;
     return knownUrls.has(page) ? `${absNoSlash}.txt${anchor}` : indexUrl;
   };
 
@@ -1095,6 +1111,24 @@ async function main() {
   const agentBlock = buildAgentInstructions(siteUrl, mcpTxtUrl, false);
   const agentBlockPage = buildAgentInstructions(siteUrl, mcpTxtUrl, true);
 
+  // Nested indexes: kind = the sub-folders of the pages ("audio, coordinate, ...") for the one-line summary.
+  const nested = new Map(); // key -> pages
+  for (const p of pages) {
+    const k = nestedKeyOf(p);
+    if (k) nested.set(k, [...(nested.get(k) || []), p]);
+  }
+  const nestedUrl = (k) => `${siteUrl}${cfg.urlPrefix}/${k}.txt`;
+  const entryOf = (p) => {
+    const txtUrl = p.url.replace(/\/+$/, '') + '.txt';
+    const desc = p.description ? `: ${p.description}` : '';
+    return `- [${p.title}](${txtUrl})${desc}`;
+  };
+  const nestedEntry = (k) => {
+    const list = nested.get(k);
+    const kinds = [...new Set(list.map((p) => p.file.slice(k.length + 1).split('/')[0]).filter((x) => !x.endsWith('.mdx') && !x.endsWith('.md')))];
+    return `- [${NESTED_INDEXES[k].title}](${nestedUrl(k)}): ${list.length} modules for rarely used captchas${kinds.length ? ` (${kinds.join(', ')})` : ''}; this link is the index with a description of each module.`;
+  };
+
   const llmsTxt =
     [
       `# ${PRODUCT_NAME}`,
@@ -1106,16 +1140,16 @@ async function main() {
       '',
       ...agentBlock,
       '',
-      ...[...groups.entries()].flatMap(([label, items]) => [
-        `## ${label}`,
-        '',
-        ...items.map((p) => {
-          const txtUrl = p.url.replace(/\/+$/, '') + '.txt';
-          const desc = p.description ? `: ${p.description}` : '';
-          return `- [${p.title}](${txtUrl})${desc}`;
-        }),
-        '',
-      ]),
+      ...[...groups.entries()].flatMap(([label, items]) => {
+        const done = new Set();
+        const lines = [];
+        for (const p of items) {
+          const k = nestedKeyOf(p);
+          if (!k) lines.push(entryOf(p));
+          else if (!done.has(k)) { done.add(k); lines.push(nestedEntry(k)); }
+        }
+        return [`## ${label}`, '', ...lines, ''];
+      }),
     ].join('\n') + '\n';
 
   // --- llms-full.txt -------------------------------------------------
@@ -1153,6 +1187,11 @@ async function main() {
   const fullPath = path.join(outDir, 'llms-full.txt');
 
   await fs.writeFile(llmsPath, llmsTxt, 'utf-8');
+  // the same index at the well-known address some agents try first
+  if (values.locale === 'en') {
+    await fs.mkdir(path.join(outDir, '.well-known'), { recursive: true });
+    await fs.writeFile(path.join(outDir, '.well-known', 'llms.txt'), llmsTxt, 'utf-8');
+  }
   await fs.writeFile(fullPath, llmsFull, 'utf-8');
 
   // --- PER-PAGE .txt FILES -------------------------------------------
@@ -1180,6 +1219,27 @@ async function main() {
     ].join('\n');
     await fs.writeFile(filePath, pageContent, 'utf-8');
     pageFilesWritten++;
+  }
+
+  // --- NESTED INDEXES ------------------------------------------------
+  for (const [k, list] of nested) {
+    if (pages.some((p) => p.url === `${siteUrl}${cfg.urlPrefix}/${k}/`)) throw new Error(`NESTED_INDEXES: ${k} has its own page, the index would overwrite its .txt`);
+    const file = path.join(outDir, cfg.urlPrefix.replace(/^\//, ''), `${k}.txt`);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, [
+      `# ${NESTED_INDEXES[k].title}`,
+      '',
+      `URL: ${siteUrl}${cfg.urlPrefix}/${k}/`,
+      `> ${NESTED_INDEXES[k].intro}`,
+      '',
+      ...agentBlockPage,
+      '',
+      '## Modules',
+      '',
+      ...list.map(entryOf),
+      '',
+    ].join('\n'), 'utf-8');
+    console.log(`OK nested index ${path.relative(process.cwd(), file)} (${list.length} pages)`);
   }
 
   // --- SUMMARY -------------------------------------------------------
