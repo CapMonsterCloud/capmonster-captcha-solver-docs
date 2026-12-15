@@ -1,0 +1,380 @@
+---
+
+sidebar_label: shein_3x3_ref
+
+title: 'Распознавание и решение shein_3x3_ref | API'
+
+description: 'Используйте метод ComplexImageTask для автоматического распознавания и решения shein_3x3_ref (3x3 ref: выбор изображений по референсному изображению) через API Capmonster Cloud.'
+
+---
+
+
+
+import Tabs from '@theme/Tabs';
+
+import TabItem from '@theme/TabItem';
+
+import ParamItem from '@theme/ParamItem';
+
+import MethodItem from '@theme/MethodItem';
+
+import MethodDescription from '@theme/MethodDescription'
+
+import PriceBlock from '@theme/PriceBlock';
+
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+
+import { ArticleHead } from '../../../../src/theme/ArticleHead';
+
+import McpNotice from '@site/src/components/McpNotice';
+
+
+
+<ArticleHead slug="captchas/compleximage/shein_3x3_ref" />
+
+
+
+# shein_3x3_ref
+
+
+
+![](../images/ComplexImageTask-Recognition/shein_3x3_ref.png)
+
+
+
+
+
+<PriceBlockWrap>
+
+  <PriceBlock title="shein_3x3_ref" captchaId="complex-rec_oocl_rotate_new" />
+
+</PriceBlockWrap>
+
+
+
+<McpNotice />
+
+
+
+:::warning **Внимание!**
+
+Использование прокси-серверов для данной задачи не требуется.
+
+:::
+
+<br />
+
+
+
+Задание Shein 3x3 ref (3x3 с референсным изображением). В API задание передаётся именем `shein_3x3_image` (поле `Task` внутри `metadata`).
+
+
+
+В запросе необходимо передать десять изображений в формате base64: девять ячеек сетки и референсное изображение. В ответе содержатся номера ячеек, подходящих под референс.
+
+
+
+Передавать изображения нужно в следующем порядке: девять ячеек сетки (1-9, слева направо и сверху вниз), затем референсное изображение (10):
+
+
+
+![](../images/ComplexImageTask-Recognition/shein_3x3_ref_order.png)
+
+
+
+## Параметры запроса
+
+
+
+<br />
+
+<span style={{ fontSize: "15px", fontWeight: 700 }}>
+
+>  ВАЖНО: получайте base64 изображений непосредственно перед созданием задачи, чтобы избежать ошибок при решении (см. раздел [Как получить base64](#как-получить-base64)).
+
+</span>
+
+<br />
+
+
+
+<div className="bordered-panel">
+
+    <ParamItem title="type" required type="string" />
+
+    **ComplexImageTask**
+
+
+
+    ---
+
+
+
+    <ParamItem title="class" required type="string" />
+
+    **recognition**
+
+
+
+    ---
+
+
+
+    <ParamItem title="imagesBase64" required type="array" />
+
+    Массив изображений в кодировке base64 (без префикса `data:image/png;base64,`): девять ячеек сетки в порядке их отображения и десятым элементом референсное изображение.
+
+
+
+    ---
+
+
+
+    <ParamItem title="Task (внутри metadata)" required type="string" />
+
+    Название задания: `shein_3x3_image`
+
+
+
+</div>
+
+
+
+## Создание задачи
+
+
+
+<MethodItem>
+
+
+
+```http
+
+https://api.capmonster.cloud/createTask
+
+```
+
+
+
+</MethodItem>
+
+<br />
+
+
+
+:::info Альтернативный адрес метода
+
+Для пользователей из России также доступен:
+
+
+
+```text
+
+https://ru.api.capmonster.cloud/createTask
+
+```
+
+
+
+Подробнее в разделе [createTask](/docs/api/methods/create-task/).
+
+
+
+:::
+
+
+
+<div className="method-panel">
+
+	<MethodDescription>
+
+      **Пример запроса**
+
+      ```json
+
+      {
+
+        "clientKey": "API_KEY",
+
+        "task": {
+
+          "type": "ComplexImageTask",
+
+          "class": "recognition",
+
+          "imagesBase64": [
+
+            "image_1_Base64",
+
+            "image_2_Base64",
+
+            "image_3_Base64",
+
+            "image_4_Base64",
+
+            "image_5_Base64",
+
+            "image_6_Base64",
+
+            "image_7_Base64",
+
+            "image_8_Base64",
+
+            "image_9_Base64",
+
+            "image_10_Base64"
+
+          ],
+
+          "metadata": {
+
+            "Task": "shein_3x3_image"
+
+          }
+
+        }
+
+      }
+
+      ```
+
+
+
+    	**Пример ответа**
+
+    	```json
+
+    	{
+
+    	  "errorId":0,
+
+    	  "taskId":407533072
+
+    	}
+
+    	```
+
+    </MethodDescription>
+
+
+
+</div>
+
+
+
+## Получение результата задачи
+
+
+
+<MethodItem>
+
+
+
+```http
+
+https://api.capmonster.cloud/getTaskResult
+
+```
+
+
+
+</MethodItem>
+
+<br />
+
+
+
+:::info Альтернативный адрес метода
+
+Для пользователей из России также доступен:
+
+
+
+```text
+
+https://ru.api.capmonster.cloud/getTaskResult
+
+```
+
+
+
+Подробнее в разделе [getTaskResult](/docs/api/methods/get-task-result/).
+
+
+
+:::
+
+
+
+<div className="method-panel-full">
+
+	<MethodDescription>
+
+		**Пример запроса**
+
+		```json
+
+		{
+
+		  "clientKey":"API_KEY",
+
+		  "taskId": 407533072
+
+		}
+
+		```
+
+      **Пример ответа**<br/>
+
+      "answer":[2,3,7] - номера ячеек (от 1 до 9), подходящих под референс; порядок ячеек соответствует порядку изображений в `imagesBase64` (слева направо, сверху вниз).
+
+      ```json
+
+      {
+
+        "errorId":0,
+
+        "cost":0.0003,
+
+        "status":"ready",
+
+        "errorCode":null,
+
+        "errorDescription":null,
+
+        "solution":
+
+        {
+
+          "answer":[2,3,7],
+
+          "metadata":{"AnswerType":"NumericArray"}
+
+        }
+
+      }
+
+      ```
+
+	</MethodDescription>
+
+</div>
+
+
+
+## Как получить Base64
+
+
+
+Изображения на страницах могут быть представлены либо в виде ссылки (URL), либо сразу закодированы в формате Base64. Чтобы найти нужное значение, кликните правой кнопкой мыши по изображению, выберите **Просмотреть код** (**Inspect**) и внимательно изучите раздел **Элементы** или сетку сетевых запросов - там вы сможете обнаружить ссылку или закодированное содержимое.
+
+
+
+1. Откройте ваш сайт, где отображается капча, в браузере.
+
+2. Правой кнопкой кликните по элементу капчи и выберите **Inspect**.
+
+
+
+![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
+
