@@ -40,25 +40,11 @@ Não sabe qual versão escolher? Veja o [FAQ](/docs/mcp/faq).
 <Tabs className="full-width-tabs filled-tabs setup-tabs" groupId="mcp-setup">
 <TabItem value="prompt" label="Por prompt (recomendado)" default>
 
-Escolha o prompt de acordo com o seu ambiente, **TypeScript / npm** ou **Python / PyPI**, clique em **Copiar prompt** e cole-o no Claude Code, Codex ou em outro agente de IA. O agente identifica o cliente, configura `capmonster` e `patchright` e verifica se eles funcionam.
+Clique em **Copiar prompt** e cole-o no Claude Code, Codex ou em outro agente de IA. O agente verifica se os servidores já estão conectados, analisa o seu ambiente, escolhe sozinho a versão npm ou Python e explica a escolha, pede confirmação antes de alterar a configuração, configura `capmonster` e `patchright` e verifica se eles funcionam.
 
 Se `CAPMONSTER_API_KEY` não estiver definida, o agente pedirá que você a defina. Não cole a chave no chat.
 
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="TypeScript / npm" default>
-
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md" txt="link" />
-
-</TabItem>
-
-<TabItem value="python" label="Python / PyPI">
-
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md" txt="link" />
-
-</TabItem>
-</Tabs>
-
-Os mesmos prompts em texto simples: [TypeScript / npm](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md), [Python / PyPI](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md).
+<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_COMMON.md" txt="link" />
 
 </TabItem>
 

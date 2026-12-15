@@ -25,6 +25,8 @@ import TxtAlternate from '@site/src/components/TxtAlternate';
 
 无论哪种方式，`patchright` 都需要 Node.js 和 `npx`。
 
+如果通过配置 prompt 连接服务器，则无需选择：代理默认使用 npm，只有在没有 Node.js 但 `uvx` 可用时才使用 Python。
+
 ## API 密钥应该存储在哪里？
 
 设置 `CAPMONSTER_API_KEY` 环境变量。`setup` 命令会从中读取密钥。请勿将密钥写入 prompt、聊天消息、代码示例或公共仓库。

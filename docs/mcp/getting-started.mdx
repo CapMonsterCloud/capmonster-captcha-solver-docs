@@ -40,25 +40,11 @@ import TxtAlternate from '@site/src/components/TxtAlternate';
 <Tabs className="full-width-tabs filled-tabs setup-tabs" groupId="mcp-setup">
 <TabItem value="prompt" label="Через prompt (рекомендуется)" default>
 
-Выберите prompt под своё окружение, **TypeScript / npm** или **Python / PyPI**, нажмите **Скопировать prompt** и вставьте его в Claude Code, Codex или другой AI-агент. Агент определит клиент, настроит `capmonster` и `patchright` и проверит, что они работают.
+Нажмите **Скопировать prompt** и вставьте его в Claude Code, Codex или другой AI-агент. Агент проверит, не подключены ли серверы уже, определит окружение и клиент, сам выберет версию (npm или Python) и объяснит выбор, спросит подтверждение перед изменением конфигурации, настроит `capmonster` и `patchright` и проверит, что они работают.
 
 Если переменная `CAPMONSTER_API_KEY` не задана, агент попросит её задать. Не вставляйте ключ в чат.
 
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="TypeScript / npm" default>
-
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md" txt="link" />
-
-</TabItem>
-
-<TabItem value="python" label="Python / PyPI">
-
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md" txt="link" />
-
-</TabItem>
-</Tabs>
-
-Те же prompts обычным текстом: [TypeScript / npm](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md), [Python / PyPI](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md).
+<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_COMMON.md" txt="link" />
 
 </TabItem>
 
