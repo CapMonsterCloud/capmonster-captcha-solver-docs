@@ -28,6 +28,8 @@
  *      no outdated task type names (NoCaptchaTask, reCAPTCHAV2Task) in titles and descriptions.
  *   7. "Schema in the API spec:" lines (page of a task type -> its schema in /openapi.json): well-formed,
  *      before the Agent Instructions block.
+ *   9. .well-known/llms.txt equals llms.txt; nested indexes (<folder>.txt, listed in llms.txt) are well-formed,
+ *      and every page is reachable from llms.txt or from a nested index.
  *   8. Structure of the text (reported as warnings; --strict-structure turns them into failures): a heading
  *      with nothing under it, and a line ending with ":" that nothing follows (usually a lost picture).
  */
@@ -72,6 +74,8 @@ const UA_MARKER = '<CURRENT_USER_AGENT>';
 const UA_SOURCE_URL = 'https://capmonster.cloud/api/useragent/actual';
 const AGENT_BLOCK = '**Agent Instructions**';
 // Keep in sync with scripts/generate-llms.mjs (SPEC_URL, SPEC_LINE_PREFIX)
+// Keep in sync with NESTED_INDEXES in scripts/generate-llms.mjs
+const NESTED_INDEXES = ['captchas/compleximage'];
 const SPEC_LINE_PREFIX = 'Schema in the API spec:';
 const SPEC_LINE_RE = /^Schema in the API spec: https:\/\/api\.capmonster\.cloud\/openapi\.json#\/components\/schemas\/[A-Za-z0-9]+Task$/;
 // What generate-llms.mjs writes for a <RemotePrompt/> (COMPONENT_TEXT.promptIntro): the text, or only the link.
@@ -84,6 +88,7 @@ const STALE_TASK_TYPES_RE = /\b(?:NoCaptchaTask(?:Proxyless)?|reCAPTCHAV2Task)\b
 const BLOCK_MAX_LINES = 8;
 const BLOCK_MUST_CONTAIN = [
   'CAPMONSTER_API_KEY', UA_SOURCE_URL, `${SITE_URL}${cfg.urlPrefix}/mcp/getting-started.txt`,
+  'npx -y capmonster-mcp setup', 'https://api.capmonster.cloud/openapi.json',
   // official SDK package names (keep in sync with docs/getting-start.mdx)
   'capmonstercloudclient', '@zennolab_com/capmonstercloud-client', 'Zennolab.CapMonsterCloud.Client',
   'github.com/CapMonsterCloud/capmonster-go-captcha-solver', 'capmonstercloud/capmonster-client', 'capmonstercloud-client',
@@ -269,11 +274,22 @@ async function main() {
       await checkDocLink(m[2], 'llms.txt');
     }
     if (linked === 0) fail('llms.txt contains no .txt links');
+    if (values.locale === 'en') {
+      const copy = path.join(buildDir, '.well-known', 'llms.txt');
+      if (!(await exists(copy))) fail('.well-known/llms.txt is not in the build');
+      else if ((await fs.readFile(copy, 'utf-8')) !== llms) fail('.well-known/llms.txt differs from llms.txt');
+    }
   }
 
   // 3. each per-page txt maps to an existing HTML page
   const pagesDir = path.join(buildDir, cfg.urlPrefix.replace(/^\//, ''));
-  const txtFiles = (await exists(pagesDir)) ? await walk(pagesDir, (f) => f.endsWith('.txt')) : [];
+  // nested indexes (<folder>.txt) are checked separately, they are not pages
+  const allTxt = (await exists(pagesDir)) ? await walk(pagesDir, (f) => f.endsWith('.txt')) : [];
+  const nestedFiles = NESTED_INDEXES.map((k) => path.join(pagesDir, `${k}.txt`));
+  const nestedIndexes = allTxt.filter((f) => nestedFiles.includes(f));
+  const txtFiles = allTxt.filter((f) => !nestedFiles.includes(f));
+  for (const f of nestedFiles)
+    if (!allTxt.includes(f)) fail(`nested index ${path.relative(buildDir, f)} is not in the build`);
   if (txtFiles.length === 0) fail(`no per-page .txt files under ${path.relative(buildDir, pagesDir)}`);
   let bodyLinks = 0;
   let pagesWithPrice = 0;
@@ -348,6 +364,33 @@ async function main() {
     checkAgentText(txt, rel);
   }
 
+  // 3b. nested indexes (<folder>.txt): shape, links, and every page reachable from llms.txt or from one of them
+  const reachable = new Set();
+  const addLinks = (txt) => { for (const m of txt.matchAll(DOC_LINK_RE)) reachable.add(m[1]); };
+  const mainLlms = (await exists(llmsPath)) ? await fs.readFile(llmsPath, 'utf-8') : '';
+  addLinks(mainLlms);
+  for (const f of nestedIndexes) {
+    const rel = path.relative(buildDir, f).replace(/\\/g, '/');
+    const txt = await fs.readFile(f, 'utf-8');
+    if (!reachable.has(`${SITE_URL}/${rel}`)) fail(`${rel}: nested index is not linked from llms.txt`);
+    const urlLine = txt.match(/^URL: (\S+)\s*$/m);
+    const pageDir = rel.replace(/\.txt$/, '');
+    if (!urlLine || urlLine[1] !== `${SITE_URL}/${pageDir}/`) fail(`${rel}: expected header "URL: ${SITE_URL}/${pageDir}/"`);
+    else if (!(await exists(path.join(buildDir, pageDir, 'index.html')))) fail(`${rel}: header URL has no page in the build (${pageDir}/index.html)`);
+    const links = [...txt.matchAll(DOC_LINK_RE)].filter((m) => m[2].endsWith('.txt') && !m[2].endsWith('/llms.txt') && m[1] !== `${SITE_URL}/${rel}`);
+    if (!links.length) fail(`${rel}: nested index lists no pages`);
+    for (const m of links) {
+      if (!m[1].startsWith(`${SITE_URL}/${pageDir}/`)) fail(`${rel}: lists a page outside its folder: ${m[1]}`);
+      await checkDocLink(m[2], rel);
+    }
+    addLinks(txt);
+    checkAgentText(txt, rel);
+  }
+  for (const f of txtFiles) {
+    const rel = path.relative(buildDir, f).replace(/\\/g, '/');
+    if (!reachable.has(`${SITE_URL}/${rel}`)) fail(`${rel}: page is not linked from llms.txt or from a nested index`);
+  }
+
   // 7. the block's MCP link resolves, and the block never reaches the HTML pages for people
   if (!(await exists(path.join(buildDir, cfg.urlPrefix.replace(/^\//, ''), 'mcp', 'getting-started.txt')))) fail('Agent Instructions link to mcp/getting-started.txt but that file is not in the build');
   const htmlFiles = await walk(buildDir, (f) => f.endsWith('.html'));
@@ -385,7 +428,7 @@ async function main() {
   // --- report
   console.log(
     `Checked ${txtFiles.length} per-page .txt files, ${linked} llms.txt links, ${bodyLinks} in-body links, ` +
-    `${srcCount} source docs, ${pagesWithPrice} pages with prices, ${promptsInlined}/${srcPrompts} prompts inlined, ${pagesWithSpec} pages with a schema link`
+    `${srcCount} source docs, ${nestedIndexes.length} nested index(es), ${pagesWithPrice} pages with prices, ${promptsInlined}/${srcPrompts} prompts inlined, ${pagesWithSpec} pages with a schema link`
   );
   for (const w of warnings) console.warn(`WARN: ${w}`);
   if (problems.length) {
