@@ -40,25 +40,11 @@ import TxtAlternate from '@site/src/components/TxtAlternate';
 <Tabs className="full-width-tabs filled-tabs setup-tabs" groupId="mcp-setup">
 <TabItem value="prompt" label="通过 prompt 配置（推荐）" default>
 
-选择与您环境匹配的 prompt（**TypeScript / npm** 或 **Python / PyPI**），点击 **复制 prompt**，然后粘贴到 Claude Code、Codex 或其他 AI 代理中。代理会识别客户端，配置 `capmonster` 和 `patchright`，并检查它们能否正常工作。
+点击 **复制 prompt**，然后粘贴到 Claude Code、Codex 或其他 AI 代理中。代理会先检查服务器是否已连接，了解您的环境，自行选择 npm 或 Python 版本并说明原因，在修改配置前征求您的同意，然后配置 `capmonster` 和 `patchright`，并检查它们能否正常工作。
 
 如果未设置 `CAPMONSTER_API_KEY`，代理会请您进行设置。请勿将密钥粘贴到聊天中。
 
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="TypeScript / npm" default>
-
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md" txt="link" />
-
-</TabItem>
-
-<TabItem value="python" label="Python / PyPI">
-
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md" txt="link" />
-
-</TabItem>
-</Tabs>
-
-纯文本版本的相同 prompt： [TypeScript / npm](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md)、[Python / PyPI](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md)。
+<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_COMMON.md" txt="link" />
 
 </TabItem>
 

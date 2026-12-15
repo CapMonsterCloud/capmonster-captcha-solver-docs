@@ -2,7 +2,7 @@
 sidebar_position: 2
 sidebar_label: Getting started
 title: Getting started with MCP
-llms_description: "Connect the CapMonster Cloud MCP server: one-command setup for Claude Code, Codex and Claude Desktop, the setup prompt or manual configuration of capmonster and patchright, a connection check, and a first solved CAPTCHA."
+llms_description: "Connect the CapMonster Cloud MCP server: one-command setup for Claude Code, Codex, Claude Desktop, Cursor and VS Code, the setup prompt or manual configuration of capmonster and patchright, a connection check, and a first solved CAPTCHA."
 description: Connect the CapMonster Cloud MCP server to your AI agent with a ready-made prompt or by hand, check the connection and solve your first CAPTCHA.
 ---
 
@@ -41,25 +41,11 @@ Not sure which version to choose? See the [FAQ](/docs/mcp/faq).
 <Tabs className="full-width-tabs filled-tabs setup-tabs" groupId="mcp-setup">
 <TabItem value="prompt" label="Prompt setup (recommended)" default>
 
-Choose the prompt that matches your environment, **TypeScript / npm** or **Python / PyPI**, click **Copy prompt** and paste it into Claude Code, Codex or another AI agent. The agent detects the client, configures `capmonster` and `patchright` and checks that they work.
+Click **Copy prompt** and paste it into Claude Code, Codex or another AI agent. The agent checks whether the servers are already connected, looks at your environment, chooses the npm or Python version itself and explains the choice, asks before it changes your configuration, sets up `capmonster` and `patchright` and checks that they work.
 
 If `CAPMONSTER_API_KEY` is not set, the agent asks you to set it. Do not paste the key into the chat.
 
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="TypeScript / npm" default>
-
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md" txt="link" />
-
-</TabItem>
-
-<TabItem value="python" label="Python / PyPI">
-
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md" txt="link" />
-
-</TabItem>
-</Tabs>
-
-The same prompts as plain text: [TypeScript / npm](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md), [Python / PyPI](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md).
+<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_COMMON.md" txt="link" />
 
 </TabItem>
 

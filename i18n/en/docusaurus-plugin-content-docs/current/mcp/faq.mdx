@@ -26,6 +26,8 @@ Both `capmonster-mcp` implementations provide the same tools. Choose the option 
 
 `patchright` requires Node.js and `npx` in either case.
 
+If you connect the servers with the setup prompt, you do not have to choose: the agent picks npm and uses Python only when Node.js is missing but `uvx` works.
+
 ## Where should I store the API key?
 
 Set the `CAPMONSTER_API_KEY` environment variable. The `setup` command picks it up from there. Do not include the key in the prompt, chat messages, code examples, or a public repository.
