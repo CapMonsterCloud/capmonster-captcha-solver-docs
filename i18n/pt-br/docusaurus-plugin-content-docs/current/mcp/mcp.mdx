@@ -18,6 +18,8 @@ import TxtAlternate from '@site/src/components/TxtAlternate';
 
 O **Model Context Protocol (MCP)** permite que agentes de IA usem ferramentas externas. O servidor MCP do CapMonster Cloud dá ao agente o que ele precisa para resolver um CAPTCHA e colocar a solução no seu projeto: os tipos de tarefa compatíveis, a documentação, a criação de tarefas e os resultados.
 
+O MCP é opcional. Ele ajuda o agente a escrever a integração: com as ferramentas dele, o agente trabalha com o navegador e lê a documentação com mais facilidade. Em um caso simples, o agente pode dispensá-lo: ler a documentação com as próprias ferramentas e usar o SDK, ou enviar requisições simples à API na linguagem do projeto.
+
 ## Como funciona
 
 O agente trabalha com dois servidores MCP:
@@ -60,14 +62,14 @@ O `capmonster-mcp` fornece as seguintes ferramentas:
 | `get_supported_tasks` | Retorna os tipos de tarefa compatíveis com o CapMonster Cloud (a partir da especificação OpenAPI atual). | Não |
 | `get_task_parameters` | Retorna os parâmetros do tipo de tarefa selecionado e o esquema da solução. | Não |
 | `get_docs` | Carrega uma página da documentação do CapMonster Cloud. | Não |
-| `get_skill` | Retorna a skill: o procedimento passo a passo para resolver um CAPTCHA. | Não |
+| `get_skill` | Retorna a skill: o procedimento passo a passo para resolver um CAPTCHA. Leia-a antes da primeira tarefa. | Não |
 | `get_actual_user_agent` | Retorna o User-Agent atual do Windows. | Não |
 | `get_balance` | Retorna o saldo da conta do CapMonster Cloud. | Não |
 | `create_task` | Cria uma tarefa e retorna o `taskId`. | **Sim** |
 | `get_task_result` | Verifica o status da tarefa uma vez. | Não |
 | `get_task_result_wait` | Aguarda a conclusão da tarefa. É preferível a consultar o status manualmente. | Não |
 
-Somente `create_task` é paga: uma tarefa resolvida é cobrada do seu saldo.
+Somente `create_task` é paga: uma tarefa resolvida é cobrada do seu saldo. O preço depende do tipo de CAPTCHA e aparece na página desse tipo.
 
 </details>
 

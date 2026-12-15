@@ -18,6 +18,8 @@ import TxtAlternate from '@site/src/components/TxtAlternate';
 
 **Model Context Protocol (MCP)** 让 AI 代理能够使用外部工具。CapMonster Cloud MCP 服务器为代理提供解决 CAPTCHA 并将解决方案集成到您项目中所需的一切：支持的任务类型、文档、任务创建和结果获取。
 
+MCP 不是必需的。它帮助代理编写集成：借助其工具，代理更容易操作浏览器并查阅文档。在简单的情况下，代理可以不用它：用自己的工具阅读文档，然后使用 SDK，或用项目语言直接发送 API 请求。
+
 ## 工作原理
 
 代理使用两个 MCP 服务器：
@@ -60,14 +62,14 @@ import TxtAlternate from '@site/src/components/TxtAlternate';
 | `get_supported_tasks` | 返回 CapMonster Cloud 支持的任务类型（来自实时的 OpenAPI 规范）。 | 否 |
 | `get_task_parameters` | 返回所选任务类型的参数和解决结果结构。 | 否 |
 | `get_docs` | 加载 CapMonster Cloud 文档页面。 | 否 |
-| `get_skill` | 返回 skill：解决 CAPTCHA 的分步流程。 | 否 |
+| `get_skill` | 返回 skill：解决 CAPTCHA 的分步流程。请在第一个任务之前阅读。 | 否 |
 | `get_actual_user_agent` | 返回当前的 Windows User-Agent。 | 否 |
 | `get_balance` | 返回 CapMonster Cloud 账户余额。 | 否 |
 | `create_task` | 创建任务并返回 `taskId`。 | **是** |
 | `get_task_result` | 单次检查任务状态。 | 否 |
 | `get_task_result_wait` | 等待任务完成。建议使用它，而不是手动轮询。 | 否 |
 
-只有 `create_task` 收费：已解决的任务会从您的余额中扣费。
+只有 `create_task` 收费：已解决的任务会从您的余额中扣费。价格取决于 CAPTCHA 类型，显示在该类型的页面上。
 
 </details>
 

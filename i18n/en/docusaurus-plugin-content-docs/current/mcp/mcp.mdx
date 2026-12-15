@@ -19,6 +19,8 @@ import TxtAlternate from '@site/src/components/TxtAlternate';
 
 **Model Context Protocol (MCP)** lets AI agents use external tools. The CapMonster Cloud MCP server gives an agent what it needs to solve a CAPTCHA and put the solution into your project: the supported task types, the documentation, task creation and results.
 
+MCP is optional. It helps an agent write the integration: with its tools the agent works with a browser and reads the documentation more easily. In a simple case the agent can do without it: read the documentation with its own tools and use the SDK, or send plain API requests in the project's language.
+
 ## How it works
 
 The agent works with two MCP servers:
@@ -61,14 +63,14 @@ After connecting the MCP servers, the tools become available to the AI agent aut
 | `get_supported_tasks` | Returns the supported CapMonster Cloud task types (from the live OpenAPI specification). | No |
 | `get_task_parameters` | Returns the parameters for the selected task type and the solution schema. | No |
 | `get_docs` | Loads a page of the CapMonster Cloud documentation. | No |
-| `get_skill` | Returns the skill: the step-by-step procedure for solving a CAPTCHA. | No |
+| `get_skill` | Returns the skill: the step-by-step procedure for solving a CAPTCHA. Read it before the first task. | No |
 | `get_actual_user_agent` | Returns the current Windows User-Agent. | No |
 | `get_balance` | Returns the CapMonster Cloud account balance. | No |
 | `create_task` | Creates a task and returns `taskId`. | **Yes** |
 | `get_task_result` | Checks the task status once. | No |
 | `get_task_result_wait` | Waits for the task to complete. Preferred over polling by hand. | No |
 
-Only `create_task` is paid: a solved task is charged to your balance.
+Only `create_task` is paid: a solved task is charged to your balance. The price depends on the CAPTCHA type and is shown on the page of that type.
 
 </details>
 

@@ -10,7 +10,6 @@ import TabItem from '@theme/TabItem';
 import RemotePrompt from '@site/src/components/RemotePrompt';
 import BlogLink from '@theme/BlogLink';
 import TxtAlternate from '@site/src/components/TxtAlternate';
-import AgentNote from '@site/src/components/AgentNote';
 
 <TxtAlternate />
 
@@ -24,7 +23,11 @@ Conecte o servidor MCP do CapMonster Cloud ao seu agente de IA, verifique a cone
 
 ## 2. Conecte o servidor {#2-connect-the-server}
 
-A forma recomendada é deixar o próprio agente fazer a conexão: copie o prompt pronto e cole-o no seu agente. Configure o cliente manualmente apenas se preferir ou se o seu agente não puder executar comandos. Em qualquer uma das opções, depois reinicie completamente o cliente para que ele reconheça os novos servidores.
+Se o cliente já mostra as ferramentas `capmonster` e `patchright`, os servidores já estão conectados: pule a configuração e vá para a [etapa 3](#3-check-the-connection). Se apenas um deles aparecer, execute o comando de configuração de novo: ele adiciona o servidor que falta e mantém o outro como está.
+
+Há duas formas de conectar os servidores: entregar ao agente o prompt de configuração (recomendado) ou executar o comando de configuração (aba “Manual”). Um agente que consegue executar comandos deve executá-lo ele mesmo. Depois de qualquer uma, reinicie completamente o cliente.
+
+Depois de uma configuração que instalou ou alterou a configuração (não após `--dry-run` nem após uma execução sem alterações), o agente pede ao usuário que reinicie o cliente e aprove os servidores, e para: ele não consegue fazer isso sozinho, e a sessão em andamento não vê os novos servidores.
 
 Antes de começar, você precisa de:
 
@@ -32,11 +35,7 @@ Antes de começar, você precisa de:
 - Node.js 18+ (com `npx`) e Google Chrome;
 - para a versão Python, também `uv` e Python 3.11+.
 
-<AgentNote>
-
-**If you are an AI agent:** run `npx -y capmonster-mcp setup --agent <id> --non-interactive --json`, where `<id>` is `claude-code`, `codex` or `claude-desktop`. Do not ask the user to paste the API key into the chat: if `CAPMONSTER_API_KEY` is not set, ask them to set it. Then ask them to restart the client and continue from step 3.
-
-</AgentNote>
+Não sabe qual versão escolher? Veja o [FAQ](/docs/mcp/faq).
 
 <Tabs className="full-width-tabs filled-tabs setup-tabs" groupId="mcp-setup">
 <TabItem value="prompt" label="Por prompt (recomendado)" default>
@@ -48,13 +47,13 @@ Se `CAPMONSTER_API_KEY` não estiver definida, o agente pedirá que você a defi
 <Tabs groupId="mcp-runtime">
 <TabItem value="npm" label="TypeScript / npm" default>
 
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md" />
+<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md" txt="link" />
 
 </TabItem>
 
 <TabItem value="python" label="Python / PyPI">
 
-<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md" />
+<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md" txt="link" />
 
 </TabItem>
 </Tabs>
@@ -81,12 +80,17 @@ Ele pergunta qual cliente configurar. Para escolher o cliente você mesmo:
 |---|---|
 | Claude Code | `npx -y capmonster-mcp setup --agent claude-code` |
 | Codex | `npx -y capmonster-mcp setup --agent codex` |
+| Cursor | `npx -y capmonster-mcp setup --agent cursor` |
+| VS Code | `npx -y capmonster-mcp setup --agent vscode` |
 | Claude Desktop (macOS, Windows) | `npx -y capmonster-mcp setup --agent claude-desktop` |
 
-O comando adiciona os dois servidores ao cliente e verifica a chave. É seguro executá-lo novamente.
+O comando adiciona os dois servidores ao cliente e verifica a chave. É seguro executá-lo novamente: servidores já configurados são mantidos como estão (adicione `--force` para substituir uma entrada).
 
 - Para a versão Python, adicione `--runtime python`.
 - Adicione `--dry-run` para ver o que mudaria e receber avisos sobre problemas, sem aplicar nada.
+- Sem um terminal (por exemplo, quando um agente executa o comando) ou com `--non-interactive`, o setup não pergunta nada: informe o cliente com `--agent` e defina a chave em `CAPMONSTER_API_KEY`. Adicione `--json` para obter um relatório legível por máquina; o código de saída `0` significa concluído, `1` uma etapa que falhou e `2` dado ausente.
+- As entradas vão para a configuração do usuário. Adicione `--scope project` para gravá-las no arquivo do projeto, quando o cliente oferecer suporte.
+- Adicione `--headless` para iniciar o navegador sem janela, por exemplo em um servidor sem tela.
 - Um cliente que não está na tabela é configurado manualmente, veja abaixo.
 
 #### Entradas dos servidores
@@ -145,6 +149,8 @@ No Windows, se a política do PowerShell bloquear o `npx`, use `npx.cmd` como co
 
 #### Onde colocar as entradas
 
+Esta tabela é para configurar o cliente manualmente. O comando `setup` grava na configuração do usuário, a menos que você adicione `--scope project`.
+
 | Cliente | Onde |
 |---|---|
 | Claude Code | `.mcp.json` na raiz do projeto. |
@@ -185,7 +191,16 @@ Para a versão Python, defina `command = "uvx"` e `args = ["capmonster-mcp"]` no
 
 ## 3. Verifique a conexão {#3-check-the-connection}
 
-Abra a lista de servidores conectados:
+Verifique a conta sem criar uma tarefa paga: chame `get_balance` e `get_supported_tasks` ou peça isso ao agente:
+
+```text
+Chame get_balance e get_supported_tasks
+e me diga apenas se a conexão funciona.
+```
+
+O agente deve informar o seu saldo e a lista de tipos de CAPTCHA compatíveis. Você também pode executar o prompt `check_setup`, veja [Cenários prontos](/docs/mcp#ready-made-scenarios-mcp-prompts). Se algo não funcionar, consulte [Solução de problemas](/docs/mcp/troubleshooting).
+
+O cliente também mostra o status da conexão. Abra a lista de servidores conectados:
 
 | Cliente | Como verificar |
 |---|---|
@@ -206,16 +221,9 @@ Abra a lista de servidores conectados:
 
 </details>
 
-Em seguida, verifique a conta sem criar uma tarefa paga. Envie isto ao agente:
-
-```text
-Chame get_balance e get_supported_tasks
-e me diga apenas se a conexão funciona.
-```
-
-O agente deve informar o seu saldo e a lista de tipos de CAPTCHA compatíveis. Você também pode executar o prompt `check_setup`, veja [Cenários prontos](/docs/mcp#ready-made-scenarios-mcp-prompts). Se algo não funcionar, consulte [Solução de problemas](/docs/mcp/troubleshooting).
-
 Se o agente for resolver CAPTCHAs em páginas da Web (o passo 4 faz isso), verifique também o navegador. Isso não é necessário se você usa apenas o `capmonster` com parâmetros que já conhece.
+
+Abra https://example.com com as ferramentas `patchright` ou peça ao agente:
 
 ```text
 Abra https://example.com no navegador
@@ -226,7 +234,7 @@ O servidor do navegador precisa do Google Chrome. Se a página não abrir, consu
 
 ## 4. Resolva seu primeiro CAPTCHA
 
-Envie este prompt ao agente. Ele usa a página pública de demonstração do reCAPTCHA e uma pequena quantia do seu saldo:
+Uma resolução de teste na página de demonstração pública do reCAPTCHA usa um pouco do seu saldo, então execute-a só quando quiser. O prompt:
 
 ```text
 Resolva o CAPTCHA em
@@ -237,7 +245,7 @@ e me diga o que a página mostra.
 
 O agente abre a página, resolve o CAPTCHA por meio do CapMonster Cloud e envia o formulário. A tarefa está concluída quando a página exibir **Verification Success… Hooray!**
 
-Se o saldo for zero, [faça uma recarga](https://dash.capmonster.cloud/). Se o CAPTCHA não for resolvido, envie a mensagem de erro ao agente.
+Se o saldo estiver zerado, [recarregue-o](https://dash.capmonster.cloud/). Se a CAPTCHA não for resolvida, leia a mensagem de erro e consulte [Solução de problemas](/docs/mcp/troubleshooting).
 
 ## 5. Leve a solução para o seu projeto
 

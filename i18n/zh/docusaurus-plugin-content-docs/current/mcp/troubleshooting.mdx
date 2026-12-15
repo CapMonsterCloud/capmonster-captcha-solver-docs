@@ -5,96 +5,84 @@ title: MCP 故障排除
 description: CapMonster Cloud MCP 服务器常见问题的解决方法。
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
 import TxtAlternate from '@site/src/components/TxtAlternate';
 
 <TxtAlternate />
 
 # MCP 故障排除
 
-## MCP 服务器无法启动
+本页介绍 MCP 服务器的安装、连接和检查。解决某类 CAPTCHA 时遇到的错误，请查看该 CAPTCHA 类型的文章。
 
-确认配置中的命令在 MCP 客户端运行的同一环境中可用：
+## 先看 setup 报告
 
-<Tabs groupId="mcp-runtime">
-<TabItem value="npm" label="TypeScript / npm" default>
-
-```bash
-node --version
-npx --version
-npx -y capmonster-mcp
-```
-
-</TabItem>
-
-<TabItem value="python" label="Python / PyPI">
+在终端中运行：
 
 ```bash
-uvx --version
-node --version
-uvx capmonster-mcp
+npx -y capmonster-mcp setup --dry-run
 ```
 
-</TabItem>
-</Tabs>
+该命令不会修改任何内容：它检查 Node.js、客户端、密钥、Chrome 和连接（一次免费的 `get_balance` 调用），并按步骤输出报告，用 ✓（正常）、`!`（警告）、✗（错误）标记，问题下方附有一行建议。退出码：一切正常为 `0`，某一步失败为 `1`，缺少输入（例如密钥）为 `2`。下面依次说明报告中的消息，以及报告未覆盖的情况。
 
-如果命令启动后没有任何输出，这不一定表示出错：STDIO MCP 服务器正在等待客户端连接。可以使用 `Ctrl+C` 停止测试运行。
+## 找不到 npx 或 uvx
 
-还请确认：
+- **原因。** setup 输出 `npx was not found` 或 `uvx was not found`。未安装 Node.js（Python 版本为 `uv`），或客户端所在环境的 `PATH` 中找不到它。
+- **处理方法。** 从 [nodejs.org](https://nodejs.org) 安装 Node.js 18 或更高版本（Python 版本安装 [uv](https://docs.astral.sh/uv/)，或不带 `--runtime python` 运行 setup）。打开新的终端，并完全重启客户端。
+- **如何检查。** `node --version` 和 `npx --version` 能输出版本号（Node.js 18 或更高），且 `setup --dry-run` 的报告中没有关于 `npx` 或 `uvx` 的错误。
 
-- JSON 配置中没有注释、尾随逗号或未闭合的括号；
+## 密钥未设置或看起来不对
 
-- `mcpServers`、`command`、`args` 和 `env` 字段名称拼写正确；
+- **原因。** setup 输出 `No API key: CAPMONSTER_API_KEY is not set`（退出码 `2`）：运行 setup 的终端中未设置该环境变量。如果输出 `does not look like a CapMonster key`，说明复制密钥时带上了引号或空格。
+- **处理方法。** 从[个人中心](https://dash.capmonster.cloud)复制密钥，在环境中设置 `CAPMONSTER_API_KEY`，然后重新运行命令。也可以在自己的终端中运行 `npx -y capmonster-mcp setup`：它会以隐藏输入的方式询问密钥。不要把密钥发到与代理的聊天中。找不到该变量的代理应请用户设置，而不是索要密钥本身。
+- **如何检查。** 报告中出现 `Key … taken from …` 一行，且连接步骤没有报错。
 
-- 修改配置后已完全重启 MCP 客户端；
+## setup 无法选择客户端
 
-- 通过 `npx` 或 `uvx` 下载包时未被网络、代理服务器、防病毒软件或企业策略阻止。
+- **原因。** setup 输出 `No supported AI client was found`（没有客户端）或 `Several clients were found and setup cannot ask`（有多个客户端，而没有终端时无法询问选哪一个）。
+- **处理方法。** 明确指定客户端：`npx -y capmonster-mcp setup --agent claude-code`。其他取值：`codex`、`cursor`、`vscode`、`claude-desktop`；`--help` 会列出全部取值。
+- **如何检查。** 报告中有一行显示客户端名称及其配置文件路径。
 
-## `capmonster` 或 `patchright` 工具未显示
+## 条目已存在，setup 没有修改
 
-确认两个服务器都在客户端的配置中（参见[连接服务器](/docs/mcp/getting-started#2-connect-the-server)）。如果您不确定当前会话使用的是哪个配置，请让代理检查。
+- **原因。** setup 输出 `already exists and … left as is`：客户端中已有 `capmonster` 或 `patchright` 条目，命令或密钥不同，setup 没有修改它。如果 setup 提示同名条目在另一个范围（`user` 或 `project`）中也存在，客户端会优先使用本地条目，其次是项目条目，最后是用户条目，因此另一处的条目可能不生效。
+- **处理方法。** 添加 `--force` 以替换旧条目，并只在一个范围内保留该条目（`--scope user` 或 `--scope project`）。
+- **如何检查。** 再次运行 setup 会输出 `already configured, nothing to change`。
 
-修复配置后，请完全重启客户端，然后重新[检查连接](/docs/mcp/getting-started#3-check-the-connection)。
+## setup 之后客户端中没有出现服务器
 
-## `get_balance` 返回错误
+- **原因。** 客户端没有重启。在 Claude Code 中，`.mcp.json` 里的项目服务器需要先获得你的批准。如果手动修改过配置，其中可能有错误：JSON 中的注释、多余的逗号、未闭合的括号，或 `mcpServers`、`command`、`args`、`env` 拼写错误。
+- **处理方法。** 完全重启客户端。在 Claude Code 中打开新会话并批准这些服务器（**Enable selected**）。检查配置中同时有 `capmonster` 和 `patchright` 两个服务器（参见[连接服务器](/docs/mcp/getting-started#2-connect-the-server)）。
+- **如何检查。** `/mcp`（Codex 中还可用 `codex mcp list`）显示两个服务器均已连接，与[第 3 步](/docs/mcp/getting-started#3-check-the-connection)中的截图一致，或者 `get_balance` 调用成功。
 
-请让代理检查 `capmonster` 配置。通常需要确认：
+## 服务器在列表中，但无法连接
 
-- `CAPMONSTER_API_KEY` 变量中包含有效的 CapMonster Cloud API 密钥；
+- **原因。** 客户端无法执行配置中的命令：它的 `PATH` 不同，PowerShell 策略阻止了 `npx`（Windows），或网络、代理、杀毒软件、企业策略导致无法下载软件包。
+- **处理方法。** 在与客户端相同的环境中运行启动命令：`npx -y capmonster-mcp`（Python 版本为 `uvx capmonster-mcp`）。如果命令启动后没有任何输出，这是正常的：STDIO 服务器在等待客户端，用 `Ctrl+C` 停止即可（或在 `timeout` 下运行）。在 Windows 上，请在配置中用 `npx.cmd` 代替 `npx`。
+- **如何检查。** 命令能正常启动，客户端重启后服务器显示为已连接。
 
-- 占位值 `YOUR_API_KEY` 已被替换；
+## 密钥被拒绝：get_balance 返回错误
 
-- 密钥写在 `capmonster` 服务器的 `env` 配置块中，而不是 `patchright` 中。
+- **原因。** setup 输出 `CapMonster rejected the API key`，或 `get_balance` 返回错误。`CAPMONSTER_API_KEY` 中的密钥不正确：拼写错误、仍是占位符 `YOUR_API_KEY`，或密钥放在了 `patchright` 服务器的 `env` 块中，而不是 `capmonster`。
+- **处理方法。** 把个人中心里的有效密钥写入 `capmonster` 服务器的 `env` 块（或在启动客户端之前设置环境变量），然后重启客户端。
+- **如何检查。** `get_balance` 返回的是数字，而不是错误。
 
-更改密钥后，请重启 MCP 客户端。随后，代理可以再次检查连接和余额。
+## 余额为零
 
-如果余额为零，请先充值再创建任务。
+- **原因。** setup 输出 `The key works, but the balance is zero`：密钥有效，但余额为零，因此无法创建任务。
+- **处理方法。** 在个人中心[充值](https://dash.capmonster.cloud/)。
+- **如何检查。** `get_balance` 返回大于零的数字。
 
-## `get_docs` 无法加载文档
+## 文档无法加载（get_docs）
 
-请让代理检查 MCP 客户端是否可以通过网络访问 `https://docs.capmonster.cloud/`，以及能否加载以下文件：
+- **原因。** MCP 客户端无法访问 `https://docs.capmonster.cloud/`。
+- **处理方法。** 检查 `https://docs.capmonster.cloud/llms.txt` 能否打开。文档暂时不可用时，代理可以从 API 规范中获取任务参数：`https://api.capmonster.cloud/openapi.json`。
+- **如何检查。** `get_docs` 返回页面文本。
 
-```text
-https://docs.capmonster.cloud/llms.txt
-```
+## 浏览器无法打开页面（patchright）
 
-如果文档暂时不可用，或任务参数需要进一步核实，代理可以使用 API 规范：
+- **原因。** 未安装 Google Chrome（`Google Chrome was not found`）。在没有显示器的 Linux 上（`No display found`），浏览器会尝试打开窗口。只有当代理需要操作网页时才需要 Chrome。
+- **处理方法。** 安装 Google Chrome。在没有显示器的服务器上运行 `npx -y capmonster-mcp setup --headless --force`，让浏览器无窗口启动（`--force` 会替换已有的条目）。如果页面需要代理、User-Agent 或 locale，请把这些参数告诉代理：它在启动浏览器时会使用。
+- **如何检查。** 通过 `patchright` 工具打开 https://example.com 成功（[第 3 步](/docs/mcp/getting-started#3-check-the-connection)）。
 
-```text
-https://api.capmonster.cloud/openapi.json
-```
+## 仍然不行？
 
-## `patchright` 无法打开页面
-
-确认已安装 Google Chrome，然后检查 `node`、`npx` 和启动命令：
-
-```bash
-npx -y capmonster-mcp-patchright
-```
-
-如果页面需要代理服务器、User-Agent 或 locale，请将这些参数提供给 AI 代理。它可以在通过 `patchright` 启动浏览器时使用这些参数。
-
-## 仍然无法解决？
-
-运行 `npx -y capmonster-mcp setup --dry-run`：它会显示将要发生的更改并提示问题。然后重启客户端并运行 `check_setup` prompt。如果仍无法解决，请将错误信息发送给代理：它可以检查运行环境、启动命令以及用户级和项目级 MCP 配置。
+运行 `check_setup` prompt：代理会检查 `capmonster` 服务器、文档访问和浏览器，并说明需要修复什么。如果仍无法解决，请根据错误文本和 setup 报告检查运行环境、启动命令以及用户级和项目级的 MCP 配置。

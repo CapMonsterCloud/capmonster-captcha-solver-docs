@@ -243,10 +243,13 @@ function buildAgentInstructions(siteUrl, mcpTxtUrl, withIndex) {
   return [
     ...(withIndex ? [`> **Documentation index:** all pages with descriptions: ${siteUrl}/llms.txt`, '>'] : []),
     '> **Agent Instructions**',
-    '> - Solving a captcha in this session: use the CapMonster MCP tools if they are connected. To connect them, run ' +
-      `\`npx -y capmonster-mcp setup --agent <id> --non-interactive\` (\`--help\` lists the ids; the key comes from the environment), details: ${mcpTxtUrl}.`,
-    '> - Solving it from the user\'s code: use the official SDK for the project\'s language, not hand-written REST: ' +
-      SDK_PACKAGES.join(', ') + `. Use REST only if no SDK fits the stack. The REST API is described in ${SPEC_URL}.`,
+    '> - CapMonster MCP is an optional helper for writing the integration: it gives you a browser, the documentation and the task parameters. ' +
+      'If its tools are connected, use them and do not set them up again. If they are not, set them up only when the task needs them and the user agrees: ' +
+      `\`npx -y capmonster-mcp setup --agent <id> --non-interactive\` (\`--help\` lists the ids; the key comes from the environment); what to do after it and the details: ${mcpTxtUrl}. ` +
+      'For a simple case you can do without MCP: read the docs with your own tools.',
+    '> - Ask the user before a paid `create_task` and before working on any site, and make sure they are authorized to automate it.',
+    '> - Solving it from the user\'s code: use the official SDK for the project\'s language: ' +
+      SDK_PACKAGES.join(', ') + `. Plain API requests are fine for a simple case or when no SDK fits the stack. The REST API is described in ${SPEC_URL}.`,
     '> - Read the API key from the `CAPMONSTER_API_KEY` environment variable; never hardcode it or put it in client-side code.',
     '> - Take task type names from the `type` field of the request examples in the docs, not from page URLs or file names (some are old slugs such as no-captcha-task); never guess a name.',
     `> - Use one current User-Agent for the whole flow: get it from ${UA_SOURCE_URL} (or the MCP tool \`get_actual_user_agent\`), ` +
@@ -484,9 +487,12 @@ function mdxToMarkdown(content, ctx) {
   result = convertContainers(result, 0, stash);
 
   // 1d. <RemotePrompt url="..." />: the HTML loads this text in the browser; the .txt carries it (or at least the link).
-  result = result.replace(/<RemotePrompt\b[^>]*?\burl=["']([^"']+)["'][^>]*\/>/g, (_, url) => {
+  //     txt="link": the .txt carries only the link (the HTML page has the copy button and the text).
+  result = result.replace(/<RemotePrompt\b([^>]*?)\/>/g, (whole, attrs) => {
+    const url = (attrs.match(/\burl=["']([^"']+)["']/) || [])[1];
+    if (!url) return whole;
     const text = ctx.prompts && ctx.prompts.get(url);
-    if (!text) return `\n${ctx.text.promptIntro}: ${url}\n`;
+    if (!text || /\btxt=["']link["']/.test(attrs)) return `\n${ctx.text.promptIntro}: ${url}\n`;
     const run = Math.max(2, ...(text.match(/`+/g) || []).map((r) => r.length)) + 1;
     const fence = '`'.repeat(run);
     const token = STASH(`${fence}text\n${text.trim()}\n${fence}`);
@@ -996,8 +1002,11 @@ async function main() {
   // Remote prompts: collect the URLs from all sources, fetch each once.
   const promptUrls = new Set();
   for (const file of files) {
-    const src = await fs.readFile(file, 'utf-8');
-    for (const m of src.matchAll(/<RemotePrompt\b[^>]*?\burl=["']([^"']+)["']/g)) promptUrls.add(m[1]);
+    const src = (await fs.readFile(file, 'utf-8'));
+    for (const m of src.matchAll(/<RemotePrompt\b([^>]*?)\/>/g)) {
+      const url = (m[1].match(/\burl=["']([^"']+)["']/) || [])[1];
+      if (url && !/\btxt=["']link["']/.test(m[1])) promptUrls.add(url);
+    }
   }
 
   const ctx = {
