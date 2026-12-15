@@ -1,0 +1,205 @@
+---
+sidebar_label: shein_3x3_ref
+title: 'Reconhecimento e solução shein_3x3_ref | API'
+description: 'Use o método ComplexImageTask para reconhecimento automático e resolução do shein_3x3_ref (3x3 ref: seleção de imagens por imagem de referência) através da API do CapMonster Cloud.'
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '@site/src/theme/ArticleHead';
+import McpNotice from '@site/src/components/McpNotice';
+
+<ArticleHead slug="captchas/compleximage/shein_3x3_ref" />
+
+# shein_3x3_ref
+
+![](../images/ComplexImageTask-Recognition/shein_3x3_ref.png)
+
+
+<PriceBlockWrap>
+  <PriceBlock title="shein_3x3_ref" captchaId="complex-rec_oocl_rotate_new" />
+</PriceBlockWrap>
+
+<McpNotice />
+
+:::warning **Atenção!**
+O uso de servidores proxy não é necessário para esta tarefa.
+:::
+<br />
+
+A tarefa Shein 3x3 ref é uma grade 3x3 com imagem de referência. O nome da tarefa na API é `shein_3x3_image` (o campo `Task` dentro de `metadata`).
+
+O pedido deve conter dez imagens em base64: nove células da grade e uma imagem de referência. A resposta contém os números das células que correspondem à referência.
+
+As imagens devem ser fornecidas na seguinte ordem: nove células da grade (1-9, da esquerda para a direita, de cima para baixo), depois a imagem de referência (10):
+
+![](../images/ComplexImageTask-Recognition/shein_3x3_ref_order.png)
+
+## Parâmetros da solicitação
+
+<br />
+<span style={{ fontSize: "15px", fontWeight: 700 }}>
+> IMPORTANTE: obtenha as imagens em base64 diretamente antes de criar a tarefa para evitar erros durante a resolução (veja a seção [Como obter base64](#como-obter-base64)).
+</span>
+<br />
+
+<div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **ComplexImageTask**
+
+    ---
+
+    <ParamItem title="class" required type="string" />
+    **recognition**
+
+    ---
+
+    <ParamItem title="imagesBase64" required type="array" />
+    Array de imagens codificadas em base64 (sem o prefixo `data:image/png;base64,`): nove células da grade na ordem de exibição e a imagem de referência como décimo elemento.
+
+    ---
+
+    <ParamItem title="Task (dentro de metadata)" required type="string" />
+    Nome da tarefa: `shein_3x3_image`
+
+</div>
+
+## Método para criar tarefa
+
+<div className="method-panel">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/createTask
+		```
+	</MethodItem>
+	<MethodDescription>
+      **Exemplo de requisição**
+            ```json
+
+      {
+
+        "clientKey": "API_KEY",
+
+        "task": {
+
+          "type": "ComplexImageTask",
+
+          "class": "recognition",
+
+          "imagesBase64": [
+
+            "image_1_Base64",
+
+            "image_2_Base64",
+
+            "image_3_Base64",
+
+            "image_4_Base64",
+
+            "image_5_Base64",
+
+            "image_6_Base64",
+
+            "image_7_Base64",
+
+            "image_8_Base64",
+
+            "image_9_Base64",
+
+            "image_10_Base64"
+
+          ],
+
+          "metadata": {
+
+            "Task": "shein_3x3_image"
+
+          }
+
+        }
+
+      }
+
+      ```
+    	**Exemplo de resposta**
+    	    	```json
+
+    	{
+
+    	  "errorId":0,
+
+    	  "taskId":407533072
+
+    	}
+
+    	```
+    </MethodDescription>
+
+</div>
+
+## Método para obter o resultado da tarefa
+
+<div className="method-panel-full">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/getTaskResult
+		```
+	</MethodItem>
+	<MethodDescription>
+		**Exemplo de requisição**
+				```json
+
+		{
+
+		  "clientKey":"API_KEY",
+
+		  "taskId": 407533072
+
+		}
+
+		```
+      **Exemplo de resposta**<br/>
+      `"answer":[2,3,7]`, onde os valores são os números das células (1-9) que correspondem à referência; a ordem das células corresponde à ordem das imagens em `imagesBase64` (da esquerda para a direita, de cima para baixo).
+            ```json
+
+      {
+
+        "errorId":0,
+
+        "cost":0.0003,
+
+        "status":"ready",
+
+        "errorCode":null,
+
+        "errorDescription":null,
+
+        "solution":
+
+        {
+
+          "answer":[2,3,7],
+
+          "metadata":{"AnswerType":"NumericArray"}
+
+        }
+
+      }
+
+      ```
+	</MethodDescription>
+</div>
+
+## Como obter Base64
+
+As imagens nas páginas podem ser representadas tanto como uma URL quanto já codificadas em formato Base64. Para encontrar o valor necessário, clique com o botão direito na imagem da captcha, selecione **Inspect (Inspecionar)** e examine cuidadosamente a seção **Elements** ou as requisições de rede - ali você poderá encontrar a URL da imagem ou o conteúdo já codificado.
+
+1. Abra o seu site onde a captcha é exibida no navegador.
+2. Clique com o botão direito no elemento da captcha e selecione **Inspect (Inspecionar)**.
+
+![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
