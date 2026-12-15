@@ -1,0 +1,89 @@
+---
+sidebar_position: 3
+sidebar_label: Troubleshooting
+title: MCP troubleshooting
+llms_description: "What to do when installing or connecting the CapMonster Cloud MCP server fails: setup errors, missing capmonster or patchright tools, a rejected key, zero balance, get_docs and the browser."
+description: Fixes for the common problems with the CapMonster Cloud MCP server.
+---
+
+import TxtAlternate from '@site/src/components/TxtAlternate';
+
+<TxtAlternate />
+
+# MCP troubleshooting
+
+This page covers installing, connecting and checking the MCP server. For errors while solving a specific CAPTCHA, see the article on that CAPTCHA type.
+
+## Start with the setup report
+
+Run in a terminal:
+
+```bash
+npx -y capmonster-mcp setup --dry-run
+```
+
+The command changes nothing: it checks Node.js, the client, the key, Chrome and the connection (a free `get_balance` call) and prints a report by step, marked ✓ (fine), `!` (warning) or ✗ (error), with a line of advice under each problem. The exit code is `0` if everything is fine, `1` if a step failed and `2` if input is missing, for example the key. Below are the messages from the report and the situations it does not cover.
+
+## npx or uvx is not found
+
+- **Cause.** Setup prints `npx was not found` or `uvx was not found`. Node.js (for the Python version, `uv`) is not installed or is not on the `PATH` of the environment the client runs in.
+- **What to do.** Install Node.js 18 or newer from [nodejs.org](https://nodejs.org) (for the Python version, [uv](https://docs.astral.sh/uv/), or run setup without `--runtime python`). Open a new terminal and restart the client completely.
+- **How to check.** `node --version` and `npx --version` print versions (Node.js 18 or newer), and the `setup --dry-run` report has no error about `npx` or `uvx`.
+
+## The key is not set or looks wrong
+
+- **Cause.** Setup prints `No API key: CAPMONSTER_API_KEY is not set` (exit code `2`): the environment variable is not set in the terminal where it runs. If it prints `does not look like a CapMonster key`, the key was copied with quotes or spaces.
+- **What to do.** Copy the key from the [dashboard](https://dash.capmonster.cloud), set `CAPMONSTER_API_KEY` in the environment and run the command again. You can also run `npx -y capmonster-mcp setup` in your own terminal: it asks for the key with hidden input. Do not paste the key into the chat with the agent. An agent that finds the variable missing asks the user to set it and does not ask for the key itself.
+- **How to check.** The report shows a line `Key … taken from …`, and the connection step finishes without an error.
+
+## Setup cannot choose the client
+
+- **Cause.** Setup prints `No supported AI client was found` (no client) or `Several clients were found and setup cannot ask` (several, and it cannot ask which one without a terminal).
+- **What to do.** Name the client: `npx -y capmonster-mcp setup --agent claude-code`. Other values: `codex`, `cursor`, `vscode`, `claude-desktop`; `--help` lists all of them.
+- **How to check.** The report has a line with the client name and the path of its configuration file.
+
+## An entry already exists and was left as is
+
+- **Cause.** Setup prints `already exists and … left as is`: the client already has a `capmonster` or `patchright` entry with a different command or key, and setup did not change it. If setup warned that an entry with this name also exists in another scope (`user` or `project`), the client uses the local entry before the project one and the project one before the user one, so the other entry may not work.
+- **What to do.** Add `--force` to replace the old entry, and keep the entry in one scope only (`--scope user` or `--scope project`).
+- **How to check.** Running setup again prints `already configured, nothing to change`.
+
+## The servers did not appear in the client after setup
+
+- **Cause.** The client was not restarted. In Claude Code, project servers from `.mcp.json` wait for your approval. If you edited the configuration by hand, it may contain an error: a comment in the JSON, an extra comma, an unclosed bracket or a typo in `mcpServers`, `command`, `args` or `env`.
+- **What to do.** Restart the client completely. In Claude Code, open a new session and approve the servers (**Enable selected**). Check that the configuration has both servers, `capmonster` and `patchright` (see [Connect the server](/docs/mcp/getting-started#2-connect-the-server)).
+- **How to check.** `/mcp` (in Codex also `codex mcp list`) shows both servers as connected, as in the screenshots in [step 3](/docs/mcp/getting-started#3-check-the-connection), or a `get_balance` call succeeds.
+
+## The server is listed but does not connect
+
+- **Cause.** The client cannot run the command from the configuration: it has a different `PATH`, a PowerShell policy blocks `npx` (Windows), or the package cannot be downloaded because of the network, a proxy, an antivirus or a corporate policy.
+- **What to do.** Run the launch command in the same environment as the client: `npx -y capmonster-mcp` (for the Python version, `uvx capmonster-mcp`). If the command starts and prints nothing, that is normal: a STDIO server waits for a client, stop it with `Ctrl+C` (or run it under `timeout`). On Windows, put `npx.cmd` instead of `npx` in the configuration.
+- **How to check.** The command starts without errors, and after the client restarts the server is shown as connected.
+
+## The key is rejected: get_balance returns an error
+
+- **Cause.** Setup prints `CapMonster rejected the API key`, or `get_balance` answers with an error. `CAPMONSTER_API_KEY` holds a wrong key: a typo, the `YOUR_API_KEY` placeholder is still there, or the key was put in the `env` block of the `patchright` server instead of `capmonster`.
+- **What to do.** Put a valid key from the dashboard in the `env` block of the `capmonster` server (or in an environment variable before the client starts) and restart the client.
+- **How to check.** `get_balance` returns a number, not an error.
+
+## The balance is zero
+
+- **Cause.** Setup prints `The key works, but the balance is zero`: the key is valid, but the balance is empty, so tasks cannot be created.
+- **What to do.** [Top up the balance](https://dash.capmonster.cloud/) in the dashboard.
+- **How to check.** `get_balance` returns a number above zero.
+
+## The documentation does not load (get_docs)
+
+- **Cause.** The MCP client has no network access to `https://docs.capmonster.cloud/`.
+- **What to do.** Check whether `https://docs.capmonster.cloud/llms.txt` opens. While the documentation is unavailable, the agent can take task parameters from the API specification: `https://api.capmonster.cloud/openapi.json`.
+- **How to check.** `get_docs` returns the text of a page.
+
+## The browser does not open a page (patchright)
+
+- **Cause.** Google Chrome is not installed (`Google Chrome was not found`). On Linux without a screen (`No display found`) the browser tries to open a window. Chrome is only needed if the agent works with web pages.
+- **What to do.** Install Google Chrome. On a server without a screen, run `npx -y capmonster-mcp setup --headless --force` so that the browser starts without a window (`--force` replaces the entry that is already there). If the page needs a proxy, User-Agent or locale, give these parameters to the agent: it uses them when it starts the browser.
+- **How to check.** Opening https://example.com with the `patchright` tools succeeds ([step 3](/docs/mcp/getting-started#3-check-the-connection)).
+
+## Still not working?
+
+Run the `check_setup` prompt: the agent checks the `capmonster` server, the access to the documentation and the browser, and says what to fix. If that does not help, take the error text and the setup report and check the runtime, the launch commands and the user and project MCP configurations.

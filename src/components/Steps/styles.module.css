@@ -1,0 +1,67 @@
+/* Same lilac "chip" colors as inline code and the McpArchitecture diagram, so it follows the theme. */
+.steps {
+  --chip-bg: var(--ifm-code-background);
+  --chip-border: #d2d2ff;
+  --chip-text: #8264ff;
+  --line: #d2d8de;
+  margin: 1.25rem 0;
+}
+
+[data-theme='dark'] .steps {
+  --chip-border: #3c3764;
+  --chip-bg: #3c3764;
+  --chip-text: #b4a0ff;
+  --line: #4c4d4f;
+}
+
+.steps ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  margin: 0;
+  padding: 3px 0 16px 44px;
+  min-height: 28px;
+  line-height: 22px;
+  counter-increment: step;
+}
+
+.steps li > p {
+  margin: 0;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 1px solid var(--chip-border);
+  border-radius: 50%;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 32px;
+  bottom: 4px;
+  border-left: 1px solid var(--line);
+}
+
+.steps li:last-child {
+  padding-bottom: 0;
+}

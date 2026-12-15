@@ -1,0 +1,254 @@
+---
+sidebar_position: 2
+sidebar_label: 入门指南
+title: MCP 入门指南
+description: 使用现成的 prompt 或手动方式将 CapMonster Cloud MCP 服务器连接到您的 AI 代理，检查连接并解决第一个 CAPTCHA。
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import RemotePrompt from '@site/src/components/RemotePrompt';
+import BlogLink from '@theme/BlogLink';
+import TxtAlternate from '@site/src/components/TxtAlternate';
+
+<TxtAlternate />
+
+# MCP 入门指南
+
+将 CapMonster Cloud MCP 服务器连接到您的 AI 代理，检查连接并解决第一个 CAPTCHA。
+
+## 1. 获取 API 密钥
+
+在 CapMonster Cloud 控制面板中[获取 API 密钥](https://dash.capmonster.cloud/Account/SignUp)，并将其设置到 `CAPMONSTER_API_KEY` 环境变量中。
+
+## 2. 连接服务器 {#2-connect-the-server}
+
+如果客户端中已经能看到 `capmonster` 和 `patchright` 工具，说明服务器已连接：跳过配置，直接进入[第 3 步](#3-check-the-connection)。如果只列出其中一个，请再次执行设置命令：它会添加缺少的服务器，并保持另一个不变。
+
+有两种方式连接服务器：把设置 prompt 交给代理（推荐），或执行设置命令（见“手动配置”标签页）。能够运行命令的代理应直接执行该命令。无论采用哪种方式，之后都请完全重启客户端。
+
+在安装或更改了配置的设置之后（不包括 `--dry-run` 和没有任何改动的运行），代理请用户重启客户端并批准服务器，然后停止：它自己无法完成这些操作，且其正在运行的会话看不到新服务器。
+
+开始之前，您需要：
+
+- 支持本地（STDIO）MCP 服务器的 AI 客户端；
+- Node.js 18+（含 `npx`）和 Google Chrome；
+- 如使用 Python 版本，还需要 `uv` 和 Python 3.11+。
+
+不确定选哪个版本？请参阅 [FAQ](/docs/mcp/faq)。
+
+<Tabs className="full-width-tabs filled-tabs setup-tabs" groupId="mcp-setup">
+<TabItem value="prompt" label="通过 prompt 配置（推荐）" default>
+
+选择与您环境匹配的 prompt（**TypeScript / npm** 或 **Python / PyPI**），点击 **复制 prompt**，然后粘贴到 Claude Code、Codex 或其他 AI 代理中。代理会识别客户端，配置 `capmonster` 和 `patchright`，并检查它们能否正常工作。
+
+如果未设置 `CAPMONSTER_API_KEY`，代理会请您进行设置。请勿将密钥粘贴到聊天中。
+
+<Tabs groupId="mcp-runtime">
+<TabItem value="npm" label="TypeScript / npm" default>
+
+<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md" txt="link" />
+
+</TabItem>
+
+<TabItem value="python" label="Python / PyPI">
+
+<RemotePrompt url="https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md" txt="link" />
+
+</TabItem>
+</Tabs>
+
+纯文本版本的相同 prompt： [TypeScript / npm](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT_JS.md)、[Python / PyPI](https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/PROMPT.md)。
+
+</TabItem>
+
+<TabItem value="manual" label="手动配置">
+
+如果您希望自己运行命令或编辑配置，请使用此方式。要使用完整流程，请连接两个服务器：`capmonster`（CapMonster Cloud API）和 `patchright`（浏览器）。
+
+#### 配置命令
+
+运行以下命令（需要 Node.js 18 或更高版本）：
+
+```bash
+npx -y capmonster-mcp setup
+```
+
+该命令会询问要配置哪个客户端。如需自行指定客户端：
+
+| 客户端 | 命令 |
+|---|---|
+| Claude Code | `npx -y capmonster-mcp setup --agent claude-code` |
+| Codex | `npx -y capmonster-mcp setup --agent codex` |
+| Cursor | `npx -y capmonster-mcp setup --agent cursor` |
+| VS Code | `npx -y capmonster-mcp setup --agent vscode` |
+| Claude Desktop (macOS, Windows) | `npx -y capmonster-mcp setup --agent claude-desktop` |
+
+该命令会将两个服务器添加到客户端并检查密钥。可以放心地重复运行：已配置的服务器保持不变（要替换条目，请添加 `--force`）。
+
+- 如使用 Python 版本，请添加 `--runtime python`。
+- 添加 `--dry-run` 可查看将要发生的更改并获得问题警告，但不会实际应用任何内容。
+- 没有终端时（例如由代理运行该命令）或使用 `--non-interactive` 时，setup 不会提问：用 `--agent` 指定客户端，并在 `CAPMONSTER_API_KEY` 中设置密钥。添加 `--json` 可得到机器可读的报告；退出码 `0` 表示完成，`1` 表示某一步失败，`2` 表示缺少输入。
+- 条目默认写入用户配置。添加 `--scope project` 可将其写入项目文件（客户端支持时）。
+- 添加 `--headless` 可让浏览器无窗口启动，例如在没有显示器的服务器上。
+- 表中未列出的客户端需手动配置，见下文。
+
+#### 服务器配置项
+
+所有客户端都使用相同的两个配置项。请选择 `capmonster-mcp` 的实现（两者提供相同的工具）：
+
+<Tabs groupId="mcp-runtime">
+<TabItem value="npm" label="TypeScript / npm" default>
+
+```json
+{
+  "mcpServers": {
+    "capmonster": {
+      "command": "npx",
+      "args": ["-y", "capmonster-mcp"],
+      "env": {
+        "CAPMONSTER_API_KEY": "YOUR_API_KEY"
+      }
+    },
+    "patchright": {
+      "command": "npx",
+      "args": ["-y", "capmonster-mcp-patchright"]
+    }
+  }
+}
+```
+
+</TabItem>
+
+<TabItem value="python" label="Python / PyPI">
+
+```json
+{
+  "mcpServers": {
+    "capmonster": {
+      "command": "uvx",
+      "args": ["capmonster-mcp"],
+      "env": {
+        "CAPMONSTER_API_KEY": "YOUR_API_KEY"
+      }
+    },
+    "patchright": {
+      "command": "npx",
+      "args": ["-y", "capmonster-mcp-patchright"]
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+将 `YOUR_API_KEY` 替换为您的密钥。请勿将真实密钥添加到发给代理的消息、代码示例或公共仓库中。
+
+在 Windows 上，如果 PowerShell 策略阻止 `npx`，请将命令改为 `npx.cmd`。
+
+#### 配置项放在哪里
+
+此表用于手动配置客户端。`setup` 命令默认写入用户配置，除非添加 `--scope project`。
+
+| 客户端 | 位置 |
+|---|---|
+| Claude Code | 项目根目录下的 `.mcp.json`。 |
+| Claude Desktop | **File → Settings → Developer → Edit Config** （`claude_desktop_config.json`）。 |
+| Codex CLI、Codex IDE 扩展、ChatGPT Desktop | `codex mcp add` 或 `config.toml`，见下文。三者共用一份配置。 |
+
+##### Codex: `codex mcp add`
+
+用两条命令分别添加两个服务器（Codex 会将它们保存到 `config.toml`）。Python 版本请用 `uvx capmonster-mcp` 代替 `npx -y capmonster-mcp`。在 Windows 上，请用 `npx.cmd` 代替 `npx`：
+
+```bash
+codex mcp add capmonster --env CAPMONSTER_API_KEY=YOUR_API_KEY -- npx -y capmonster-mcp
+codex mcp add patchright -- npx -y capmonster-mcp-patchright
+codex mcp list
+```
+
+##### Codex: `config.toml`
+
+该文件为 `~/.codex/config.toml`（Windows：`%USERPROFILE%\.codex\config.toml`）。对于受信任的项目，可以使用项目根目录下的 `.codex/config.toml`。如果文件中已有其他设置，请将以下配置块添加到末尾：
+
+```toml
+[mcp_servers.capmonster]
+command = "npx"
+args = ["-y", "capmonster-mcp"]
+
+[mcp_servers.capmonster.env]
+CAPMONSTER_API_KEY = "YOUR_API_KEY"
+
+[mcp_servers.patchright]
+command = "npx"
+args = ["-y", "capmonster-mcp-patchright"]
+```
+
+如使用 Python 版本，请在 `capmonster` 配置块中设置 `command = "uvx"` 和 `args = ["capmonster-mcp"]`。在 Windows 上，如果 `npx` 被阻止，请使用 `command = "npx.cmd"`。
+
+</TabItem>
+</Tabs>
+
+## 3. 检查连接 {#3-check-the-connection}
+
+在不创建付费任务的情况下检查账户：调用 `get_balance` 和 `get_supported_tasks`，或让代理执行：
+
+```text
+调用 get_balance 和 get_supported_tasks，
+只告诉我连接是否正常。
+```
+
+代理应报告您的余额以及支持的 CAPTCHA 类型列表。您也可以运行 `check_setup` prompt，参见[预置场景](/docs/mcp#ready-made-scenarios-mcp-prompts)。如果出现问题，请参阅[故障排除](/docs/mcp/troubleshooting)。
+
+客户端也会显示连接状态。打开已连接服务器的列表：
+
+| 客户端 | 检查方法 |
+|---|---|
+| Claude Code | 在新会话中运行 `/mcp`。 |
+| Codex、ChatGPT Desktop | 在新会话中运行 `/mcp`，或在终端中运行 `codex mcp list`。 |
+| Claude Desktop | 点击输入框旁的 **+**，然后打开 **Connectors**。 |
+
+`capmonster` 和 `patchright` 都应显示为已连接。
+
+<details className="plain-details">
+<summary>截图：连接成功后的界面</summary>
+
+![Claude Code 提示“2 new MCP servers found in this project”：服务器“capmonster”和“patchright”均已勾选并用红框标出，下方有“Enable selected”选项。](./images/claude-enable-mcp-servers.png)
+
+![执行 /mcp 命令后的 Codex 终端：“capmonster”和“patchright”显示为已连接并用红线标出，旁边是 codex_apps。](./images/codex-enable-mcp-servers.png)
+
+![Claude Desktop 中已连接的本地 MCP 服务器](./images/claude-desktop-mcp-running.png)
+
+</details>
+
+如果代理需要解决网页上的 CAPTCHA（第 4 步即是如此），还应检查浏览器。如果您只使用 `capmonster` 且参数已知，则无需此检查。
+
+通过 `patchright` 工具打开 `https://example.com`，或让代理执行：
+
+```text
+在浏览器中打开 https://example.com，
+只告诉我是否正常。
+```
+
+浏览器服务器需要 Google Chrome。如果页面无法打开，请参阅[故障排除](/docs/mcp/troubleshooting)。
+
+## 4. 解决第一个 CAPTCHA
+
+在公开的 reCAPTCHA 演示页面上进行测试解决会消耗少量余额，因此仅在需要时运行。Prompt：
+
+```text
+使用 CapMonster Cloud 解决
+https://www.google.com/recaptcha/api2/demo
+上的 CAPTCHA，提交表单，
+并告诉我页面显示了什么。
+```
+
+代理会打开页面，通过 CapMonster Cloud 解决 CAPTCHA 并提交表单。当页面显示 **Verification Success… Hooray!** 时，任务即告完成。
+
+如果余额为零，请[充值](https://dash.capmonster.cloud/)。如果 CAPTCHA 未能解决，请查看错误信息并参阅[故障排除](/docs/mcp/troubleshooting)。
+
+## 5. 将解决方案集成到您的项目
+
+向代理提供目标页面 URL、项目文件以及 CAPTCHA 出现的条件。代理不仅应在浏览器中验证解决方案，还应使用对应语言的官方 SDK，将可用的 CapMonster Cloud 流程集成到您的代码中。文档中列出了[官方 SDK](/docs/getting-start#代码示例)；`integrate_into_project` prompt 可以替您完成这一步。
+
+<BlogLink url="https://capmonster.cloud/zh/blog/ru-he-pei-zhi-he-shi-yong-capmonster-cloud-mcp/"/>

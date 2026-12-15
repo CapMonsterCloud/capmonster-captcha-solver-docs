@@ -1,0 +1,88 @@
+---
+sidebar_position: 3
+sidebar_label: Solução de problemas
+title: Solução de problemas do MCP
+description: Correções para os problemas comuns com o servidor MCP do CapMonster Cloud.
+---
+
+import TxtAlternate from '@site/src/components/TxtAlternate';
+
+<TxtAlternate />
+
+# Solução de problemas do MCP
+
+Esta página trata da instalação, da conexão e da verificação do servidor MCP. Para erros ao resolver uma CAPTCHA específica, consulte o artigo sobre esse tipo de CAPTCHA.
+
+## Comece pelo relatório do setup
+
+Execute no terminal:
+
+```bash
+npx -y capmonster-mcp setup --dry-run
+```
+
+O comando não altera nada: ele verifica o Node.js, o cliente, a chave, o Chrome e a conexão (uma chamada gratuita de `get_balance`) e imprime um relatório por etapa, marcado com ✓ (ok), `!` (aviso) ou ✗ (erro), com uma linha de orientação abaixo de cada problema. O código de saída é `0` se tudo estiver certo, `1` se uma etapa falhou e `2` se faltar um dado, como a chave. Abaixo estão as mensagens do relatório e as situações que ele não cobre.
+
+## npx ou uvx não encontrado
+
+- **Causa.** O setup imprime `npx was not found` ou `uvx was not found`. O Node.js (na versão Python, o `uv`) não está instalado ou não está no `PATH` do ambiente em que o cliente roda.
+- **O que fazer.** Instale o Node.js 18 ou mais recente em [nodejs.org](https://nodejs.org) (na versão Python, o [uv](https://docs.astral.sh/uv/), ou execute o setup sem `--runtime python`). Abra um novo terminal e reinicie o cliente por completo.
+- **Como verificar.** `node --version` e `npx --version` mostram versões (Node.js 18 ou mais recente), e o relatório de `setup --dry-run` não tem erro sobre `npx` ou `uvx`.
+
+## A chave não está definida ou parece errada
+
+- **Causa.** O setup imprime `No API key: CAPMONSTER_API_KEY is not set` (código de saída `2`): a variável de ambiente não está definida no terminal em que ele roda. Se imprimir `does not look like a CapMonster key`, a chave foi copiada com aspas ou espaços.
+- **O que fazer.** Copie a chave do [painel](https://dash.capmonster.cloud), defina `CAPMONSTER_API_KEY` no ambiente e execute o comando de novo. Também dá para rodar `npx -y capmonster-mcp setup` no seu próprio terminal: ele pede a chave com entrada oculta. Não cole a chave no chat com o agente. Um agente que não encontra a variável pede ao usuário que a defina e não pede a chave em si.
+- **Como verificar.** O relatório mostra uma linha `Key … taken from …`, e a etapa de conexão termina sem erro.
+
+## O setup não consegue escolher o cliente
+
+- **Causa.** O setup imprime `No supported AI client was found` (nenhum cliente) ou `Several clients were found and setup cannot ask` (vários, e ele não consegue perguntar qual usar sem um terminal).
+- **O que fazer.** Indique o cliente: `npx -y capmonster-mcp setup --agent claude-code`. Outros valores: `codex`, `cursor`, `vscode`, `claude-desktop`; `--help` lista todos.
+- **Como verificar.** O relatório tem uma linha com o nome do cliente e o caminho do arquivo de configuração.
+
+## Uma entrada já existe e foi mantida
+
+- **Causa.** O setup imprime `already exists and … left as is`: o cliente já tem uma entrada `capmonster` ou `patchright` com outro comando ou outra chave, e o setup não a alterou. Se o setup avisou que uma entrada com esse nome também existe em outro escopo (`user` ou `project`), o cliente usa a entrada local antes da do projeto, e a do projeto antes da do usuário, então a outra entrada pode não funcionar.
+- **O que fazer.** Adicione `--force` para substituir a entrada antiga e mantenha a entrada em um único escopo (`--scope user` ou `--scope project`).
+- **Como verificar.** Ao executar o setup de novo, aparece `already configured, nothing to change`.
+
+## Os servidores não apareceram no cliente depois do setup
+
+- **Causa.** O cliente não foi reiniciado. No Claude Code, os servidores do projeto em `.mcp.json` esperam a sua aprovação. Se a configuração foi editada à mão, pode haver um erro: comentário no JSON, vírgula a mais, colchete sem fechar ou erro de digitação em `mcpServers`, `command`, `args` ou `env`.
+- **O que fazer.** Reinicie o cliente por completo. No Claude Code, abra uma nova sessão e aprove os servidores (**Enable selected**). Confira se a configuração tem os dois servidores, `capmonster` e `patchright` (veja [Conecte o servidor](/docs/mcp/getting-started#2-connect-the-server)).
+- **Como verificar.** `/mcp` (no Codex também `codex mcp list`) mostra os dois servidores como conectados, como nas capturas de tela da [etapa 3](/docs/mcp/getting-started#3-check-the-connection), ou uma chamada de `get_balance` funciona.
+
+## O servidor aparece na lista, mas não conecta
+
+- **Causa.** O cliente não consegue executar o comando da configuração: o `PATH` dele é outro, uma política do PowerShell bloqueia o `npx` (Windows) ou o pacote não baixa por causa da rede, de um proxy, de um antivírus ou de uma política corporativa.
+- **O que fazer.** Execute o comando de inicialização no mesmo ambiente do cliente: `npx -y capmonster-mcp` (na versão Python, `uvx capmonster-mcp`). Se o comando iniciar e não imprimir nada, é normal: um servidor STDIO espera o cliente; pare-o com `Ctrl+C` (ou execute-o sob `timeout`). No Windows, use `npx.cmd` em vez de `npx` na configuração.
+- **Como verificar.** O comando inicia sem erros e, depois de reiniciar o cliente, o servidor aparece como conectado.
+
+## A chave é rejeitada: get_balance retorna um erro
+
+- **Causa.** O setup imprime `CapMonster rejected the API key`, ou `get_balance` responde com erro. `CAPMONSTER_API_KEY` tem uma chave errada: erro de digitação, o texto `YOUR_API_KEY` ainda está lá, ou a chave foi colocada no bloco `env` do servidor `patchright` em vez de `capmonster`.
+- **O que fazer.** Coloque uma chave válida do painel no bloco `env` do servidor `capmonster` (ou em uma variável de ambiente antes de iniciar o cliente) e reinicie o cliente.
+- **Como verificar.** `get_balance` retorna um número, não um erro.
+
+## O saldo está zerado
+
+- **Causa.** O setup imprime `The key works, but the balance is zero`: a chave é válida, mas o saldo está zerado, então não é possível criar tarefas.
+- **O que fazer.** [Recarregue o saldo](https://dash.capmonster.cloud/) no painel.
+- **Como verificar.** `get_balance` retorna um número maior que zero.
+
+## A documentação não carrega (get_docs)
+
+- **Causa.** O cliente MCP não tem acesso de rede a `https://docs.capmonster.cloud/`.
+- **O que fazer.** Verifique se `https://docs.capmonster.cloud/llms.txt` abre. Enquanto a documentação estiver indisponível, o agente pode pegar os parâmetros das tarefas na especificação da API: `https://api.capmonster.cloud/openapi.json`.
+- **Como verificar.** `get_docs` retorna o texto de uma página.
+
+## O navegador não abre a página (patchright)
+
+- **Causa.** O Google Chrome não está instalado (`Google Chrome was not found`). No Linux sem tela (`No display found`), o navegador tenta abrir uma janela. O Chrome só é necessário se o agente trabalhar com páginas da web.
+- **O que fazer.** Instale o Google Chrome. Em um servidor sem tela, execute `npx -y capmonster-mcp setup --headless --force` para o navegador iniciar sem janela (`--force` substitui a entrada que já existe). Se a página precisar de proxy, User-Agent ou locale, passe esses parâmetros ao agente: ele os usa ao iniciar o navegador.
+- **Como verificar.** Abrir https://example.com com as ferramentas `patchright` funciona ([etapa 3](/docs/mcp/getting-started#3-check-the-connection)).
+
+## Ainda não funciona?
+
+Execute o prompt `check_setup`: o agente verifica o servidor `capmonster`, o acesso à documentação e o navegador, e diz o que corrigir. Se isso não ajudar, pegue o texto do erro e o relatório do setup e verifique o runtime, os comandos de inicialização e as configurações MCP do usuário e do projeto.

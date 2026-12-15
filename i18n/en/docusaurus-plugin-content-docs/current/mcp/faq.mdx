@@ -1,0 +1,45 @@
+---
+sidebar_position: 4
+sidebar_label: FAQ
+title: MCP FAQ
+llms_description: "Frequently asked questions about the CapMonster Cloud MCP server: the two servers, npm or Python, where to store the API key, whether to resend the prompt, and proxies."
+description: Answers to common questions about the CapMonster Cloud MCP server.
+---
+
+import TxtAlternate from '@site/src/components/TxtAlternate';
+
+<TxtAlternate />
+
+# MCP FAQ
+
+## Do I need to connect both MCP servers?
+
+No. You can use `capmonster` on its own if the CAPTCHA parameters are already known and browser interaction is not required. `patchright` is needed when the agent must open a page, retrieve CAPTCHA parameters, or apply the solution.
+
+## Which implementation should I choose: npm or Python?
+
+Both `capmonster-mcp` implementations provide the same tools. Choose the option that matches your environment:
+
+- npm — if Node.js and `npx` are already installed;
+
+- Python — if you use Python 3.11 or later and have `uvx` installed.
+
+`patchright` requires Node.js and `npx` in either case.
+
+## Where should I store the API key?
+
+Set the `CAPMONSTER_API_KEY` environment variable. The `setup` command picks it up from there. Do not include the key in the prompt, chat messages, code examples, or a public repository.
+
+If a configuration file contains a real key, exclude it from Git or use a secure secret storage mechanism supported by the MCP client.
+
+The old name `CM_API_KEY` is deprecated: `setup` replaces it.
+
+## Do I need to send the prompt before every CAPTCHA?
+
+No. The setup prompt is needed only once. In a new session the agent reads the skill itself (the `get_skill` tool), so it is enough to give it the page URL and the conditions under which the CAPTCHA appears.
+
+## Do I need to configure a proxy in the MCP configuration?
+
+Not necessarily. If the browser requires a proxy, provide its parameters to the agent — it can use them when launching the browser without changing the MCP configuration.
+
+If the selected CAPTCHA type requires your own proxy, the agent must also pass its parameters in the CapMonster Cloud task. For CAPTCHAs bound to an IP address or session, the same proxy must be used in both the browser and the task.

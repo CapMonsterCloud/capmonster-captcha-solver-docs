@@ -236,17 +236,20 @@ const SDK_PACKAGES = [
 
 /**
  * @param {string} siteUrl   site origin, no trailing slash
- * @param {string} mcpTxtUrl absolute URL of the MCP page as .txt
+ * @param {string} mcpTxtUrl absolute URL of the MCP setup page (Getting started with MCP) as .txt
  * @param {boolean} withIndex add the pointer to llms.txt (per-page files only: llms.txt and llms-full.txt are the index)
  */
 function buildAgentInstructions(siteUrl, mcpTxtUrl, withIndex) {
   return [
     ...(withIndex ? [`> **Documentation index:** all pages with descriptions: ${siteUrl}/llms.txt`, '>'] : []),
     '> **Agent Instructions**',
-    '> - Solving a captcha in this session: use the CapMonster MCP tools if they are connected. To connect them, run ' +
-      `\`npx -y capmonster-mcp setup --agent <id> --non-interactive\` (\`--help\` lists the ids; the key comes from the environment), details: ${mcpTxtUrl}.`,
-    '> - Solving it from the user\'s code: use the official SDK for the project\'s language, not hand-written REST: ' +
-      SDK_PACKAGES.join(', ') + `. Use REST only if no SDK fits the stack. The REST API is described in ${SPEC_URL}.`,
+    '> - CapMonster MCP is an optional helper for writing the integration: it gives you a browser, the documentation and the task parameters. ' +
+      'If its tools are connected, use them and do not set them up again. If they are not, set them up only when the task needs them and the user agrees: ' +
+      `\`npx -y capmonster-mcp setup --agent <id> --non-interactive\` (\`--help\` lists the ids; the key comes from the environment); what to do after it and the details: ${mcpTxtUrl}. ` +
+      'For a simple case you can do without MCP: read the docs with your own tools.',
+    '> - Ask the user before a paid `create_task` and before working on any site, and make sure they are authorized to automate it.',
+    '> - Solving it from the user\'s code: use the official SDK for the project\'s language: ' +
+      SDK_PACKAGES.join(', ') + `. Plain API requests are fine for a simple case or when no SDK fits the stack. The REST API is described in ${SPEC_URL}.`,
     '> - Read the API key from the `CAPMONSTER_API_KEY` environment variable; never hardcode it or put it in client-side code.',
     '> - Take task type names from the `type` field of the request examples in the docs, not from page URLs or file names (some are old slugs such as no-captcha-task); never guess a name.',
     `> - Use one current User-Agent for the whole flow: get it from ${UA_SOURCE_URL} (or the MCP tool \`get_actual_user_agent\`), ` +
@@ -334,8 +337,8 @@ function parseFrontmatter(raw) {
 // --- CONTAINERS (tabs, details, wrappers) ----------------------------
 // The MDX sources wrap content in <TabItem>, <details>, <MethodItem> and a few <div>-like wrappers, indented as JSX.
 // Markdown reads 4+ spaces of indent as a code block, so each body is dedented. Tabs and details become headings:
-// a tab or details inside another one gets a deeper heading level (####, #####, ######), so "Python" > "Show code"
-// keeps its hierarchy. Handled by a small scanner with a stack, because a regex cannot tell nested tags apart.
+// one level below the heading they stand under (at most ####), and a tab or details inside another one goes one
+// level deeper, so "Python" > "Show code" keeps its hierarchy. Handled by a small scanner with a stack, because a regex cannot tell nested tags apart.
 const CONTAINER_TAGS = 'TabItem|details|MethodItem|MethodDescription|ImageWrap|ImagesLayout|Tabs|div';
 const CONTAINER_TAG_RE = new RegExp(`<(${CONTAINER_TAGS})\\b([^>]*)>|<\\/(${CONTAINER_TAGS})>`, 'g');
 
@@ -356,9 +359,15 @@ const unescapeAlt = (alt) => alt.replace(/\\([\\`*_{}<>\[\]()#+\-.!|~&])/g, '$1'
 
 const attr = (attrs, name) => (attrs.match(new RegExp(`\\b${name}=["']([^"']*)["']`)) || [])[1];
 
-function renderContainer(node, body, depth, stash) {
+/** Heading level for the titles of a top-level container: one below the last heading before it, #### at most. */
+function containerBaseLevel(before) {
+  const last = [...before.matchAll(/^(#{1,6}) /gm)].pop();
+  return last ? Math.max(2, Math.min(4, last[1].length + 1)) : 4;
+}
+
+function renderContainer(node, body, depth, stash, base) {
   const name = node.name;
-  const level = Math.min(4 + depth, 6);
+  const level = Math.min(base + depth, 6);
   const clean = (title) => title.replace(/\s+/g, ' ').trim();
   // A tab or details title is a heading, unless the body has headings of its own at that level or higher: then the
   // title would sit deeper than its own content (#### Title, then ## Inside), so it is printed as a bold line.
@@ -370,16 +379,16 @@ function renderContainer(node, body, depth, stash) {
 
   if (name === 'TabItem') {
     const label = attr(node.attrs, 'label');
-    const inner = convertContainers(dedentBody(body), label ? depth + 1 : depth, stash);
+    const inner = convertContainers(dedentBody(body), label ? depth + 1 : depth, stash, base);
     return label ? `${head(label, inner)}${inner.trim()}\n` : block(inner);
   }
   if (name === 'details') {
     const sm = body.match(/^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/);
     const rest = sm ? body.slice(sm[0].length) : body;
-    const inner = convertContainers(dedentBody(rest), sm ? depth + 1 : depth, stash);
+    const inner = convertContainers(dedentBody(rest), sm ? depth + 1 : depth, stash, base);
     return sm ? `${head(sm[1], inner)}${inner.trim()}\n` : block(inner);
   }
-  const inner = convertContainers(dedentBody(body), depth, stash);
+  const inner = convertContainers(dedentBody(body), depth, stash, base);
   if (name === 'MethodItem') {
     // The HTML shows the HTTP method as a badge before the address (default POST); the code block alone lacks it.
     const method = attr(node.attrs, 'type') || 'POST';
@@ -403,7 +412,7 @@ function renderContainer(node, body, depth, stash) {
   return block(inner); // Tabs, MethodDescription, ImagesLayout, div: only the wrapper goes
 }
 
-function convertContainers(src, depth, stash) {
+function convertContainers(src, depth, stash, base) {
   const re = new RegExp(CONTAINER_TAG_RE.source, 'g');
   const stack = [];
   let out = '';
@@ -424,7 +433,7 @@ function convertContainers(src, depth, stash) {
       const node = stack[k];
       stack.length = k;
       if (stack.length === 0) {
-        out += renderContainer(node, src.slice(node.bodyStart, m.index), depth, stash);
+        out += renderContainer(node, src.slice(node.bodyStart, m.index), depth, stash, base ?? containerBaseLevel(out));
         last = re.lastIndex;
       }
     }
@@ -478,9 +487,12 @@ function mdxToMarkdown(content, ctx) {
   result = convertContainers(result, 0, stash);
 
   // 1d. <RemotePrompt url="..." />: the HTML loads this text in the browser; the .txt carries it (or at least the link).
-  result = result.replace(/<RemotePrompt\b[^>]*?\burl=["']([^"']+)["'][^>]*\/>/g, (_, url) => {
+  //     txt="link": the .txt carries only the link (the HTML page has the copy button and the text).
+  result = result.replace(/<RemotePrompt\b([^>]*?)\/>/g, (whole, attrs) => {
+    const url = (attrs.match(/\burl=["']([^"']+)["']/) || [])[1];
+    if (!url) return whole;
     const text = ctx.prompts && ctx.prompts.get(url);
-    if (!text) return `\n${ctx.text.promptIntro}: ${url}\n`;
+    if (!text || /\btxt=["']link["']/.test(attrs)) return `\n${ctx.text.promptIntro}: ${url}\n`;
     const run = Math.max(2, ...(text.match(/`+/g) || []).map((r) => r.length)) + 1;
     const fence = '`'.repeat(run);
     const token = STASH(`${fence}text\n${text.trim()}\n${fence}`);
@@ -990,8 +1002,11 @@ async function main() {
   // Remote prompts: collect the URLs from all sources, fetch each once.
   const promptUrls = new Set();
   for (const file of files) {
-    const src = await fs.readFile(file, 'utf-8');
-    for (const m of src.matchAll(/<RemotePrompt\b[^>]*?\burl=["']([^"']+)["']/g)) promptUrls.add(m[1]);
+    const src = (await fs.readFile(file, 'utf-8'));
+    for (const m of src.matchAll(/<RemotePrompt\b([^>]*?)\/>/g)) {
+      const url = (m[1].match(/\burl=["']([^"']+)["']/) || [])[1];
+      if (url && !/\btxt=["']link["']/.test(m[1])) promptUrls.add(url);
+    }
   }
 
   const ctx = {
@@ -1107,7 +1122,7 @@ async function main() {
   }
 
   // Same text everywhere; the per-page files also get the pointer to the index (llms.txt itself is the index).
-  const mcpTxtUrl = `${siteUrl}${cfg.urlPrefix}/mcp.txt`;
+  const mcpTxtUrl = `${siteUrl}${cfg.urlPrefix}/mcp/getting-started.txt`;
   const agentBlock = buildAgentInstructions(siteUrl, mcpTxtUrl, false);
   const agentBlockPage = buildAgentInstructions(siteUrl, mcpTxtUrl, true);
 
@@ -1136,7 +1151,7 @@ async function main() {
       `> ${TAGLINE}`,
       '',
       `Documentation site: ${siteUrl}/`,
-      `Full text dump: ${siteUrl}/llms-full.txt`,
+      `Full text dump: ${siteUrl}/llms-full.txt (large, about 1 MB: prefer the per-page .txt files linked below)`,
       '',
       ...agentBlock,
       '',
@@ -1214,7 +1229,8 @@ async function main() {
       '',
       ...agentBlockPage,
       '',
-      p.content,
+      // The file already starts with the title: drop the same H1 from the body.
+      p.content.startsWith(`# ${p.title}\n`) ? p.content.slice(p.title.length + 3).replace(/^\n+/, '') : p.content,
       '',
     ].join('\n');
     await fs.writeFile(filePath, pageContent, 'utf-8');

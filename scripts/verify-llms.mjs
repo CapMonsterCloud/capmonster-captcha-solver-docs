@@ -87,7 +87,7 @@ const STALE_TASK_TYPES_RE = /\b(?:NoCaptchaTask(?:Proxyless)?|reCAPTCHAV2Task)\b
 // What the Agent Instructions block must say (the text lives in generate-llms.mjs, one place).
 const BLOCK_MAX_LINES = 8;
 const BLOCK_MUST_CONTAIN = [
-  'CAPMONSTER_API_KEY', UA_SOURCE_URL, `${SITE_URL}${cfg.urlPrefix}/mcp.txt`,
+  'CAPMONSTER_API_KEY', UA_SOURCE_URL, `${SITE_URL}${cfg.urlPrefix}/mcp/getting-started.txt`,
   'npx -y capmonster-mcp setup', 'https://api.capmonster.cloud/openapi.json',
   // official SDK package names (keep in sync with docs/getting-start.mdx)
   'capmonstercloudclient', '@zennolab_com/capmonstercloud-client', 'Zennolab.CapMonsterCloud.Client',
@@ -175,15 +175,18 @@ async function docsWithoutLlmsDescription(rootDir) {
 async function countRemotePrompts(rootDir) {
   const files = await walk(rootDir, (f) => /\.(md|mdx)$/i.test(f));
   let n = 0;
+  let linkOnly = 0;
   for (const f of files) {
     const rel = path.relative(rootDir, f).replace(/\\/g, '/');
     if (/(^|\/)_/.test(rel) || EXCLUDE_PAGES.has(rel.replace(/\.(md|mdx)$/i, ''))) continue;
     const raw = (await fs.readFile(f, 'utf-8')).replace(/^\uFEFF/, '');
     if (/^---\r?\n[\s\S]*?^draft:\s*true\s*$[\s\S]*?\r?\n---/m.test(raw)) continue;
     const text = raw.replace(/```[\s\S]*?```/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/<!--[\s\S]*?-->/g, '');
-    n += (text.match(/<RemotePrompt\b/g) || []).length;
+    const tags = text.match(/<RemotePrompt\b[^>]*?\/>/g) || [];
+    n += tags.length;
+    linkOnly += tags.filter((t) => /\btxt=["']link["']/.test(t)).length; // printed as a link only, on purpose
   }
-  return n;
+  return { total: n, linkOnly };
 }
 
 async function countSourceDocs(rootDir) {
@@ -392,7 +395,7 @@ async function main() {
   }
 
   // 7. the block's MCP link resolves, and the block never reaches the HTML pages for people
-  if (!(await exists(path.join(buildDir, cfg.urlPrefix.replace(/^\//, ''), 'mcp.txt')))) fail('Agent Instructions link to mcp.txt but that file is not in the build');
+  if (!(await exists(path.join(buildDir, cfg.urlPrefix.replace(/^\//, ''), 'mcp', 'getting-started.txt')))) fail('Agent Instructions link to mcp/getting-started.txt but that file is not in the build');
   const htmlFiles = await walk(buildDir, (f) => f.endsWith('.html'));
   for (const f of htmlFiles) {
     if ((await fs.readFile(f, 'utf-8')).includes(AGENT_BLOCK)) fail(`${path.relative(buildDir, f)}: HTML contains the Agent Instructions block (agents only)`);
@@ -404,9 +407,11 @@ async function main() {
     fail(`page count mismatch: ${srcCount} publishable source docs vs ${txtFiles.length} per-page .txt files`);
 
   // 4b. every <RemotePrompt/> in the sources reaches the .txt (text, or at least the link); the HTML loads them in the browser
-  const srcPrompts = await countRemotePrompts(path.resolve(cfg.docsDir));
+  const { total: srcPrompts, linkOnly: srcPromptLinks } = await countRemotePrompts(path.resolve(cfg.docsDir));
+  const srcPromptsInline = srcPrompts - srcPromptLinks;
   if (promptsFound < srcPrompts) fail(`${srcPrompts} <RemotePrompt/> in the sources but only ${promptsFound} in the .txt files (a prompt tab would be empty)`);
-  else if (promptsInlined < srcPrompts) warn(`${srcPrompts - promptsInlined} of ${srcPrompts} prompt(s) are only a link in the .txt (the raw GitHub file was unavailable during the build)`);
+  else if (promptsInlined < srcPromptsInline) warn(`${srcPromptsInline - promptsInlined} of ${srcPromptsInline} prompt(s) are only a link in the .txt (the raw GitHub file was unavailable during the build)`);
+  else if (promptsInlined > srcPromptsInline) fail(`${promptsInlined - srcPromptsInline} prompt(s) are printed in full in the .txt although the source says txt="link"`);
 
   // 8b. structure report
   for (const [list, what] of [[emptyHeadings, 'heading(s) with nothing under them'], [danglingColons, 'line(s) ending with ":" that nothing follows']]) {
@@ -428,7 +433,7 @@ async function main() {
   // --- report
   console.log(
     `Checked ${txtFiles.length} per-page .txt files, ${linked} llms.txt links, ${bodyLinks} in-body links, ` +
-    `${srcCount} source docs, ${nestedIndexes.length} nested index(es), ${pagesWithPrice} pages with prices, ${promptsInlined}/${srcPrompts} prompts inlined, ${pagesWithSpec} pages with a schema link`
+    `${srcCount} source docs, ${nestedIndexes.length} nested index(es), ${pagesWithPrice} pages with prices, ${promptsInlined}/${srcPromptsInline} prompts inlined (${srcPromptLinks} link-only), ${pagesWithSpec} pages with a schema link`
   );
   for (const w of warnings) console.warn(`WARN: ${w}`);
   if (problems.length) {
