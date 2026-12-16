@@ -19,7 +19,7 @@ WHAT TO DO AFTER THAT
 3. Use the official SDK of my language (names below). Plain HTTP requests only if there is no SDK for my stack, and tell me why.
 4. Write the integration into the existing code: create the task, wait for the result, handle errors (a temporary failure that is worth one retry, a wrong key, an empty balance, bad parameters), use the solution. The key is read from CAPMONSTER_API_KEY, never written in code and never put into a frontend.
 5. Use one current User-Agent for the whole flow: get it from https://capmonster.cloud/api/useragent/actual, load the page with it and send the token with it; pass it as `userAgent` in the task if the type accepts it. If I use my own browser, use its User-Agent.
-6. Do not run a real task (it costs money) and do not open any site without asking me first. Work only with sites I am allowed to automate. Test the code only after I agree.
+6. Do not run a real task (it costs money) and do not open any site without asking me first. Test the code only after I agree.
 
 SDKs
 Python `capmonstercloudclient` (PyPI); Node.js `@zennolab_com/capmonstercloud-client` (npm); C# `Zennolab.CapMonsterCloud.Client` (NuGet); Go `github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2`; PHP `capmonstercloud/capmonster-client` (Packagist); Rust `capmonstercloud-client` (crates.io).

@@ -51,6 +51,7 @@ export default function RemotePrompt({
   title,
   description,
   note,
+  aside,
   copyLabel,
   copiedLabel,
   loadingLabel,
@@ -187,6 +188,8 @@ export default function RemotePrompt({
                 {expanded ? labels.hide : labels.show}
                 <Chevron open={expanded} />
               </button>
+
+              {aside && <span className={styles.cardAside}>{aside}</span>}
             </div>
 
             <span className={styles.srOnly} role="status">

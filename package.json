@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "docusaurus start --host 0.0.0.0",
+    "start": "node scripts/generate-type-prompts.mjs && docusaurus start --host 0.0.0.0",
     "generate-llms": "node scripts/generate-llms.mjs",
+    "generate-type-prompts": "node scripts/generate-type-prompts.mjs",
     "verify-llms": "node scripts/verify-llms.mjs",
-    "build": "node scripts/generate-llms.mjs && docusaurus build",
+    "build": "node scripts/generate-type-prompts.mjs && node scripts/generate-llms.mjs && docusaurus build",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

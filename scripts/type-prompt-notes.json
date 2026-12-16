@@ -1,0 +1,11 @@
+{
+  "turnstile-task": [
+    "Do not confuse it with Cloudflare Challenge: the page has a section on telling the two apart. Check it before you pick the task type."
+  ],
+  "no-captcha-task": [
+    "reCAPTCHA v2 Enterprise has its own page and task type. Check which of the two the site uses before you pick the task type."
+  ],
+  "recaptcha-v2-enterprise-task": [
+    "This is reCAPTCHA v2 Enterprise. Regular reCAPTCHA v2 has its own page and task type. Check which of the two the site uses."
+  ]
+}
