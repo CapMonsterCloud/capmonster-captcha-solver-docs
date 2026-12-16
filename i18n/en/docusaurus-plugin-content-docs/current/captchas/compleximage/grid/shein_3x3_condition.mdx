@@ -1,0 +1,212 @@
+---
+sidebar_label: shein_3x3_condition
+title: 'Recognition and solving shein_3x3_condition | API'
+description: 'Use the ComplexImageTask method for automatic recognition and solving shein_3x3_condition (3x3 condition: selecting images based on a text condition) via the CapMonster Cloud API.'
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '@site/src/theme/ArticleHead';
+import McpNotice from '@site/src/components/McpNotice';
+
+<ArticleHead slug="captchas/compleximage/shein_3x3_condition" />
+
+# shein_3x3_condition
+
+![](../images/ComplexImageTask-Recognition/shein_3x3_condition.png)
+
+
+<PriceBlockWrap>
+  <PriceBlock title="shein_3x3_condition" captchaId="complex-rec_oocl_rotate_new" />
+</PriceBlockWrap>
+
+<McpNotice />
+
+:::warning **Attention!**
+Using proxy servers is not required for this task.
+:::
+<br />
+
+The Shein 3x3 condition task is a 3x3 grid with a text condition. The task name in the API is `shein_3x3_text` (the `Task` field inside `metadata`).
+
+The request must contain nine grid cell images in Base64 format. The `TaskArgument` value must also be passed inside `metadata` - the task text (the selection condition). The response contains the cell numbers that match the condition.
+
+The images must be provided in the following order (left to right, top to bottom):
+
+![](../images/ComplexImageTask-Recognition/shein_3x3_condition_order.png)
+
+## Request parameters
+
+<br />
+<span style={{ fontSize: "15px", fontWeight: 700 }}>
+> IMPORTANT: obtain the base64 images directly before creating the task to avoid errors during solving (see section [How to get base64](#how-to-get-base64)).
+</span>
+<br />
+
+<div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **ComplexImageTask**
+
+    ---
+
+    <ParamItem title="class" required type="string" />
+    **recognition**
+
+    ---
+
+    <ParamItem title="imagesBase64" required type="array" />
+    An array of Base64-encoded images (without the `data:image/png;base64,` prefix): nine grid cells in display order.
+
+    ---
+
+    <ParamItem title="Task (inside metadata)" required type="string" />
+    Task name: `shein_3x3_text`
+
+    ---
+
+    <ParamItem title="TaskArgument (inside metadata)" required type="string" />
+    The task text (the selection condition), for example: `Select all images containing apples`.
+
+</div>
+
+## Create task method
+
+<div className="method-panel">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/createTask
+		```
+	</MethodItem>
+	<MethodDescription>
+      **Request example**
+            ```json
+
+      {
+
+        "clientKey": "API_KEY",
+
+        "task": {
+
+          "type": "ComplexImageTask",
+
+          "class": "recognition",
+
+          "imagesBase64": [
+
+            "image_1_Base64",
+
+            "image_2_Base64",
+
+            "image_3_Base64",
+
+            "image_4_Base64",
+
+            "image_5_Base64",
+
+            "image_6_Base64",
+
+            "image_7_Base64",
+
+            "image_8_Base64",
+
+            "image_9_Base64"
+
+          ],
+
+          "metadata": {
+
+            "Task": "shein_3x3_text",
+
+            "TaskArgument": "Select all images containing apples"
+
+          }
+
+        }
+
+      }
+
+      ```
+      For this example: `"TaskArgument": "Select all images containing apples"`
+
+    	**Response example**
+    	    	```json
+
+    	{
+
+    	  "errorId":0,
+
+    	  "taskId":407533072
+
+    	}
+
+    	```
+    </MethodDescription>
+
+</div>
+
+## Get task result method
+
+<div className="method-panel-full">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/getTaskResult
+		```
+	</MethodItem>
+	<MethodDescription>
+		**Request example**
+				```json
+
+		{
+
+		  "clientKey":"API_KEY",
+
+		  "taskId": 407533072
+
+		}
+
+		```
+      **Response example**<br/>
+      `"answer":[4,5,7]`, where the values are the cell numbers (from 1 to 9) matching the condition; cell order corresponds to the order of images in `imagesBase64` (left to right, top to bottom).
+            ```json
+
+      {
+
+        "errorId":0,
+
+        "cost":0.0003,
+
+        "status":"ready",
+
+        "errorCode":null,
+
+        "errorDescription":null,
+
+        "solution":
+
+        {
+
+          "answer":[4,5,7],
+
+          "metadata":{"AnswerType":"NumericArray"}
+
+        }
+
+      }
+
+      ```
+	</MethodDescription>
+</div>
+
+## How to get Base64
+
+Images on pages can be represented either as a URL or already encoded in Base64 format. To find the required value, right-click the captcha image, select **Inspect**, and carefully examine the **Elements** section or network requests - there you can find either the image URL or the encoded content.
+
+1. Open your website where the captcha is displayed in the browser.
+2. Right-click the captcha element and select **Inspect**.
+
+![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
