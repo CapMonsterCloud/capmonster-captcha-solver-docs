@@ -110,7 +110,9 @@ import McpNotice from '@site/src/components/McpNotice';
 在某些网站上，UserAgent 必须与解决验证码时使用的 UserAgent 一致。因此，如果 CapMonster Cloud 与令牌一起返回 UserAgent，则在提交表单或在目标页面确认解决结果时，**务必**使用该 UserAgent。
 :::
 
-使用 [getTaskResult](../api/methods/get-task-result.mdx) 方法获取 ReCaptcha3 的解决结果。根据系统负载，您将在 10 秒到 30 秒内收到响应。
+使用 [getTaskResult](../api/methods/get-task-result.mdx) 方法获取 ReCaptcha3 的解决结果。
+
+<p className="doc-timeout">推荐超时时间：180 秒。</p>
 
 <div className="method-panel-full">
 	<MethodItem>

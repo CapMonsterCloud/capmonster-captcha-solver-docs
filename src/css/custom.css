@@ -939,3 +939,13 @@ a[class*='cardContainer'] {
   color: var(--ifm-font-color-base);
   background: rgba(255, 255, 255, 0.1);
 }
+
+/* Recommended timeout line under the getTaskResult description on captcha type pages: quiet, small. */
+p.doc-timeout {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.875rem;
+}
+
+p + p.doc-timeout {
+  margin-top: -0.5rem;
+}

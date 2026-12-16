@@ -117,7 +117,9 @@ Ao criar uma tarefa, é recomendável fornecer dois parâmetros: `pageAction` e 
 Em alguns sites, é importante que o UserAgent corresponda ao usado ao resolver o captcha. Portanto, se o CapMonster Cloud retornar um UserAgent junto com o token, **sempre** aplique-o ao enviar o formulário ou confirmar a solução na página de destino.
 :::
 
-Use o método [getTaskResult](../api/methods/get-task-result.mdx) para solicitar a resposta do ReCaptcha3. Você receberá a resposta dentro de um período de 10 a 30 segundos, dependendo da carga de trabalho do serviço.
+Use o método [getTaskResult](../api/methods/get-task-result.mdx) para solicitar a resposta do ReCaptcha3.
+
+<p className="doc-timeout">Tempo limite recomendado: 180 s.</p>
 
 <div className="method-panel-full">
     <MethodItem>

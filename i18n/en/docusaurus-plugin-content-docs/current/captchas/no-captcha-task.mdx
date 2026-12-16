@@ -200,7 +200,9 @@ You can get the latest value at: [https://capmonster.cloud/api/useragent/actual]
 On some websites, it is important that the UserAgent matches the one used when solving the captcha. Therefore, if CapMonster Cloud returns a UserAgent along with the token, **always** apply it when submitting the form or confirming the solution on the target page.
 :::
 
-Use the [getTaskResult](../api/methods/get-task-result.mdx) method to request answer for ReCaptcha2. You will get response within 100 ms depending on service workload.
+Use the [getTaskResult](../api/methods/get-task-result.mdx) method to request answer for ReCaptcha2.
+
+<p className="doc-timeout">Recommended timeout: 180 s.</p>
 
 <div className="method-panel-full">
 	<MethodItem>
