@@ -489,15 +489,25 @@ function mdxToMarkdown(content, ctx) {
   // 1d. <RemotePrompt url="..." />: the HTML loads this text in the browser; the .txt carries it (or at least the link).
   //     txt="link": the .txt carries only the link (the HTML page has the copy button and the text).
   result = result.replace(/<RemotePrompt\b([^>]*?)\/>/g, (whole, attrs) => {
-    const url = (attrs.match(/\burl=["']([^"']+)["']/) || [])[1];
-    if (!url) return whole;
-    const text = ctx.prompts && ctx.prompts.get(url);
-    if (!text || /\btxt=["']link["']/.test(attrs)) return `\n${ctx.text.promptIntro}: ${url}\n`;
+    const rawUrl = (attrs.match(/\burl=["']([^"']+)["']/) || [])[1];
+    if (!rawUrl) return whole;
+    // a prompt served by this site is written as /path in the page; the .txt needs the full address
+    const url = rawUrl.startsWith('/') ? `${ctx.siteUrl}${rawUrl}` : rawUrl;
+    const text = ctx.prompts && ctx.prompts.get(rawUrl);
+    // variant="card": the visible title/description/note are props; the buttons are UI and stay out of the .txt
+    const prop = (name) => {
+      const m = attrs.match(new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`));
+      return m ? (m[1] ?? m[2]).trim() : '';
+    };
+    const card = /\bvariant=["']card["']/.test(attrs);
+    const before = card && prop('title') ? `\n## ${prop('title')}\n\n${prop('description') ? `${prop('description')}\n` : ''}` : '';
+    const after = card && prop('note') ? `\n${prop('note')}\n` : '';
+    if (!text || /\btxt=["']link["']/.test(attrs)) return `${before}\n${ctx.text.promptIntro}: ${url}\n${after}`;
     const run = Math.max(2, ...(text.match(/`+/g) || []).map((r) => r.length)) + 1;
     const fence = '`'.repeat(run);
     const token = STASH(`${fence}text\n${text.trim()}\n${fence}`);
     fences.add(Number(token.match(/\d+/)[0]));
-    return `\n${ctx.text.promptIntro} (${url}):\n\n${token}\n`;
+    return `${before}\n${ctx.text.promptIntro} (${url}):\n\n${token}\n${after}`;
   });
 
   // 2. <ParamItem title="X" required type="Y" /> -> **X** (Y, required):
@@ -640,6 +650,8 @@ function mdxToMarkdown(content, ctx) {
   // 11. Strip trailing whitespace (indented JSX children leave whitespace-only
   //     lines behind), then collapse excess blank lines.
   result = result.replace(/[^\S\n]+$/gm, '');
+  // Explicit heading ids ({#anchor}) are for the HTML page only.
+  result = result.replace(/^(#{1,6} .*?)[ \t]*\{#[^}\n]+\}$/gm, '$1');
   result = result.replace(/\n{3,}/g, '\n\n');
 
   // --- Restore stashed code blocks ----------------------------------
@@ -1016,6 +1028,7 @@ async function main() {
     specSchemas: values['no-spec'] ? null : await fetchSpecSchemas(),
     // page URL on purpose: fixDocLinks() rewrites it to the .txt URL like any other doc link
     mcpUrl: `${siteUrl}${cfg.urlPrefix}/mcp/`,
+    siteUrl,
   };
 
   const pages = [];

@@ -7,47 +7,73 @@ title: Начало работы
 # slug: /
 ---
 
+import RemotePrompt from '@site/src/components/RemotePrompt';
 import { ArticleHead } from '../src/theme/ArticleHead';
 
 <ArticleHead slug="getting-start" />
 
 # Начало работы
 
-Раздел содержит инструкции по началу работы с сервисом, а также описывает основные методы отправки капч и их распознавания.
+Здесь всё, что нужно для старта: аккаунт, API-ключ, баланс и способы интеграции.
+
+<RemotePrompt
+  id="ai-agent"
+  variant="card"
+  url="/prompts/integrate-capmonster.md"
+  txt="link"
+  title="Начните с AI-агента"
+  description="Вставьте prompt в Claude Code, Codex, Cursor или другого AI-агента: он узнает, что такое CapMonster Cloud, определит стек проекта, выберет SDK и встроит решение капчи в код."
+  note="Шаги 1 и 2 вы выполняете сами в личном кабинете: агент не сможет зарегистрироваться и пополнить баланс. Храните API-ключ в переменной окружения `CAPMONSTER_API_KEY` и не вставляйте его в код или в чат с агентом."
+/>
 
 ## Шаг 1. Создайте аккаунт
 
 Прежде чем перейти к решению капч, зарегистрируйтесь в [CapMonster Cloud](https://capmonster.cloud/ru/) удобным для вас способом. Затем перейдите в [Личный кабинет](https://dash.capmonster.cloud), где вы найдёте всю необходимую информацию — текущий баланс, API-ключ и статистику по успешно решённым и нерешённым задачам.
 
-:::tip Тестовый баланс
-После регистрации вы можете получить **$0.1 (10 центов) на баланс для тестирования сервиса** по запросу в техническую поддержку. Подробнее об этом и других доступных программах поощрения см. в разделе [Бонусы и программа лояльности](./bonuses.mdx).
-:::
-
----
+<div className="doc-figure">
 
 ![](./images/dashboard.png)
 
+</div>
+
 ## Шаг 2. Пополните баланс
 
-Сервис поддерживает несколько способов пополнения.
+Сервис поддерживает несколько способов пополнения. В кабинете нажмите **Пополнить баланс**: доступны USDT TRC20, Pix, Boleto, банковские карты (Visa, MasterCard, МИР), Bitcoin и другие криптовалюты, Unionpay. Актуальные цены — на странице [Цены](https://capmonster.cloud/ru/prices/).
 
-:::tip Программа лояльности
-Для постоянных пользователей действует программа лояльности: в зависимости от расходов за последние 30 дней при пополнении баланса может автоматически применяться **дополнительный процент до 15%**. Подробнее об условиях см. в разделе [Бонусы и программа лояльности](./bonuses.mdx).
-:::
-
----
+<div className="doc-figure doc-figure--narrow">
 
 ![](./images/payment.png)
 
-Теперь вы можете автоматизировать работу с CAPTCHA через [API](../category/api/) или с помощью [расширения](../../docs/extension). 
+</div>
 
-:::tip CapMonster Cloud MCP
-С помощью **CapMonster Cloud MCP** можно работать с CAPTCHA в AI-агентах и MCP-совместимых приложениях.
-
-[Подробнее о работе с MCP](/docs/mcp/)
+:::tip Бонусы
+Новым пользователям по запросу в поддержку доступно $0.1 на тестовый баланс, а постоянным — дополнительный процент до 15% при пополнении (в зависимости от расходов за последние 30 дней). Подробнее: [Бонусы и программа лояльности](./bonuses.mdx).
 :::
 
-## Методы отправки и получения результата
+## Шаг 3. Выберите способ интеграции
+
+- **Через AI-агента.** [Скопируйте prompt](#ai-agent) в начале страницы.
+- **Через SDK или API.** Используйте [официальный SDK](#примеры-кода) или отправляйте запросы в [API](../category/api/) сами: цикл запросов описан [ниже](#api).
+- **Через расширение.** См. [расширение](../../docs/extension).
+
+## Официальные SDK {#примеры-кода}
+
+Для вашего удобства мы создали готовые библиотеки для быстрой интеграции API CapMonster Cloud в свой код. Распознавайте различные виды капч по самым низким ценам на рынке!
+
+<div className="doc-sdk-table">
+
+|Язык|Ссылка на репозиторий|Пакет|
+| :- | :- | :- |
+|C#|[Nuget](https://www.nuget.org/packages/Zennolab.CapMonsterCloud.Client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver) |`Zennolab.CapMonsterCloud.Client`|
+|Python|[PyPI](https://pypi.org/project/capmonstercloudclient/)<br />[Github](https://github.com/CapMonsterCloud/capmonster-python-captcha-solver)|`capmonstercloudclient`|
+|JS|[Npm](https://www.npmjs.com/package/@zennolab_com/capmonstercloud-client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-nodejs-captcha-solver)|`@zennolab_com/capmonstercloud-client`|
+|Go|[Pkg.go.dev](https://pkg.go.dev/github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2)<br />[Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver)|`github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2`|
+|PHP|[Packagist](https://packagist.org/packages/capmonstercloud/capmonster-client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver)|`capmonstercloud/capmonster-client`|
+|Rust|[Crates.io](https://crates.io/crates/capmonstercloud-client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver)|`capmonstercloud-client`|
+
+</div>
+
+## Методы отправки и получения результата {#api}
 
 :::info Адрес метода
 ```http
@@ -59,138 +85,55 @@ https://api.capmonster.cloud
 
 Для пользователей из России также доступен альтернативный домен API:
 
+<div className="doc-plain-code">
+
 ```http
 https://ru.api.capmonster.cloud
 ```
 
+</div>
+
 Альтернативный домен снижает риск сетевых ошибок и блокировок. Остальные параметры и логика работы API не меняются.
 
-**Чтобы решить капчу, вам нужно:**
+Чтобы решить капчу, вам нужно:
 
 1. Создать задачу капчи методом [createTask](api/methods/create-task.mdx).
-2. Подождать некоторое время. В зависимости от загрузки системы ответ приходит в диапазоне от **300** мс до **6** с.  
+2. Подождать некоторое время. В зависимости от загрузки системы ответ приходит в диапазоне от 300 мс до 6 с.
 3. Запросить решение капчи методом [getTaskResult](api/methods/get-task-result.mdx). Если капча ещё не решена, вернуться к пункту 2.
 
-Дополнительный метод:
-
-- [Получить](api/methods/get-balance.mdx) актуальный баланс аккаунта.
-
-### Примеры кода
-
-Для вашего удобства мы создали готовые библиотеки для быстрой интеграции API CapMonster Cloud в свой код. Распознавайте различные виды капч по самым низким ценам на рынке!
-
-|**Язык**|**Ссылка на репозиторий**|
-| :- | :- | 
-|C#|- [Nuget](https://www.nuget.org/packages/Zennolab.CapMonsterCloud.Client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver) |
-|Python|- [PyPI](https://pypi.org/project/capmonstercloudclient/)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-python-captcha-solver)|
-|JS|- [Npm](https://www.npmjs.com/package/@zennolab_com/capmonstercloud-client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-nodejs-captcha-solver)|
-|Go|- [Pkg.go.dev](https://pkg.go.dev/github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver)|
-|PHP|- [Packagist](https://packagist.org/packages/capmonstercloud/capmonster-client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver)|
-|Rust|- [Crates.io](https://crates.io/crates/capmonstercloud-client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver)|
+Дополнительно можно [получить](api/methods/get-balance.mdx) актуальный баланс аккаунта.
 
 ## Методы распознавания капчи
 
-### 1. Через токен
+Капчу можно пройти двумя способами: через токен или через клики. Некоторые типы, например reCAPTCHA v2, решаются и тем, и другим.
 
-Это базовый способ распознавания капчи, при котором необходимо:
+### Через токен {#1-через-токен}
 
-- вручную найти параметры на странице, такие как:  
-  - `sitekey` (или `websiteKey`) — уникальный идентификатор капчи;  
-  - `websiteURL` — адрес страницы, где отображается капча;  
-- проанализировать JavaScript-код и сетевые запросы для получения этих данных;  
-- отправить задачу на CapMonster Cloud с нужными параметрами;  
-- получить в ответ **токен** — уникальный код, подтверждающий решение капчи;  
-- выполнить **autosubmit** — отправить токен на сайт для подтверждения прохождения капчи.
+CapMonster Cloud решает капчу за вас, а результат вы передаёте сайту:
 
-> Подходит для разработчиков, готовых вручную разбирать код и строить логику отправки решения.
+1. Найдите на странице параметры капчи. Обычно это `websiteURL` (адрес страницы) и `websiteKey` (идентификатор капчи, в коде сайта часто `sitekey`).
+2. Создайте задачу с этими параметрами и получите в результате токен или cookie.
+3. Передайте их сайту. Токен — туда же, куда его кладёт сама капча: в поле формы или callback-функцию. Cookie установите в браузере или HTTP-сессии.
 
----
+Подробнее о параметрах, ответе и передаче результата — на странице конкретного [типа капчи](../captchas/).
 
-### 2. Через клики
+Этот способ подходит, если вы готовы разобраться в коде и сетевых запросах страницы.
 
-Метод, имитирующий действия пользователя (движение мыши, клики, выбор изображений). Используется через браузерное расширение и API. С помощью этого метода можно решать reCAPTCHA и сложные визуальные капчи с изображениями.
+### Через клики {#2-через-клики}
 
-Этот метод полезен, если:
+Решение повторяет действия пользователя: выбирает нужные картинки и нажимает на них. Так проходят reCAPTCHA и другие капчи с изображениями:
 
-- сайт использует нестандартную реализацию капчи;  
-- параметры шифруются или динамически подставляются;  
-- submit-функция спрятана глубоко в скриптах.
+- [расширение](../../docs/extension) для браузера делает это само;
+- API возвращает, на что нажать, а клики выполняет ваш код.
 
----
+Выбирайте этот способ, если:
 
-Также есть отличная возможность применять метод кликов в [ZennoPoster](https://zennolab.com/ru/products/zennoposter/). Для этого достаточно установить наше расширение CapMonster Cloud (см. раздел [Инструкция по установке расширения CapMonster Cloud в браузер ProjectMaker](extension/install-instruction.mdx)) в проект с движком Chromium, ввести API-ключ и использовать расширение при работе с проектом аналогично тому, как это обычно происходит в системном браузере Chrome.
+- сайт использует нестандартную реализацию капчи;
+- параметры капчи шифруются или подставляются динамически;
+- функция отправки спрятана глубоко в скриптах.
+
+Клики работают и в [ZennoPoster](https://zennolab.com/ru/products/zennoposter/): [установите расширение](extension/install-instruction.mdx) в проект с движком Chromium и укажите API-ключ. Как передать токен из ZennoPoster, показано в [примерах](external-services/zennoposter.mdx).
 
 :::tip Бонус для пользователей ZennoLab
-Если вы уже пользуетесь другими продуктами ZennoLab и ранее совершали покупки или оформляли подписки, для вашего аккаунта может быть доступно **$5 на баланс CapMonster Cloud**. Подробнее об условиях см. в разделе [Бонусы и программа лояльности](./bonuses.mdx).
+Если вы уже пользуетесь другими продуктами ZennoLab и ранее совершали покупки или оформляли подписки, для вашего аккаунта может быть доступно $5 на баланс CapMonster Cloud. Подробнее об условиях см. в разделе [Бонусы и программа лояльности](./bonuses.mdx).
 :::
-
-## Примеры сабмита токенов в ZennoPoster
-
-Существует несколько способов передачи токена капчи в ZennoPoster: например, через готовые **экшены ProjectMaker** или с помощью **HTTP-запросов**. 
-
-### Через экшены ProjectMaker
-
-1. Интегрируйте CapMonster Cloud в ProjectMaker (**Настройки** → **Каптчи** → Выберите модуль `CapMonster Cloud`, введите свой API-ключ);
-
-2. Добавьте действия **Очистить куки** → **Переход на страницу** (например, для reCaptcha v.2 — [https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high](https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high)) → **Распознать ReCaptcha**;
-
-3. В свойствах действия **Распознать ReCaptcha** выберите модуль `CapMonsterCloud.dll`, укажите тип капчи (reCAPTCHA v.2) и способ разгадывания (**Во вкладке** или **Через sitekey**):
-
-![](./images/getting-started-1.png)
-
-4. При выборе способа **Через sitekey** укажите данные капчи (`sitekey`) и URL (адрес страницы, на которой нужно решить капчу):
-
-> *Как найти параметры для reCAPTCHA v.2 вы можете узнать [здесь](./../captchas/no-captcha-task#как-найти-все-нужные-параметры-для-создания-задачи-на-решение).*
----
-![](./images/getting-started-2.png)
-
-**reCAPTCHA v.3**
-
-1. Добавьте действия **Очистить куки** → **Переход на страницу** (например, [https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta](https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta)) → **Распознать ReCaptcha**;
-
-2. В свойствах действия **Распознать ReCaptcha** выберите модуль CapMonsterCloud.dll, укажите тип капчи (reCAPTCHA v.3), способ (**Во вкладке** или **Через Sitekey**), а также укажите `Action` и `minScore`.
-
-> *Как найти параметры для reCAPTCHA v.3 вы можете узнать [здесь](./../captchas/recaptcha-v3-task#как-найти-все-нужные-параметры-для-создания-задачи-на-решение).*
----
-
-![](./images/getting-started-3.png)
-
-<!-- ### hCaptcha
-
-1. Добавьте в проект, где уже совершен переход на страницу с капчей, экшен “Распознать hCaptcha”;
-
-2. В свойствах действия “Распознать hCaptcha” выберите способ (Во вкладке или Через Sitekey). При выборе через Sitekey укажите sitekey и URL с капчей:
-
-![](./images/getting-started-4.png) -->
-
-### С помощью HTTP-запросов
-
-Для некоторых типов капч готовые экшены в ProjectMaker отсутствуют, поэтому необходимо использовать расширение или самостоятельно составлять запросы для решения капчи.
-
-1. Добавьте действие **Обработка переменных** (**Добавить действие** → **Данные** → **Обработка переменных**), выберите **Установить значение** и пропишите ваш API-ключ CapMonster Cloud:
-
-![](./images/getting-started-5.png)
-
-2. Добавьте действие **HTTP** → **POST-запрос** (при необходимости укажите данные прокси):
-
-![](./images/getting-started-6.png)
-
-3. Добавьте действие **Обработка JSON/XML** (**Добавить действие** → **Данные** → **Обработка JSON/XML**), выберите **Парсинг**, тип — JSON, и для текста разбора укажите **Установить значение из переменной**:
-
-![](./images/getting-started-7.png)
-
-4. Добавьте действие **Обработка переменных** и установите значение `{-Json.taskId-}`:
-
-![](./images/getting-started-8.png)
-
-5. Сформируйте новый POST-запрос для получения результата:
-
-![](./images/getting-started-9.png)
-
-6. Добавьте действие **Парсинг** в **Обработке JSON/XML**:
-
-![](./images/getting-started-10.png)
-
-7. Подставьте полученный токен в нужную форму капчи (изучив код страницы) с помощью действия **Установить значение**:
-
-![](./images/getting-started-11.png)

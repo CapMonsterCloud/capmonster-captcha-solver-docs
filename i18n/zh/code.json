@@ -443,6 +443,10 @@
     "message": "隐藏 prompt",
     "description": "RemotePrompt hide button"
   },
+  "remotePrompt.copyFailedLabel": {
+    "message": "无法复制。请显示 prompt 并手动复制。",
+    "description": "RemotePrompt clipboard failure"
+  },
   "remotePrompt.errorLabel": {
     "message": "无法加载 prompt。",
     "description": "RemotePrompt loading error"
