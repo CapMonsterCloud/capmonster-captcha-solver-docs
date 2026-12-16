@@ -453,7 +453,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -507,7 +507,7 @@ const {
   BasiliskRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveBasilisk() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -561,6 +561,7 @@ solveBasilisk().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
@@ -568,7 +569,7 @@ from capmonstercloudclient.requests import BasiliskCustomTaskRequest
 # Импортируйте ProxyInfo, если планируете использовать собственный прокси
 from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-API_KEY = "YOUR_API_KEY"  # Укажите ваш API-ключ CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_basilisk():
@@ -635,7 +636,7 @@ class Program
         // Укажите ваш API-ключ CapMonster Cloud
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -697,7 +698,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions};
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // Укажите ваш API-ключ CapMonster Cloud
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     let request = BasiliskCustomTaskRequest::new(
         "https://yourwebsite.com/page-with-basilisk",
@@ -728,6 +729,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -736,7 +738,7 @@ func main() {
 	ctx := context.Background()
 
 	// Укажите ваш API-ключ CapMonster Cloud
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// При необходимости можно проверить баланс
 	balance, err := client.GetBalance(ctx)
@@ -787,7 +789,7 @@ use CapMonsterCloud\ProxyType;
 use CapMonsterCloud\Requests\BasiliskCustomTaskRequest;
 
 // Укажите ваш API-ключ CapMonster Cloud
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // Базовый пример без прокси
 // CapMonster Cloud автоматически использует собственные прокси

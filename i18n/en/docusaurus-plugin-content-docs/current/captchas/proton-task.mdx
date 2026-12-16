@@ -201,13 +201,14 @@ The `pageAction` parameter depends on the action being performed on the website:
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import ProtonCustomTaskRequest
 from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-API_KEY = "YOUR_API_KEY"  # Specify your CapMonster Cloud API key
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_proton():
@@ -266,7 +267,7 @@ class Program
         // Specify your CapMonster Cloud API key
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -315,7 +316,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions, ProxyInfo, ProxyTy
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // Set your CapMonster Cloud API key
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     // a proxy is required for Proton Captcha
     let proxy = ProxyInfo::new(ProxyType::Http, "123.45.67.89", 8080)
@@ -353,6 +354,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -361,7 +363,7 @@ func main() {
 	ctx := context.Background()
 
 	// Specify your CapMonster Cloud API key
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// Proton Captcha can only be solved using your own proxy
 	proxy := &capmonster.Proxy{
@@ -417,7 +419,7 @@ use CapMonsterCloud\ProxyType;
 use CapMonsterCloud\Requests\ProtonCustomTaskRequest;
 
 // Specify your CapMonster Cloud API key
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // Proton Captcha can only be solved using your own proxy
 $proxy = new ProxyInfo(ProxyType::Http, '123.45.67.89', 8080, 'username', 'password');

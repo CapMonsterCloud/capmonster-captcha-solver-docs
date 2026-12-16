@@ -194,7 +194,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // Informe sua chave de API do CapMonster Cloud
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -230,7 +230,7 @@ const {
   ComplexImageTaskRecognitionRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // Informe sua chave de API do CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveBillsAudio() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -265,12 +265,13 @@ solveBillsAudio().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import RecognitionComplexImageTaskRequest
 
-API_KEY = "YOUR_API_KEY"  # Informe sua chave de API do CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_bills_audio():
@@ -319,7 +320,7 @@ class Program
 {
     static async Task Main(string[] args)
     {
-        const string API_KEY = "YOUR_API_KEY"; // Informe sua chave de API do CapMonster Cloud
+        string API_KEY = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY");
 
         var clientOptions = new ClientOptions
         {
@@ -378,7 +379,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions};
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // Informe sua chave de API do CapMonster Cloud
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     let metadata = RecognitionMetadata::new("bills_audio")
         .with_payload_type(PayloadType::Audio);
@@ -414,6 +415,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -422,7 +424,7 @@ func main() {
 	ctx := context.Background()
 
 	// Informe sua chave de API do CapMonster Cloud
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// Se necessário, você pode verificar o saldo
 	balance, err := client.GetBalance(ctx)
@@ -467,7 +469,7 @@ use CapMonsterCloud\ClientOptions;
 use CapMonsterCloud\Requests\RecognitionComplexImageTaskRequest;
 
 // Informe sua chave de API do CapMonster Cloud
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // Não é necessário usar proxy para RecognitionComplexImageTaskRequest
 $request = new RecognitionComplexImageTaskRequest(

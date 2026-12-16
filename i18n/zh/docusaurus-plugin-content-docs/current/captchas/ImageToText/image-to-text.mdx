@@ -366,7 +366,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // 请指定您的 CapMonster Cloud API 密钥
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -407,7 +407,7 @@ const {
   CapMonsterModules,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // 请指定您的 CapMonster Cloud API 密钥
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveImageToText() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -445,6 +445,7 @@ solveImageToText().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 import base64
 
@@ -453,7 +454,7 @@ from capmonstercloudclient.requests import ImageToTextRequest
 # 如果需要特定模块，请导入 TextModules
 from capmonstercloudclient.requests.enums import TextModules
 
-API_KEY = "YOUR_API_KEY"  # 请指定您的 CapMonster Cloud API 密钥
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_image_to_text():
@@ -506,7 +507,7 @@ class Program
         // 请指定您的 CapMonster Cloud API 密钥
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -553,7 +554,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions};
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // 请填写您的 CapMonster Cloud API 密钥
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     // 请填写验证码图片文件的路径
     let image_bytes = std::fs::read("image.png").expect("无法读取图片");
@@ -590,6 +591,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -598,7 +600,7 @@ func main() {
 	ctx := context.Background()
 
 	// 指定您的 CapMonster Cloud API 密钥
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// ImageToTextRequest 不需要代理
 	// 请填写验证码图片文件的路径
@@ -652,7 +654,7 @@ use CapMonsterCloud\Requests\ImageToTextRequest;
 use CapMonsterCloud\Requests\TextModule;
 
 // 请指定您的 CapMonster Cloud API 密钥
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // ImageToTextRequest 不需要代理
 $request = new ImageToTextRequest(

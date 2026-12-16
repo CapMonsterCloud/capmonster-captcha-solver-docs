@@ -287,7 +287,7 @@ console.log("surl:", decodeURIComponent(p.surl));
 
 const { chromium } = require("playwright");
 
-const apiKey = "YOUR_API_KEY"; // CapMonster Cloud API 密钥
+const apiKey = process.env.CAPMONSTER_API_KEY;
 const websiteURL = "https://www.example.com/"; // 包含 FunCaptcha 的页面
 
 // 浏览器和 CapMonster Cloud 任务请使用同一个代理
@@ -442,13 +442,14 @@ async function getTaskResult(taskId) {
 # pip install playwright
 # playwright install
 
+import os
 import asyncio
 import json
 import time
 import requests
 from playwright.async_api import async_playwright
 
-API_KEY = "YOUR_API_KEY"  # CapMonster Cloud API 密钥
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 WEBSITE_URL = "https://www.example.com/"  # 包含 FunCaptcha 的页面
 
 # 浏览器和 CapMonster Cloud 任务请使用同一个代理
@@ -601,6 +602,7 @@ asyncio.run(main())
 ```csharp
 // dotnet add package Microsoft.Playwright
 
+using System;
 using Microsoft.Playwright;
 using System.Text;
 using System.Text.Json;
@@ -609,7 +611,7 @@ using System.Threading.Tasks;
 
 class Program
 {
-    private static readonly string ApiKey = "YOUR_API_KEY";   // CapMonster Cloud API 密钥
+    static readonly string ApiKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY");
     private static readonly string WebsiteURL = "https://www.example.com/"; // 包含 FunCaptcha 的页面
     private static readonly HttpClient http = new HttpClient();
 
@@ -805,7 +807,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // 请指定您的 CapMonster Cloud API 密钥
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -850,7 +852,7 @@ const {
   FunCaptchaRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // 请指定您的 CapMonster Cloud API 密钥
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveFunCaptcha() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -895,13 +897,14 @@ solveFunCaptcha().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import FuncaptchaRequest
 from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-API_KEY = "YOUR_API_KEY"  # 请指定您的 CapMonster Cloud API 密钥
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_funcaptcha():
@@ -959,7 +962,7 @@ class Program
         // 请指定您的 CapMonster Cloud API 密钥
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -1013,7 +1016,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions, ProxyInfo, ProxyTy
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // 请填写您的 CapMonster Cloud API 密钥
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     // FunCaptcha 必须使用代理
     let proxy = ProxyInfo::new(ProxyType::Http, "123.45.67.89", 8080)
@@ -1052,6 +1055,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -1060,7 +1064,7 @@ func main() {
 	ctx := context.Background()
 
 	// 请填写您的 CapMonster Cloud API 密钥
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// FunCaptcha 只能使用您自己的代理进行解决
 	proxy := &capmonster.Proxy{
@@ -1118,7 +1122,7 @@ use CapMonsterCloud\ProxyType;
 use CapMonsterCloud\Requests\FuncaptchaRequest;
 
 // 请指定您的 CapMonster Cloud API 密钥
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // FunCaptcha 只能使用您自己的代理进行解决
 $proxy = new ProxyInfo(ProxyType::Http, '123.45.67.89', 8080, 'username', 'password');

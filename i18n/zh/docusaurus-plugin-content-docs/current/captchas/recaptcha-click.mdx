@@ -636,7 +636,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // 请指定您的 CapMonster Cloud API 密钥
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -677,7 +677,7 @@ const {
   ComplexImageRecaptchaRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // 请指定您的 CapMonster Cloud API 密钥
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveComplexImageRecaptcha() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -717,12 +717,13 @@ solveComplexImageRecaptcha().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import RecaptchaComplexImageTaskRequest
 
-API_KEY = "YOUR_API_KEY"  # 请指定您的 CapMonster Cloud API 密钥
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_complex_image_recaptcha():
@@ -776,7 +777,7 @@ class Program
         // 请指定您的 CapMonster Cloud API 密钥
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -838,7 +839,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions};
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // 请填写您的 CapMonster Cloud API 密钥
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     // 替换为您自己的值
     let metadata = RecaptchaMetadata::from_task(
@@ -873,6 +874,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -881,7 +883,7 @@ func main() {
 	ctx := context.Background()
 
 	// 指定您的 CapMonster Cloud API 密钥
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// 如有需要，可以检查余额
 	balance, err := client.GetBalance(ctx)
@@ -929,7 +931,7 @@ use CapMonsterCloud\Requests\RecaptchaComplexImageTaskRequest;
 use CapMonsterCloud\Requests\RecaptchaGrid;
 
 // 请指定您的 CapMonster Cloud API 密钥
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // RecaptchaComplexImageTaskRequest 不需要代理
 // 替换为您自己的值
