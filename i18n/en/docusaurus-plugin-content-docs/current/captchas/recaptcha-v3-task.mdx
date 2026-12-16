@@ -118,7 +118,9 @@ It typically has the following format: `6Le0xVgUAAAAAIt20XEB4rVhYOODgTl00d8juDob
 On some websites, it is important that the UserAgent matches the one used when solving the captcha. Therefore, if CapMonster Cloud returns a UserAgent along with the token, **always** apply it when submitting the form or confirming the solution on the target page.
 :::
 
-Use the [getTaskResult](../api/methods/get-task-result.mdx) to request answer for ReCaptcha3. You will get response within 10 - 30 sec period depending on service workload.
+Use the [getTaskResult](../api/methods/get-task-result.mdx) to request answer for ReCaptcha3.
+
+<p className="doc-timeout">Recommended timeout: 180 s.</p>
 
 <div className="method-panel-full">
 	<MethodItem>

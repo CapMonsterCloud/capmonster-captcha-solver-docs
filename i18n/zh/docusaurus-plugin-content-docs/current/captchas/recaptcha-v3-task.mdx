@@ -122,7 +122,9 @@ reCAPTCHA v3 完全在后台运行，不需要用户执行任何操作。系统�
 在某些网站上，确保 UserAgent 与解决验证码时使用的 UserAgent 相匹配非常重要。因此，如果 CapMonster Cloud 在返回令牌的同时提供了 UserAgent，**请始终**在提交表单或在目标页面确认解决方案时使用该 UserAgent。
 :::
 
-使用 [getTaskResult](../api/methods/get-task-result.mdx) 请求获取 ReCaptcha3 的答案。根据服务负载情况，您将在 10 到 30 秒内收到响应。
+使用 [getTaskResult](../api/methods/get-task-result.mdx) 请求获取 ReCaptcha3 的答案。
+
+<p className="doc-timeout">推荐超时时间：180 秒。</p>
 
 <div className="method-panel-full">
 	<MethodItem>
