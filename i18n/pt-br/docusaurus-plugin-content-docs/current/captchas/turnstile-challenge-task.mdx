@@ -1027,7 +1027,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // Informe sua chave de API do CapMonster Cloud
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -1093,7 +1093,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // Informe sua chave de API do CapMonster Cloud
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -1143,7 +1143,7 @@ const {
   TurnstileRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // Informe sua chave de API do CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 (async () => {
   const client = CapMonsterCloudClientFactory.Create(
@@ -1208,7 +1208,7 @@ const {
   TurnstileRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // Informe sua chave de API do CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveTurnstileCfClearance() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -1255,6 +1255,7 @@ solveTurnstileCfClearance().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
@@ -1262,7 +1263,7 @@ from capmonstercloudclient.requests import TurnstileRequest
 # Importe ProxyInfo se pretende usar seu próprio proxy
 from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-API_KEY = "YOUR_API_KEY"  # Informe sua chave de API do CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_turnstile_challenge():
@@ -1324,13 +1325,14 @@ asyncio.run(solve_turnstile_challenge())
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import TurnstileRequest
 from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-API_KEY = "YOUR_API_KEY"  # Informe sua chave de API do CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def main():
@@ -1390,7 +1392,7 @@ class Program
         // Informe sua chave de API do CapMonster Cloud
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -1461,7 +1463,7 @@ class Program
         // Informe sua chave de API do CapMonster Cloud
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -1512,7 +1514,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions};
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // Informe sua chave de API do CapMonster Cloud
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     let request = TurnstileRequest::new(
         "https://yourwebsite.com/page-with-cf-challenge",
@@ -1550,6 +1552,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -1558,7 +1561,7 @@ func main() {
 	ctx := context.Background()
 
 	// Informe sua chave de API do CapMonster Cloud
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// Se necessário, você pode verificar o saldo
 	balance, err := client.GetBalance(ctx)
@@ -1603,6 +1606,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -1611,7 +1615,7 @@ func main() {
 	ctx := context.Background()
 
 	// Informe sua chave de API do CapMonster Cloud
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// Se necessário, você pode verificar o saldo
 	balance, err := client.GetBalance(ctx)
@@ -1662,7 +1666,7 @@ use CapMonsterCloud\ProxyType;
 use CapMonsterCloud\Requests\TurnstileRequest;
 
 // Informe sua chave de API do CapMonster Cloud
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // Exemplo básico sem proxy
 // O CapMonster Cloud usa automaticamente seus próprios proxies
@@ -1714,7 +1718,7 @@ use CapMonsterCloud\ProxyType;
 use CapMonsterCloud\Requests\TurnstileRequest;
 
 // Informe sua chave de API do CapMonster Cloud
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // O Cloudflare cf_clearance só pode ser resolvido usando seu próprio proxy
 $proxy = new ProxyInfo(ProxyType::Http, '123.45.67.89', 8080, 'username', 'password');
@@ -1752,7 +1756,7 @@ import { ProxyAgent, setGlobalDispatcher } from "undici";
 
 // ================= CONFIGURAÇÃO (OU USE .ENV) =================
 
-const API_KEY = "YOUR_API_KEY"; // Substitua pela sua chave de API do CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 const URL = "https://www.example.com"; // Substitua pela URL de destino
 const SITEKEY = "xxxxxx";
@@ -1928,7 +1932,7 @@ import {
 
 // ================= CONFIGURAÇÃO (OU USE .ENV) =================
 
-const API_KEY = "YOUR_API_KEY"; // Substitua pela sua chave de API do CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 const URL = "https://www.example.com"; // Substitua pela URL de destino
 const SITEKEY = "xxxxxx";
@@ -2073,11 +2077,12 @@ main().catch(console.error);
       <summary>Mostrar código</summary>
 
 ```python
+import os
 import time, base64, requests
 
 # ================= CONFIGURAÇÃO (OU USE .ENV) =================
 
-API_KEY = "YOUR_API_KEY" # Substitua pela sua chave de API do CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 URL = "https://www.example.com" # Substitua pela URL de destino
 SITEKEY = "xxxxxx"
 
@@ -2220,6 +2225,7 @@ print(resp2.text[:800])
       <summary>Mostrar código (SDK)</summary>
 
 ```python
+import os
 import base64, requests
 import asyncio
 from capmonstercloudclient import CapMonsterClient, ClientOptions
@@ -2228,7 +2234,7 @@ from capmonstercloudclient.requests.baseRequestWithProxy import ProxyInfo
 
 # ================= CONFIGURAÇÃO (OU USE .ENV) =================
 
-API_KEY = "YOUR_API_KEY" # Substitua pela sua chave de API do CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 URL = "https://www.example.com" # Substitua pela URL de destino
 SITEKEY = "xxxxxx"
 
@@ -2360,6 +2366,7 @@ if __name__ == "__main__":
       <summary>Mostrar código</summary>
 
 ```csharp
+using System;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -2369,7 +2376,7 @@ class Program
 {
     // ================= CONFIGURAÇÃO (OU USE .ENV) =================
 
-    const string API_KEY = "YOUR_API_KEY";
+    static readonly string API_KEY = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY");
 
     const string URL = "https://www.example.com";
     const string SITEKEY = "xxxxxx";
@@ -2588,6 +2595,7 @@ class Program
       <summary>Mostrar código (SDK)</summary>
 
 ```csharp
+using System;
 using System.Net;
 using System.Text;
 using Zennolab.CapMonsterCloud;
@@ -2598,7 +2606,7 @@ class Program
 {
     // ================= CONFIGURAÇÃO (OU USE .ENV) =================
 
-    const string API_KEY = "YOUR_API_KEY"; // Substitua pela sua API-key do CapMonster Cloud
+    static readonly string API_KEY = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY");
     const string URL = "https://www.example.com"; // Substitua pela URL de destino
     const string SITEKEY = "xxxxxx";
 

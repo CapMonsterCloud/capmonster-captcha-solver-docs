@@ -322,7 +322,7 @@ console.log("surl:", decodeURIComponent(p.surl));
 
 const { chromium } = require("playwright");
 
-const apiKey = "YOUR_API_KEY"; // API-ключ CapMonster Cloud
+const apiKey = process.env.CAPMONSTER_API_KEY;
 const websiteURL = "https://www.example.com/"; // Страница с FunCaptcha
 
 // Для браузера и задачи CapMonster Cloud используйте один и тот же прокси
@@ -476,13 +476,14 @@ async function getTaskResult(taskId) {
 # pip install playwright
 # playwright install
 
+import os
 import asyncio
 import json
 import time
 import requests
 from playwright.async_api import async_playwright
 
-API_KEY = "YOUR_API_KEY"  # API-ключ CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 WEBSITE_URL = "https://www.example.com/"  # Страница с FunCaptcha
 
 # Для браузера и задачи CapMonster Cloud используйте один и тот же прокси
@@ -640,6 +641,7 @@ asyncio.run(main())
 ```csharp
 // dotnet add package Microsoft.Playwright
 
+using System;
 using Microsoft.Playwright;
 using System.Text;
 using System.Text.Json;
@@ -648,7 +650,7 @@ using System.Threading.Tasks;
 
 class Program
 {
-    private static readonly string ApiKey = "YOUR_API_KEY";   // API-ключ CapMonster Cloud
+    static readonly string ApiKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY");
     private static readonly string WebsiteURL = "https://www.example.com/"; // Страница с FunCaptcha
     private static readonly HttpClient http = new HttpClient();
 
@@ -844,7 +846,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -889,7 +891,7 @@ const {
   FunCaptchaRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveFunCaptcha() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -934,13 +936,14 @@ solveFunCaptcha().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import FuncaptchaRequest
 from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-API_KEY = "YOUR_API_KEY"  # Укажите ваш API-ключ CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_funcaptcha():
@@ -998,7 +1001,7 @@ class Program
         // Укажите ваш API-ключ CapMonster Cloud
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -1052,7 +1055,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions, ProxyInfo, ProxyTy
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // Укажите ваш API-ключ CapMonster Cloud
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     // Для FunCaptcha прокси обязателен
     let proxy = ProxyInfo::new(ProxyType::Http, "123.45.67.89", 8080)
@@ -1091,6 +1094,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -1099,7 +1103,7 @@ func main() {
 	ctx := context.Background()
 
 	// Укажите ваш API-ключ CapMonster Cloud
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// FunCaptcha решается только с использованием вашего прокси
 	proxy := &capmonster.Proxy{
@@ -1157,7 +1161,7 @@ use CapMonsterCloud\ProxyType;
 use CapMonsterCloud\Requests\FuncaptchaRequest;
 
 // Укажите ваш API-ключ CapMonster Cloud
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // FunCaptcha решается только с использованием вашего прокси
 $proxy = new ProxyInfo(ProxyType::Http, '123.45.67.89', 8080, 'username', 'password');

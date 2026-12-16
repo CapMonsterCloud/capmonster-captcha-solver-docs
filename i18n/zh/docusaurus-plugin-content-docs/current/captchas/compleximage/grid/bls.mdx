@@ -233,7 +233,7 @@ import McpNotice from '@site/src/components/McpNotice';
 <details>
       <summary>显示代码（Node.js）</summary>
 ```javascript
-const API_KEY = "API_KEY";
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 const CREATE_TASK_URL = "https://api.capmonster.cloud/createTask";
 const GET_RESULT_URL = "https://api.capmonster.cloud/getTaskResult";
 
@@ -361,7 +361,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // 指定您的 CapMonster Cloud API 密钥
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -407,7 +407,7 @@ const {
   ComplexImageTaskRecognitionRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // 指定您的 CapMonster Cloud API 密钥
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveBls3x3() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -452,12 +452,13 @@ solveBls3x3().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import RecognitionComplexImageTaskRequest
 
-API_KEY = "YOUR_API_KEY"  # 指定您的 CapMonster Cloud API 密钥
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_bls_3x3():
@@ -514,7 +515,7 @@ class Program
 {
     static async Task Main(string[] args)
     {
-        const string API_KEY = "YOUR_API_KEY"; // 指定您的 CapMonster Cloud API 密钥
+        string API_KEY = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY");
 
         var clientOptions = new ClientOptions
         {
@@ -581,7 +582,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions};
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // 请填写您的 CapMonster Cloud API 密钥
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     let metadata = RecognitionMetadata::new("bls_3x3")
         .with_task_argument("123");
@@ -625,6 +626,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -633,7 +635,7 @@ func main() {
 	ctx := context.Background()
 
 	// 指定您的 CapMonster Cloud API 密钥
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// 如有需要，可以检查余额
 	balance, err := client.GetBalance(ctx)
@@ -688,7 +690,7 @@ use CapMonsterCloud\ClientOptions;
 use CapMonsterCloud\Requests\RecognitionComplexImageTaskRequest;
 
 // 请指定您的 CapMonster Cloud API 密钥
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // RecognitionComplexImageTaskRequest 不需要代理
 $request = new RecognitionComplexImageTaskRequest(

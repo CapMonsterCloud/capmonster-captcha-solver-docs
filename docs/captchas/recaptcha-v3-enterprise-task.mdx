@@ -431,7 +431,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -467,7 +467,7 @@ const {
   RecaptchaV3EnterpriseRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveRecaptchaV3Enterprise() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -504,12 +504,13 @@ solveRecaptchaV3Enterprise().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import RecaptchaV3EnterpriseRequest
 
-API_KEY = "YOUR_API_KEY"  # Укажите ваш API-ключ CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_recaptcha_v3_enterprise():
@@ -547,6 +548,7 @@ asyncio.run(solve_recaptcha_v3_enterprise())
 ```csharp
 // https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver
 
+using System;
 using Zennolab.CapMonsterCloud.Requests;
 using Zennolab.CapMonsterCloud;
 
@@ -556,7 +558,7 @@ class Program
     {
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"  // Ваш API-ключ CapMonster Cloud
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")  // Ваш API-ключ CapMonster Cloud
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -600,7 +602,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions};
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // Укажите ваш API-ключ CapMonster Cloud
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     let request = RecaptchaV3EnterpriseRequest::new(
         "https://yourwebsite.com/page-with-recaptcha",
@@ -633,13 +635,14 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
 
 func main() {
 	// Укажите ваш API-ключ CapMonster Cloud
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 	ctx := context.Background()
 
 	// Для RecaptchaV3EnterpriseRequest прокси не требуются
@@ -686,7 +689,7 @@ use CapMonsterCloud\ClientOptions;
 use CapMonsterCloud\Requests\RecaptchaV3EnterpriseRequest;
 
 // Укажите ваш API-ключ CapMonster Cloud
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // Для RecaptchaV3EnterpriseRequest прокси не требуются
 $request = new RecaptchaV3EnterpriseRequest(

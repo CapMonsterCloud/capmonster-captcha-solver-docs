@@ -174,12 +174,13 @@ Alternativamente, pesquise no código-fonte da página por `appid` ou procure sc
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import FengkongCloudCustomTaskRequest
 
-API_KEY = "YOUR_API_KEY"  # Informe sua chave de API do CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_fengkongcloud():
@@ -226,7 +227,7 @@ class Program
         // Informe sua chave de API do CapMonster Cloud
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -266,7 +267,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions};
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // Informe sua chave de API do CapMonster Cloud
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     let request = FengkongCloudRequest::new(
         "https://yourwebsite.com/page-with-fengkongcloud",
@@ -299,6 +300,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -307,7 +309,7 @@ func main() {
 	ctx := context.Background()
 
 	// Informe sua chave de API do CapMonster Cloud
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// Se necessário, você pode verificar o saldo
 	balance, err := client.GetBalance(ctx)
@@ -352,7 +354,7 @@ use CapMonsterCloud\ClientOptions;
 use CapMonsterCloud\Requests\FengkongCloudCustomTaskRequest;
 
 // Informe sua chave de API do CapMonster Cloud
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 $request = new FengkongCloudCustomTaskRequest(
     'https://yourwebsite.com/page-with-fengkongcloud',

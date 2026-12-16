@@ -500,7 +500,7 @@ import crypto from "crypto";
 /* ================= CONFIG (рекомендуем сохранять в .env) ================= */
 // Настройки API CapMonster Cloud, сайта и пользовательские данные
 
-const API_KEY = "YOUR_API_KEY"; // Ваш API ключ CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 const SOLVER_URL = "https://api.capmonster.cloud";
 
 const BASE_URL = "https://example.com"; // Базовый URL сайта
@@ -735,6 +735,7 @@ async function waitResult(taskId) {
 <details>
       <summary>Показать код</summary>
 ```python
+import os
 import requests
 import uuid
 import random
@@ -744,7 +745,7 @@ import time
 # ================= CONFIG (рекомендуем сохранять в .env) =================
 # Настройки API CapMonster Cloud, сайта и пользовательские данные
 
-API_KEY = "YOUR_CAPMONSTER_API_KEY"  # Замените на ваш API-ключ CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 SOLVER_URL = "https://api.capmonster.cloud"
 
 BASE_URL = "https://example.com"  # Базовый URL сайта
@@ -1022,7 +1023,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -1071,7 +1072,7 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+  const API_KEY = process.env.CAPMONSTER_API_KEY;
 
   const client = CapMonsterCloudClientFactory.Create(
     new ClientOptions({ clientKey: API_KEY })
@@ -1122,7 +1123,7 @@ const {
   HuntRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveHunt() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -1172,7 +1173,7 @@ const {
   HuntRequest,
 } = require("@zennolab_com/capmonstercloud-client");
 
-const API_KEY = "YOUR_API_KEY"; // Укажите ваш API-ключ CapMonster Cloud
+const API_KEY = process.env.CAPMONSTER_API_KEY;
 
 async function solveHunt() {
   const client = CapMonsterCloudClientFactory.Create(
@@ -1220,13 +1221,14 @@ solveHunt().catch(console.error);
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import HuntCustomTaskRequest
 from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-API_KEY = "YOUR_API_KEY"  # Укажите ваш API-ключ CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_hunt():
@@ -1271,13 +1273,14 @@ asyncio.run(solve_hunt())
 ```python
 # https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
 
+import os
 import asyncio
 
 from capmonstercloudclient import CapMonsterClient, ClientOptions
 from capmonstercloudclient.requests import HuntCustomTaskRequest
 from capmonstercloudclient.requests.proxy_info import ProxyInfo
 
-API_KEY = "YOUR_API_KEY"  # Укажите ваш API-ключ CapMonster Cloud
+API_KEY = os.environ["CAPMONSTER_API_KEY"]
 
 
 async def solve_hunt():
@@ -1339,7 +1342,7 @@ class Program
         // Укажите ваш API-ключ CapMonster Cloud
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -1399,7 +1402,7 @@ class Program
         // Укажите ваш API-ключ CapMonster Cloud
         var clientOptions = new ClientOptions
         {
-            ClientKey = "YOUR_API_KEY"
+            ClientKey = Environment.GetEnvironmentVariable("CAPMONSTER_API_KEY")
         };
 
         var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
@@ -1457,7 +1460,7 @@ use capmonstercloud_client::{CapMonsterClient, ClientOptions, ProxyInfo, ProxyTy
 #[tokio::main]
 async fn main() -> capmonstercloud_client::Result<()> {
     // Укажите ваш API-ключ CapMonster Cloud
-    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+    let client = CapMonsterClient::new(ClientOptions::new(std::env::var("CAPMONSTER_API_KEY").expect("CAPMONSTER_API_KEY is not set")))?;
 
     // Для HUNT прокси обязателен
     let proxy = ProxyInfo::new(ProxyType::Http, "123.45.67.89", 8080)
@@ -1499,6 +1502,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -1507,7 +1511,7 @@ func main() {
 	ctx := context.Background()
 
 	// Укажите ваш API-ключ CapMonster Cloud
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// При необходимости можно проверить баланс
 	balance, err := client.GetBalance(ctx)
@@ -1547,6 +1551,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 
 	capmonster "github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2"
 )
@@ -1555,7 +1560,7 @@ func main() {
 	ctx := context.Background()
 
 	// Укажите ваш API-ключ CapMonster Cloud
-	client := capmonster.New("YOUR_API_KEY")
+	client := capmonster.New(os.Getenv("CAPMONSTER_API_KEY"))
 
 	// При необходимости можно проверить баланс
 	balance, err := client.GetBalance(ctx)
@@ -1607,7 +1612,7 @@ use CapMonsterCloud\ProxyType;
 use CapMonsterCloud\Requests\HuntCustomTaskRequest;
 
 // Укажите ваш API-ключ CapMonster Cloud
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // Для решения HUNT необходимо использовать собственный прокси
 $proxy = new ProxyInfo(ProxyType::Http, '123.45.67.89', 8080, 'username', 'password');
@@ -1642,7 +1647,7 @@ use CapMonsterCloud\ProxyType;
 use CapMonsterCloud\Requests\HuntCustomTaskRequest;
 
 // Укажите ваш API-ключ CapMonster Cloud
-$client = new CapMonsterClient(new ClientOptions('YOUR_API_KEY'));
+$client = new CapMonsterClient(new ClientOptions(getenv('CAPMONSTER_API_KEY')));
 
 // Для решения HUNT необходимо использовать собственный прокси
 $proxy = new ProxyInfo(ProxyType::Http, '123.45.67.89', 8080, 'username', 'password');
