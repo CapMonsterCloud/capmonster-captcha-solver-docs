@@ -1,0 +1,79 @@
+﻿---
+sidebar_position: 4
+sidebar_label: "ZennoPoster: exemplos de envio de tokens"
+title: "Exemplos de envio de tokens no ZennoPoster"
+description: "Exemplos passo a passo no ProjectMaker: envie uma tarefa de captcha com ações prontas ou requisições HTTP, obtenha o token e insira-o no formulário da página."
+---
+
+import { ArticleHead } from '../../../../../src/theme/ArticleHead';
+
+<ArticleHead slug="external-services/zennoposter" />
+
+# Exemplos de envio de tokens no ZennoPoster
+
+Estes exemplos mostram como passar o token do captcha para o formulário da página no ZennoPoster. Para a chave de API e o saldo, veja [Primeiros passos](../getting-start.mdx).
+
+
+Existem várias formas de transmitir o token do captcha para o ZennoPoster: por exemplo, através das **ações prontas do ProjectMaker** ou por meio de **requisições HTTP**.
+
+## Através das ações do ProjectMaker
+
+1. Integre o CapMonster Cloud no ProjectMaker (**Configurações** → **Captcha** → escolha o módulo CapMonster Cloud, insira sua chave API);
+
+2. Adicione as ações **Limpar cookies** → **Ir para página** (exemplo para reCaptcha v.2 — [https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high](https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high)) → **Reconhecer ReCaptcha**;
+
+3. Nas propriedades da ação **Reconhecer ReCaptcha**, selecione o módulo CapMonsterCloud.dll, defina o tipo do captcha (reCaptcha v.2) e o modo de resolução (**Na aba** ou **Por sitekey**):
+
+![](./images/zennoposter/zennoposter-1.png)
+
+4. Se escolher o modo **Por sitekey**, informe o sitekey e a URL da página onde o captcha deve ser resolvido:
+
+![](./images/zennoposter/zennoposter-2.png)
+
+## reCaptcha v.3
+
+1. Adicione as ações **Limpar cookies** → **Ir para página** (exemplo: [https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta](https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta)) → **Reconhecer ReCaptcha**;
+
+2. Nas propriedades da ação **Reconhecer ReCaptcha**, selecione o módulo CapMonsterCloud.dll, defina o tipo (reCaptcha v.3), o modo (na aba ou por sitekey), e informe `Action` e `minScore`:
+
+![](./images/zennoposter/zennoposter-3.png)
+
+<!-- ### hCaptcha
+
+1. Adicione a ação **Reconhecer hCaptcha** no projeto, após navegar para a página com captcha;
+
+2. Nas propriedades da ação, selecione o modo (na aba ou por sitekey). Para o modo por sitekey, informe o sitekey e a URL onde o captcha está localizado:
+
+![](./images/zennoposter/zennoposter-4.png) -->
+
+## Via requisições HTTP
+
+Para alguns tipos de captchas não há ações prontas no ProjectMaker, então é necessário usar a extensão ou montar as requisições manualmente.
+
+1. Adicione a ação **Processar variáveis** (Adicionar ação → Dados → Processar variáveis), selecione **Definir valor** e insira sua chave API do CapMonster Cloud:
+
+![](./images/zennoposter/zennoposter-5.png)
+
+2. Adicione a ação **HTTP** → **Requisição POST** (adicione dados de proxy se necessário):
+
+![](./images/zennoposter/zennoposter-6.png)
+
+3. Adicione a ação **Processar JSON/XML** (Adicionar ação → Dados → Processar JSON/XML), escolha **Parse**, tipo **JSON**, e para o texto a ser processado, defina **Definir valor a partir da variável**:
+
+![](./images/zennoposter/zennoposter-7.png)
+
+4. Adicione ação **Processar variáveis** e defina o valor `{-Json.taskId-}`:
+
+![](./images/zennoposter/zennoposter-8.png)
+
+5. Forme uma nova requisição POST para obter o resultado:
+
+![](./images/zennoposter/zennoposter-9.png)
+
+6. Adicione **Parse** na ação **Processar JSON/XML**:
+
+![](./images/zennoposter/zennoposter-10.png)
+
+7. Insira o token obtido no formulário da página (analisando o código fonte) usando a ação **Definir valor**:
+
+![](./images/zennoposter/zennoposter-11.png)

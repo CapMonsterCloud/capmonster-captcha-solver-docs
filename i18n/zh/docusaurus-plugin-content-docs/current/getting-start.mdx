@@ -4,48 +4,75 @@ sidebar_label: 入门指南
 title: 入门指南
 ---
 
+import RemotePrompt from '@site/src/components/RemotePrompt';
 import { ArticleHead } from '../../../../src/theme/ArticleHead';
 
 <ArticleHead slug="getting-start" />
 
 # 入门指南
 
-本章节包含服务的入门说明，以及发送验证码和识别验证码的主要方法介绍。
+使用 AI 代理将 CapMonster Cloud 接入您的项目，或手动配置集成。
+
+<RemotePrompt
+  id="ai-agent"
+  variant="card"
+  url="/prompts/integrate-capmonster.md"
+  txt="link"
+  title="使用 AI 代理集成"
+  description="将提示词（prompt）粘贴到 Claude Code、Codex、Cursor 或其他 AI 代理中。它会选择合适的 SDK，并将 CapMonster Cloud 集成到您的项目中。"
+  note="请在控制面板中注册并充值。将 API 密钥保存在环境变量 `CAPMONSTER_API_KEY` 中。不要把密钥发送到聊天中，也不要添加到代码里。"
+/>
 
 ## 第一步：创建账号
 
 在开始解决验证码之前，请先在 [CapMonster Cloud](https://capmonster.cloud/zh/) 注册账号。  
 然后前往您的 [控制面板](https://dash.capmonster.cloud)，您可以在其中查看当前余额、API 密钥以及已解决和未解决任务的统计信息。
 
-:::tip 测试余额
-注册后，您可以联系技术支持申请 **$0.1（10 美分）的测试余额**，用于体验服务。有关此项及其他可用奖励计划的详细信息，请参阅[奖励与忠诚度计划](./bonuses.mdx)。
-:::
-
----
+<div className="doc-figure">
 
 ![](./images/dashboard.png)
 
+</div>
+
 ## 第二步：充值账户
 
-该服务支持多种付款方式。
+该服务支持多种付款方式。在控制面板中点击 **充值**：可使用 USDT TRC20、Pix、Boleto、银行卡（Visa、MasterCard、MIR）、Bitcoin 及其他加密货币和 Unionpay。最新价格请见[价格](https://capmonster.cloud/zh/prices/)页面。
 
-:::tip 忠诚度计划
-长期用户可参与忠诚度计划：根据过去 30 天的消费金额，在充值时可自动获得**最高 15% 的额外奖励**。有关具体条件，请参阅[奖励与忠诚度计划](./bonuses.mdx)。
-:::
-
----
+<div className="doc-figure doc-figure--narrow">
 
 ![](./images/payment.png)
 
-现在，您可以通过 [API](../category/api/) 或使用[扩展](../../docs/extension)来自动处理 CAPTCHA。
+</div>
 
-:::tip CapMonster Cloud MCP
-借助 **CapMonster Cloud MCP**，您可以在 AI 代理和兼容 MCP 的应用程序中处理 CAPTCHA。
-
-[了解有关 MCP 的更多信息](/zh/docs/mcp/)
+:::tip 奖励
+新用户可联系技术支持申请 $0.1 的测试余额；长期用户在充值时可根据过去 30 天的消费金额获得最高 15% 的额外奖励。详情请参阅[奖励与忠诚度计划](./bonuses.mdx)。
 :::
 
-## 发送任务与获取结果的方法
+## 第三步：选择集成方式
+
+- **通过 AI 代理。** [复制本页顶部的提示词（prompt）](#ai-agent)。
+- **通过 SDK 或 API。** 使用[官方 SDK](#代码示例)，或自行向 [API](../category/api/) 发送请求：请求流程见[下文](#api)。
+- **通过扩展。** 参阅[扩展](../../docs/extension)。
+
+## 官方 SDK {#代码示例}
+
+为了方便快速集成 CapMonster Cloud API，我们提供了多种语言的客户端库。  
+以市场上最低的价格识别各种验证码类型！
+
+<div className="doc-sdk-table">
+
+|语言|链接至存储库|包名|
+| :- | :- | :- |
+|C#|[Nuget](https://www.nuget.org/packages/Zennolab.CapMonsterCloud.Client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver) |`Zennolab.CapMonsterCloud.Client`|
+|Python|[PyPI](https://pypi.org/project/capmonstercloudclient/)<br />[Github](https://github.com/CapMonsterCloud/capmonster-python-captcha-solver)|`capmonstercloudclient`|
+|JS|[Npm](https://www.npmjs.com/package/@zennolab_com/capmonstercloud-client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-nodejs-captcha-solver)|`@zennolab_com/capmonstercloud-client`|
+|Go|[Pkg.go.dev](https://pkg.go.dev/github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2)<br />[Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver)|`github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2`|
+|PHP|[Packagist](https://packagist.org/packages/capmonstercloud/capmonster-client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver)|`capmonstercloud/capmonster-client`|
+|Rust|[Crates.io](https://crates.io/crates/capmonstercloud-client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver)|`capmonstercloud-client`|
+
+</div>
+
+## 发送任务与获取结果的方法 {#api}
 
 :::info 方法地址
 ```http
@@ -55,140 +82,37 @@ https://api.capmonster.cloud
 响应始终采用`JSON`格式。
 :::
 
-**解决验证码的步骤如下：**
+解决验证码的步骤如下：
 
 1. 使用 [createTask](api/methods/create-task.mdx) 方法创建验证码任务；
-2. 等待一段时间，具体时间取决于系统负载，一般为 300 毫秒至 6 秒；  
+2. 等待一段时间，具体时间取决于系统负载，一般为 300 毫秒至 6 秒；
 3. 使用 [getTaskResult](api/methods/get-task-result.mdx) 获取验证码的解决结果；如果尚未解决，请返回第 2 步重试。
 
-附加方法：
-
-- [获取](api/methods/get-balance.mdx) 当前账户余额。
-
-### 代码示例
-
-为了方便快速集成 CapMonster Cloud API，我们提供了多种语言的客户端库。  
-以市场上最低的价格识别各种验证码类型！
-
-|**语言**|**链接至存储库**|
-| :- | :- |
-|C#|- [Nuget](https://www.nuget.org/packages/Zennolab.CapMonsterCloud.Client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver) |
-|Python|- [PyPI](https://pypi.org/project/capmonstercloudclient/)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-python-captcha-solver)|
-|JS|- [Npm](https://www.npmjs.com/package/@zennolab_com/capmonstercloud-client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-nodejs-captcha-solver)|
-|Go|- [Pkg.go.dev](https://pkg.go.dev/github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver)|
-|PHP|- [Packagist](https://packagist.org/packages/capmonstercloud/capmonster-client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver)|
-|Rust|- [Crates.io](https://crates.io/crates/capmonstercloud-client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver)|
-
+此外，还可以[获取](api/methods/get-balance.mdx)当前账户余额。
 
 ## 验证码识别方式
 
-### 1. 通过 Token
+通过验证码有两种方式：通过 Token 或通过点击模拟。部分类型（例如 reCAPTCHA v2）两种方式都可以解决。
 
-这是最基本的识别方式，要求您：
+### 通过 Token {#1-通过-token}
 
-- 手动查找页面中的以下参数：  
-  - `sitekey`（或 `websiteKey`）— 验证码唯一标识；  
-  - `websiteURL` — 显示验证码的页面地址；  
-- 分析 JavaScript 代码和网络请求以获取这些参数；  
-- 使用参数向 CapMonster Cloud 发送任务；  
-- 接收一个 **token** — 用于验证识别结果的唯一代码；  
-- 执行 **autosubmit** — 将 token 提交回网站，完成验证。
+CapMonster Cloud 为您识别验证码，您再将结果提交给网站：
 
-> 适用于具备开发经验、能手动分析代码并构建交互逻辑的用户。
+1. 在页面上找到验证码参数。通常是 `websiteURL`（页面地址）和 `websiteKey`（验证码标识，在网站代码中常称为 `sitekey`）。
+2. 使用这些参数创建任务，在结果中获取 token 或 cookie。
+3. 将它们提交给网站。token 放到验证码本身放置它的位置：表单字段或 callback 函数；cookie 则设置到浏览器或 HTTP 会话中。
 
----
+有关参数、返回结果及提交方式的详细说明，请参阅具体[验证码类型](../captchas/)的页面。
 
-### 2. 通过点击模拟
+如果您愿意分析页面代码和网络请求，适合采用这种方式。
 
-一种模拟用户操作的方法（鼠标移动、点击、选择图片）。通过浏览器扩展和 API 使用。借助此方法可以破解 reCAPTCHA 以及复杂的图像验证码。
+### 通过点击模拟 {#2-通过点击模拟}
 
-该方法在以下情况下特别有用：
+这种方式模仿用户操作：选出正确的图片并点击。reCAPTCHA 及其他图像验证码就是这样通过的：
 
-* 网站使用非标准的验证码实现；
-* 参数被加密或动态注入；
-* 提交（submit）函数深藏在脚本中。
+- 浏览器[扩展](../../docs/extension)会自动完成；
+- API 返回需要点击的位置，由您的代码执行点击。
 
+如果网站使用非标准的验证码，或提交答案的逻辑很复杂（参数被加密或动态注入，提交函数深藏在脚本中），像用户一样直接点击会更简单，此时可选择这种方式。结果取决于您浏览器中的操作是否自然：鼠标移动和点击之间的停顿。
 
----
-
-这两种方式均使用 CapMonster Cloud 进行识别，但配置难度不同。  
-具体选择取决于网站实现方式和用户技术水平。
-
-您也可以在 [ZennoPoster](https://zennolab.com/zh/products/zennoposter/) 中使用点击方式。  
-只需将 CapMonster Cloud 浏览器扩展安装到 Chromium 引擎的项目中，输入 API 密钥即可像在 Chrome 中一样操作。  
-参见 [ProjectMaker 中扩展安装指南](extension/install-instruction.mdx)。
-
-:::tip ZennoLab 用户奖励
-如果您已经使用其他 ZennoLab 产品，并且此前购买过产品或订阅，则您的账户可能有资格获得 **$5 的 CapMonster Cloud 余额**。有关具体条件，请参阅[奖励与忠诚度计划](./bonuses.mdx)。
-:::
-
-## ZennoPoster 中的 Token 提交示例
-
-有几种方法可以将验证码令牌传递到 ZennoPoster：例如，通过现成的 **ProjectMaker 操作（Actions）** 或使用 **HTTP 请求**。
-
-### 通过 ProjectMaker 操作
-
-1. 在 ProjectMaker 中集成 CapMonster Cloud（**设置** → **验证码** → 选择模块 `CapMonster Cloud`，并输入您的 API 密钥）；
-
-2. 添加操作 **清除 Cookie** → **转到页面**（例如，对于 reCaptcha v.2 — [https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high](https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high)）→ **识别 ReCaptcha**；
-
-3. 在 **识别 ReCaptcha** 操作的属性中选择模块 `CapMonsterCloud.dll`，指定验证码类型（reCAPTCHA v.2）以及解题方式（**在选项卡中** 或 **通过 sitekey**）：
-
-![](./images/getting-started-1.png)
-
-4. 如果选择 **通过 sitekey** 方式，请填写验证码参数（`sitekey`）和 URL（需要在其页面上解决验证码的页面地址）：
-
-> *关于如何为 reCAPTCHA v.2 查找所需参数，您可以在这里查看。*
-
----
-
-![](./images/getting-started-2.png)
-
-**reCAPTCHA v.3**
-
-1. 添加操作 **清除 Cookie** → **转到页面**（例如，[https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta](https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta)）→ **识别 ReCaptcha**；
-
-2. 在 **识别 ReCaptcha** 操作的属性中选择模块 `CapMonsterCloud.dll`，指定验证码类型（reCAPTCHA v.3），解题方式（**在选项卡中** 或 **通过 Sitekey**），并填写 `Action` 和 `minScore`。
-
-> *关于如何为 reCAPTCHA v.3 查找所需参数，您可以在这里查看。*
-
----
-
-![](./images/getting-started-3.png)
-
-
-<!--
-### hCaptcha
-
-1. 在跳转到验证码页面后添加“识别 hCaptcha”操作；
-
-2. 选择方式（在标签页中或通过 sitekey），若为后者，则需填写 sitekey 和 URL：
-
-![](./images/getting-started-4.png)
--->
-
-### 通过 HTTP 请求方式
-
-对于某些类型的验证码，ProjectMaker 中没有现成的操作，因此需要使用扩展或手动构造请求来解决验证码。
-
-1. 添加操作 **处理变量**（**添加操作** → **数据** → **处理变量**），选择 **设置值**，并填写您的 CapMonster Cloud API 密钥：
-   ![](./images/getting-started-5.png)
-
-2. 添加操作 **HTTP** → **POST 请求**（如有需要，填写代理参数）：
-   ![](./images/getting-started-6.png)
-
-3. 添加操作 **处理 JSON/XML**（**添加操作** → **数据** → **处理 JSON/XML**），选择 **解析**，类型选择 JSON，并在要解析的文本处选择 **从变量设置值**：
-   ![](./images/getting-started-7.png)
-
-4. 添加操作 **处理变量**，将值设置为 `{-Json.taskId-}`：
-   ![](./images/getting-started-8.png)
-
-5. 构造新的 POST 请求以获取结果：
-   ![](./images/getting-started-9.png)
-
-6. 在 **处理 JSON/XML** 中添加 **解析** 操作以提取结果：
-   ![](./images/getting-started-10.png)
-
-7. 将获取到的令牌（token）替换到目标验证码表单中（需先查看页面代码确定位置），使用 **设置值** 操作完成赋值：
-   ![](./images/getting-started-11.png)
-
+点击方式也适用于 [ZennoPoster](https://zennolab.com/zh/products/zennoposter/)：在 Chromium 引擎的项目中[安装扩展](extension/install-instruction.mdx)并输入 API 密钥即可。如何从 ZennoPoster 提交 token，请参阅[示例](external-services/zennoposter.mdx)。

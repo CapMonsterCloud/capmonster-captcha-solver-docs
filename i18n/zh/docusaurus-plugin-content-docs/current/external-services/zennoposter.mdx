@@ -1,0 +1,83 @@
+---
+sidebar_position: 4
+sidebar_label: "ZennoPoster：Token 提交示例"
+title: "ZennoPoster 中的 Token 提交示例"
+description: "ProjectMaker 分步示例：使用现成操作或 HTTP 请求发送验证码任务，获取 Token 并将其填入页面表单。"
+---
+
+import { ArticleHead } from '../../../../../src/theme/ArticleHead';
+
+<ArticleHead slug="external-services/zennoposter" />
+
+# ZennoPoster 中的 Token 提交示例
+
+这些示例展示如何在 ZennoPoster 中将验证码 Token 提交到页面表单。API 密钥和余额请参阅[入门指南](../getting-start.mdx)。
+
+
+有几种方法可以将验证码令牌传递到 ZennoPoster：例如，通过现成的 **ProjectMaker 操作（Actions）** 或使用 **HTTP 请求**。
+
+## 通过 ProjectMaker 操作
+
+1. 在 ProjectMaker 中集成 CapMonster Cloud（**设置** → **验证码** → 选择模块 `CapMonster Cloud`，并输入您的 API 密钥）；
+
+2. 添加操作 **清除 Cookie** → **转到页面**（例如，对于 reCaptcha v.2 — [https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high](https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high)）→ **识别 ReCaptcha**；
+
+3. 在 **识别 ReCaptcha** 操作的属性中选择模块 `CapMonsterCloud.dll`，指定验证码类型（reCAPTCHA v.2）以及解题方式（**在选项卡中** 或 **通过 sitekey**）：
+
+![](./images/zennoposter/zennoposter-1.png)
+
+4. 如果选择 **通过 sitekey** 方式，请填写验证码参数（`sitekey`）和 URL（需要在其页面上解决验证码的页面地址）：
+
+> *关于如何为 reCAPTCHA v.2 查找所需参数，您可以在这里查看。*
+
+---
+
+![](./images/zennoposter/zennoposter-2.png)
+
+**reCAPTCHA v.3**
+
+1. 添加操作 **清除 Cookie** → **转到页面**（例如，[https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta](https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta)）→ **识别 ReCaptcha**；
+
+2. 在 **识别 ReCaptcha** 操作的属性中选择模块 `CapMonsterCloud.dll`，指定验证码类型（reCAPTCHA v.3），解题方式（**在选项卡中** 或 **通过 Sitekey**），并填写 `Action` 和 `minScore`。
+
+> *关于如何为 reCAPTCHA v.3 查找所需参数，您可以在这里查看。*
+
+---
+
+![](./images/zennoposter/zennoposter-3.png)
+
+
+<!--
+## hCaptcha
+
+1. 在跳转到验证码页面后添加“识别 hCaptcha”操作；
+
+2. 选择方式（在标签页中或通过 sitekey），若为后者，则需填写 sitekey 和 URL：
+
+![](./images/zennoposter/zennoposter-4.png)
+-->
+
+## 通过 HTTP 请求方式
+
+对于某些类型的验证码，ProjectMaker 中没有现成的操作，因此需要使用扩展或手动构造请求来解决验证码。
+
+1. 添加操作 **处理变量**（**添加操作** → **数据** → **处理变量**），选择 **设置值**，并填写您的 CapMonster Cloud API 密钥：
+   ![](./images/zennoposter/zennoposter-5.png)
+
+2. 添加操作 **HTTP** → **POST 请求**（如有需要，填写代理参数）：
+   ![](./images/zennoposter/zennoposter-6.png)
+
+3. 添加操作 **处理 JSON/XML**（**添加操作** → **数据** → **处理 JSON/XML**），选择 **解析**，类型选择 JSON，并在要解析的文本处选择 **从变量设置值**：
+   ![](./images/zennoposter/zennoposter-7.png)
+
+4. 添加操作 **处理变量**，将值设置为 `{-Json.taskId-}`：
+   ![](./images/zennoposter/zennoposter-8.png)
+
+5. 构造新的 POST 请求以获取结果：
+   ![](./images/zennoposter/zennoposter-9.png)
+
+6. 在 **处理 JSON/XML** 中添加 **解析** 操作以提取结果：
+   ![](./images/zennoposter/zennoposter-10.png)
+
+7. 将获取到的令牌（token）替换到目标验证码表单中（需先查看页面代码确定位置），使用 **设置值** 操作完成赋值：
+   ![](./images/zennoposter/zennoposter-11.png)

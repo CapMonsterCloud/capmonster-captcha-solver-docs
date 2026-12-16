@@ -859,3 +859,83 @@ a[class*='cardContainer'] {
 .mcp-notice__text a {
   color: var(--ifm-link-color);
 }
+
+/* Screenshots in articles: one consistent treatment (frame, radius, centred, spaced).
+   Wrap the image in <div className="doc-figure">; no global img rule on purpose. */
+.doc-figure {
+  margin: 24px 0 32px;
+  text-align: center;
+}
+
+.doc-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme='dark'] .doc-figure img {
+  border-color: var(--ifm-color-emphasis-400);
+  box-shadow: none;
+  filter: brightness(0.92);
+}
+
+/* Package names in the SDK table: neutral, not link-coloured. */
+.doc-sdk-table td code {
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-color-emphasis-200);
+  border: 1px solid var(--ifm-color-emphasis-300);
+}
+
+/* Dark theme: admonitions as a translucent tint instead of a heavy solid fill. */
+[data-theme='dark'] .alert--success {
+  background-color: rgba(0, 190, 110, 0.12);
+  color: var(--ifm-font-color-base);
+}
+
+[data-theme='dark'] .alert--info {
+  background-color: rgba(0, 130, 240, 0.14);
+  color: var(--ifm-font-color-base);
+}
+
+[data-theme='dark'] .alert--warning {
+  background-color: rgba(230, 130, 30, 0.14);
+  color: var(--ifm-font-color-base);
+}
+
+[data-theme='dark'] .alert--secondary {
+  background-color: rgba(150, 155, 170, 0.12);
+  color: var(--ifm-font-color-base);
+}
+
+.doc-figure--narrow img {
+  max-width: min(480px, 100%);
+}
+
+/* Dark theme: neutral code in and next to admonitions, so only one accent color is left. */
+[data-theme='dark'] .alert pre,
+[data-theme='dark'] .doc-plain-code pre {
+  background: rgba(0, 0, 0, 0.28) !important;
+}
+
+[data-theme='dark'] .alert pre code,
+[data-theme='dark'] .doc-plain-code pre code {
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+[data-theme='dark'] .alert pre .token,
+[data-theme='dark'] .doc-plain-code pre .token {
+  color: inherit !important;
+  font-style: normal !important;
+}
+
+[data-theme='dark'] .alert--info p code,
+[data-theme='dark'] .alert--info ul code {
+  color: var(--ifm-font-color-base);
+  background: rgba(255, 255, 255, 0.1);
+}

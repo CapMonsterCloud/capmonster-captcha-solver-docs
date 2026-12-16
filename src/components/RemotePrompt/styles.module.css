@@ -79,3 +79,202 @@
     width: 100%;
   }
 }
+
+/* variant="card": the "start with an AI agent" block */
+.card {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 16px);
+  --card-bg: #f8f7ff;
+  --card-border: #dcd6ff;
+  --card-accent: #5842dc;
+  --card-icon-bg: #ebe7ff;
+  --card-toggle-hover: rgba(105, 83, 236, 0.08);
+  --card-muted: var(--ifm-color-emphasis-700);
+  --card-error: #b3261e;
+  margin: 20px 0 32px;
+  padding: 20px 24px;
+  min-width: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+}
+
+:global([data-theme='dark']) .card {
+  --card-bg: rgba(180, 160, 255, 0.07);
+  --card-border: rgba(180, 160, 255, 0.3);
+  --card-accent: #c9c0ff;
+  --card-icon-bg: rgba(180, 160, 255, 0.16);
+  --card-toggle-hover: rgba(180, 160, 255, 0.12);
+  --card-muted: var(--ifm-color-emphasis-800);
+  --card-error: #ff8a84;
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.iconBox {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--card-accent);
+  background: var(--card-icon-bg);
+  border-radius: 8px;
+}
+
+.cardText {
+  min-width: 0;
+}
+
+.card .cardTitle {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.card .cardDescription {
+  margin: 0;
+  color: var(--ifm-font-color-base);
+  line-height: 1.55;
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.card .copyButton,
+.card .cardToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 20px;
+  font-size: 15px;
+}
+
+.card .copyButton {
+  background-color: #6953ec;
+  border-color: #6953ec;
+}
+
+.card .copyButton:hover:not(:disabled) {
+  background-color: #5842dc;
+  border-color: #5842dc;
+}
+
+.cardToggle {
+  gap: 8px;
+  color: var(--card-accent);
+  background-color: transparent;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.cardToggle:hover:not(:disabled) {
+  background-color: var(--card-toggle-hover);
+  border-color: var(--card-accent);
+}
+
+.cardToggle:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.card .copyButton:focus-visible,
+.card .cardToggle:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.chevron {
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.cardPrompt {
+  margin-top: 16px;
+  min-width: 0;
+}
+
+.cardPrompt pre {
+  max-height: 480px;
+  overflow: auto;
+  margin-bottom: 0;
+}
+
+.cardNote {
+  margin: 16px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--card-muted);
+  overflow-wrap: anywhere;
+}
+
+.cardError {
+  margin: 12px 0 0;
+  font-size: 0.9375rem;
+  color: var(--card-error);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 576px) {
+  .card {
+    padding: 16px;
+  }
+
+  .iconBox {
+    display: none;
+  }
+
+  .cardActions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .card .copyButton,
+  .card .cardToggle {
+    width: 100%;
+  }
+}
+
+/* The expanded prompt is prose: wrap long lines. */
+.cardPrompt pre code {
+  white-space: pre-wrap;
+}
+
+:global([data-theme='dark']) .cardPrompt pre {
+  background: rgba(0, 0, 0, 0.28) !important;
+}
+
+:global([data-theme='dark']) .cardPrompt pre code {
+  color: inherit;
+  background: transparent;
+  border: 0;
+}

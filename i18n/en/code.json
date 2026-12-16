@@ -441,6 +441,10 @@
     "message": "Hide prompt",
     "description": "RemotePrompt hide button"
   },
+  "remotePrompt.copyFailedLabel": {
+    "message": "Could not copy. Show the prompt and copy it manually.",
+    "description": "RemotePrompt clipboard failure"
+  },
   "remotePrompt.errorLabel": {
     "message": "Failed to load the prompt.",
     "description": "RemotePrompt loading error"

@@ -7,47 +7,73 @@ llms_description: "Start here: create an account and API key, top up the balance
 # slug: /
 ---
 
+import RemotePrompt from '@site/src/components/RemotePrompt';
 import { ArticleHead } from '../../../../src/theme/ArticleHead';
 
 <ArticleHead slug="getting-start" />
 
 # Getting started
 
-This section contains instructions on how to get started with the service and describes the main methods of submitting captchas and recognizing them.
+Connect CapMonster Cloud to your project with an AI agent or set up the integration manually.
+
+<RemotePrompt
+  id="ai-agent"
+  variant="card"
+  url="/prompts/integrate-capmonster.md"
+  txt="link"
+  title="Integrate with an AI agent"
+  description="Paste the prompt into Claude Code, Codex, Cursor or another AI agent. It will pick a suitable SDK and integrate CapMonster Cloud into your project."
+  note="Register and top up your balance in the dashboard. Save the API key in the `CAPMONSTER_API_KEY` environment variable. Do not send the key to the chat or add it to the code."
+/>
 
 ## Step 1. Create an account
 
 Before solving captchas, register at [CapMonster Cloud](https://capmonster.cloud/) in any convenient way. Then go to your [Dashboard](https://dash.capmonster.cloud), where you’ll find all the necessary information — your current balance, API key, and statistics on solved and unsolved tasks.
 
-:::tip Test balance
-After registration, you can receive **$0.1 to your balance to test the service** upon request to technical support. For more information about this and other available reward programs, see [Bonuses and loyalty program](./bonuses.mdx).
-:::
-
----
+<div className="doc-figure">
 
 ![CapMonster Cloud dashboard, Home page “Connection guide”: 1. Top up your balance (Add funds, Pricing), 2. Copy your API key (Copy, Reset), 3. Select the appropriate option. Balance $0 is at the top right.](./images/dashboard.png)
 
+</div>
+
 ## Step 2. Top up your balance
 
-The service supports several payment methods.
+The service supports several payment methods. In the dashboard click **Add funds**: USDT TRC20, Pix, Boleto, bank cards (Visa, MasterCard, MIR), Bitcoin and other cryptocurrencies, and Unionpay are available. Current prices are on the [Prices](https://capmonster.cloud/en/prices/) page.
 
-:::tip Loyalty program
-A loyalty program is available for regular users: depending on your spending over the last 30 days, an **additional bonus of up to 15%** may be automatically applied when topping up your balance. For more information about the conditions, see [Bonuses and loyalty program](./bonuses.mdx).
-:::
-
----
+<div className="doc-figure doc-figure--narrow">
 
 ![CapMonster Cloud “Balance replenishment” page: the top-up amount field holds 20 dollars, followed by payment methods such as USDT TRC20, Pix, Boleto, Visa/MasterCard/MIR, Bitcoin, other crypto and Unionpay.](./images/payment.png)
 
-Now you can automate CAPTCHA handling via the [API](../category/api/) or using the [extension](../../docs/extension).
+</div>
 
-:::tip CapMonster Cloud MCP
-With **CapMonster Cloud MCP**, you can work with CAPTCHA in AI agents and MCP-compatible applications.
-
-[Learn more about MCP](/docs/mcp/)
+:::tip Bonuses
+New users can ask support for $0.1 of test balance, and regular users get an additional bonus of up to 15% when topping up (depending on spending over the last 30 days). For more information, see [Bonuses and loyalty program](./bonuses.mdx).
 :::
 
-## Methods of sending and receiving results
+## Step 3. Choose how to integrate
+
+- **With an AI agent.** [Copy the prompt](#ai-agent) at the top of this page.
+- **With an SDK or the API.** Use an [official SDK](#code-examples) or send requests to the [API](../category/api/) yourself: the request flow is described [below](#api).
+- **With the browser extension.** See the [extension](../../docs/extension).
+
+## Official SDKs {#code-examples}
+
+For your convenience, we’ve created ready-to-use libraries for quick integration of the CapMonster Cloud API into your code. Solve various types of captchas at the lowest prices on the market!
+
+<div className="doc-sdk-table">
+
+|Language|Link to the repository|Package|
+| :- | :- | :- |
+|C#|[Nuget](https://www.nuget.org/packages/Zennolab.CapMonsterCloud.Client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver) |`Zennolab.CapMonsterCloud.Client`|
+|Python|[PyPI](https://pypi.org/project/capmonstercloudclient/)<br />[Github](https://github.com/CapMonsterCloud/capmonster-python-captcha-solver)|`capmonstercloudclient`|
+|JS|[Npm](https://www.npmjs.com/package/@zennolab_com/capmonstercloud-client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-nodejs-captcha-solver)|`@zennolab_com/capmonstercloud-client`|
+|Go|[Pkg.go.dev](https://pkg.go.dev/github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2)<br />[Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver)|`github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2`|
+|PHP|[Packagist](https://packagist.org/packages/capmonstercloud/capmonster-client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver)|`capmonstercloud/capmonster-client`|
+|Rust|[Crates.io](https://crates.io/crates/capmonstercloud-client)<br />[Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver)|`capmonstercloud-client`|
+
+</div>
+
+## Methods of sending and receiving results {#api}
 
 :::info Method address
 ```http
@@ -57,139 +83,37 @@ Request format: `JSON POST`.
 Response is always in the `JSON` format.
 :::
 
-**To solve a captcha, you need to:**
+To solve a captcha, you need to:
 
 1. Create a captcha task using [createTask](api/methods/create-task.mdx).
-2. Wait for some time. Depending on system load, the response is usually received within **300** ms to **6** s.
+2. Wait for some time. Depending on system load, the response is usually received within 300 ms to 6 s.
 3. Request the captcha solution using [getTaskResult](api/methods/get-task-result.mdx). If the captcha is not solved yet, go back to step 2.
 
-Additional method:
-
-* [Get](api/methods/get-balance.mdx) the current account balance.
-
-### Code examples
-
-For your convenience, we’ve created ready-to-use libraries for quick integration of the CapMonster Cloud API into your code. Solve various types of captchas at the lowest prices on the market!
-
-|**Language**|**Link to the repository**|
-| :- | :- | 
-|C#|- [Nuget](https://www.nuget.org/packages/Zennolab.CapMonsterCloud.Client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver) |
-|Python|- [PyPI](https://pypi.org/project/capmonstercloudclient/)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-python-captcha-solver)|
-|JS|- [Npm](https://www.npmjs.com/package/@zennolab_com/capmonstercloud-client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-nodejs-captcha-solver)|
-|Go|- [Pkg.go.dev](https://pkg.go.dev/github.com/CapMonsterCloud/capmonster-go-captcha-solver/v2)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-go-captcha-solver)|
-|PHP|- [Packagist](https://packagist.org/packages/capmonstercloud/capmonster-client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-php-captcha-solver)|
-|Rust|- [Crates.io](https://crates.io/crates/capmonstercloud-client)<br /> - [Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver)|
-
+You can also [get](api/methods/get-balance.mdx) the current account balance.
 
 ## Captcha recognition methods
 
-### 1. Via token
+There are two ways to pass a captcha: via token or via clicks. Some types, such as reCAPTCHA v2, can be solved either way.
 
-This is the basic method of captcha recognition, where you need to:
+### Via token {#1-via-token}
 
-* Manually find the parameters on the page, such as:
+CapMonster Cloud solves the captcha for you, and you pass the result to the site:
 
-  * `sitekey` (or `websiteKey`) — the unique captcha identifier
-  * `websiteURL` — the address of the page where the captcha is displayed
-* Analyze the JavaScript code and network requests to extract these values
-* Send a task to CapMonster Cloud with the required parameters
-* Receive a **token** in response — a unique code confirming the captcha solution
-* Perform **autosubmit** — send the token to the site to confirm captcha completion
+1. Find the captcha parameters on the page. Usually these are `websiteURL` (the page address) and `websiteKey` (the captcha identifier, often called `sitekey` in the site code).
+2. Create a task with these parameters and get the token or cookies in the result.
+3. Pass them to the site. A token goes where the captcha itself puts it: a form field or a callback function. Set cookies in your browser or HTTP session.
 
-> Suitable for developers who are ready to manually analyze the code and build the logic for submitting the solution.
+For details on parameters, the response and how to submit the result, see the page of the specific [captcha type](../captchas/).
 
----
+This method fits if you are ready to look into the page code and network requests.
 
-### 2. Via clicks
+### Via clicks {#2-via-clicks}
 
-This method simulates user actions (mouse movement, clicks, selecting images). It’s available through the browser extension and API. With this method, you can solve reCAPTCHA and complex image-based captchas.
+The solution repeats what a user does: picks the right images and clicks them. This is how reCAPTCHA and other image captchas are passed:
 
-This method is useful if:
+- the browser [extension](../../docs/extension) does it on its own;
+- the API returns what to click, and your code performs the clicks.
 
-* the website uses a non-standard captcha implementation;
-* parameters are encrypted or dynamically inserted;
-* the submit function is hidden deep inside scripts.
+Choose this method if the site uses a non-standard captcha or complex logic for submitting the answer: parameters are encrypted or inserted dynamically, the submit function is hidden deep in the scripts, and it is easier to pass the captcha the way a user does. The result depends on how natural the actions in your browser are: mouse movements and pauses between clicks.
 
----
-
-You can also apply the click method in [ZennoPoster](https://zennolab.com/en/products/zennoposter/). To do this, simply install our CapMonster Cloud extension (see section [CapMonster Cloud Extension Installation in ProjectMaker Browser](extension/install-instruction.mdx)) into a Chromium-based project, enter your API key, and use the extension the same way as in the Chrome system browser.
-
-:::tip Bonus for ZennoLab users
-If you already use other ZennoLab products and have previously made purchases or subscribed, your account may be eligible for **$5 to your CapMonster Cloud balance**. For more information about the conditions, see [Bonuses and loyalty program](./bonuses.mdx).
-:::
-
-## Token submission examples in ZennoPoster
-
-There are several ways to pass a captcha token in ZennoPoster, for example, using ready-made **ProjectMaker actions** or with **HTTP requests**.
-
-### Using ProjectMaker actions
-
-1. Integrate CapMonster Cloud in ProjectMaker (**Settings** → **Captchas** → Select `CapMonster Cloud` module, enter your API key).
-
-2. Add actions **Clear cookies** → **Navigate to page** (for example, for reCaptcha v.2 — [https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high](https://lessons.zennolab.com/captchas/recaptcha/v2_simple.php?level=high)) → **Recognize ReCaptcha**.
-
-3. In the **Recognize ReCaptcha** action properties, select the `CapMonsterCloud.dll` module, specify the captcha type (`reCAPTCHA v.2`), and recognition method (**In tab** or **Via sitekey**):
-
-![ZennoPoster ProjectMaker, “Recognize ReCaptcha” action: module CapMonsterCloud.dll, type “reCaptcha v2 recognition”, method “In tab” (underlined), with the “res” variable saving the task ID.](./images/getting-started-1.png)
-
-4. When choosing **Via sitekey**, enter the captcha data (`sitekey`) and URL (the page address where the captcha is located):
-
-> *How to find the parameters for reCAPTCHA v.2 you can learn [here](./../captchas/no-captcha-task#how-to-find-all-required-parameters-for-task-creation).*
-
----
-
-![ZennoPoster ProjectMaker, “Recognize ReCaptcha” action: CapMonsterCloud.dll, “reCaptcha v2 recognition”, method “Via SiteKey” with the SiteKey and page URL fields filled in (underlined).](./images/getting-started-2.png)
-
-**reCAPTCHA v.3**
-
-1. Add actions **Clear cookies** → **Navigate to page** (for example, [https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta](https://lessons.zennolab.com/captchas/recaptcha/v3.php?level=beta)) → **Recognize ReCaptcha**.
-
-2. In the action properties, select the CapMonsterCloud.dll module, specify captcha type (reCAPTCHA v.3), method (**In tab** or **Via Sitekey**), and also provide `Action` and `minScore`.
-
-> *How to find the parameters for reCAPTCHA v.3 you can learn [here](./../captchas/recaptcha-v3-task#how-to-find-all-required-parameters-for-task-creation).*
-
----
-
-![ZennoPoster ProjectMaker, “Recognize ReCaptcha” action: CapMonsterCloud.dll, “reCaptcha v3 recognition”, “Via SiteKey”; SiteKey, URL, Action “verify” and Min score “0.3” are filled in, token saved to variable “token”.](./images/getting-started-3.png)
-
-<!-- ### hCaptcha
-
-1. Add the “Recognize hCaptcha” action into your project after navigating to the page with the captcha;
-
-2. In the “Recognize hCaptcha” action properties, choose the method (In tab or Via Sitekey). If using Sitekey, enter the sitekey and captcha page URL:
-
-![](./images/getting-started-4.png) -->
-
-### Using HTTP requests
-
-For some types of captchas, there are no ready-made ProjectMaker actions, so you need to use the extension or compose requests manually to solve the captcha.
-
-1. Add **Variable Processing** action (**Add action** → **Data** → **Variable Processing**), choose **Set Value**, and enter your CapMonster Cloud API key:
-
-![ZennoPoster Variable Processing action: “Set value” with the CapMonster Cloud API key typed into the Value field, stored in the local variable “api”.](./images/getting-started-5.png)
-
-2. Add **HTTP** → **POST request** action (if necessary, specify proxy details):
-
-![ZennoPoster HTTP POST request: URL https://api.capmonster.cloud/createTask, JSON body with clientKey from the api_key variable and task type “TurnstileTaskProxyless” with websiteURL and websiteKey; result goes to variable “res”.](./images/getting-started-6.png)
-
-3. Add **JSON/XML Processing** action (**Add action** → **Data** → **JSON/XML Processing**), choose **Parsing**, type — JSON, and for parsing text select **Set Value from Variable**:
-
-![ZennoPoster JSON/XML Processing action: “Parsing”, type Json, text to parse is \{-Variable.res-\}.](./images/getting-started-7.png)
-
-4. Add **Variable Processing** action and set the value to `{-Json.taskId-}`:
-
-![ZennoPoster Variable Processing action: “Set value” to \{-Json.taskId-\}, saved to the local variable “tskid”.](./images/getting-started-8.png)
-
-5. Form a new POST request to get the result:
-
-![ZennoPoster HTTP POST request: URL https://api.capmonster.cloud/getTaskResult/, JSON body with clientKey from the api_key variable and taskId from the tskid variable; result goes to variable “res2”.](./images/getting-started-9.png)
-
-6. Add a **Parsing** action in **JSON/XML Processing**:
-
-![ZennoPoster JSON/XML Processing action: “Parsing”, type Json, text to parse is \{-Variable.res2-\}.](./images/getting-started-10.png)
-
-7. Insert the received token into the required captcha form (after analyzing the page code) using the **Set Value** action:
-
-![ZennoPoster Set Value action: writes \{-Variable.token-\} into the page element with tag input:hidden and attribute name equal to “cf-turnstile-response”.](./images/getting-started-11.png)
-
-
+Clicks also work in [ZennoPoster](https://zennolab.com/en/products/zennoposter/): [install the extension](extension/install-instruction.mdx) into a Chromium-based project and enter your API key. To pass a token from ZennoPoster, see the [examples](external-services/zennoposter.mdx).
