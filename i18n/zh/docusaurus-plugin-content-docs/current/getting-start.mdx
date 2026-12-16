@@ -11,16 +11,16 @@ import { ArticleHead } from '../../../../src/theme/ArticleHead';
 
 # 入门指南
 
-开始使用所需的一切：账号、API 密钥、余额以及各种集成方式。
+使用 AI 代理将 CapMonster Cloud 接入您的项目，或手动配置集成。
 
 <RemotePrompt
   id="ai-agent"
   variant="card"
   url="/prompts/integrate-capmonster.md"
   txt="link"
-  title="从 AI 代理开始"
-  description="将提示词（prompt）粘贴给 Claude Code、Codex、Cursor 或其他 AI 代理：它会了解 CapMonster Cloud，识别项目的技术栈，选择合适的 SDK，并将验证码识别集成到您的代码中。"
-  note="第一步和第二步需要您自己在控制面板中完成：代理无法注册或充值。请将 API 密钥保存在环境变量 `CAPMONSTER_API_KEY` 中，不要粘贴到代码或代理的聊天中。"
+  title="使用 AI 代理集成"
+  description="将提示词（prompt）粘贴到 Claude Code、Codex、Cursor 或其他 AI 代理中。它会选择合适的 SDK，并将 CapMonster Cloud 集成到您的项目中。"
+  note="请在控制面板中注册并充值。将 API 密钥保存在环境变量 `CAPMONSTER_API_KEY` 中。不要把密钥发送到聊天中，也不要添加到代码里。"
 />
 
 ## 第一步：创建账号
@@ -113,14 +113,6 @@ CapMonster Cloud 为您识别验证码，您再将结果提交给网站：
 - 浏览器[扩展](../../docs/extension)会自动完成；
 - API 返回需要点击的位置，由您的代码执行点击。
 
-以下情况适合选择这种方式：
-
-- 网站使用非标准的验证码实现；
-- 验证码参数被加密或动态注入；
-- 提交（submit）函数深藏在脚本中。
+如果网站使用非标准的验证码，或提交答案的逻辑很复杂（参数被加密或动态注入，提交函数深藏在脚本中），像用户一样直接点击会更简单，此时可选择这种方式。结果取决于您浏览器中的操作是否自然：鼠标移动和点击之间的停顿。
 
 点击方式也适用于 [ZennoPoster](https://zennolab.com/zh/products/zennoposter/)：在 Chromium 引擎的项目中[安装扩展](extension/install-instruction.mdx)并输入 API 密钥即可。如何从 ZennoPoster 提交 token，请参阅[示例](external-services/zennoposter.mdx)。
-
-:::tip ZennoLab 用户奖励
-如果您已经使用其他 ZennoLab 产品，并且此前购买过产品或订阅，则您的账户可能有资格获得 $5 的 CapMonster Cloud 余额。有关具体条件，请参阅[奖励与忠诚度计划](./bonuses.mdx)。
-:::

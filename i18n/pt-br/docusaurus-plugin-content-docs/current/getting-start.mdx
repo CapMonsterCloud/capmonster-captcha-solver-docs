@@ -11,16 +11,16 @@ import { ArticleHead } from '../../../../src/theme/ArticleHead';
 
 # Primeiros passos
 
-Tudo o que você precisa para começar: conta, chave de API, saldo e formas de integração.
+Conecte o CapMonster Cloud ao seu projeto com um agente de IA ou configure a integração manualmente.
 
 <RemotePrompt
   id="ai-agent"
   variant="card"
   url="/prompts/integrate-capmonster.md"
   txt="link"
-  title="Comece com um agente de IA"
-  description="Cole o prompt no Claude Code, Codex, Cursor ou em outro agente de IA: ele aprende o que é o CapMonster Cloud, identifica a stack do projeto, escolhe um SDK e adiciona a resolução de captchas ao seu código."
-  note="Os passos 1 e 2 você faz no painel: o agente não consegue se registrar nem recarregar o saldo. Guarde a chave de API na variável de ambiente `CAPMONSTER_API_KEY` e não a cole no código nem no chat com o agente."
+  title="Integração com um agente de IA"
+  description="Cole o prompt no Claude Code, Codex, Cursor ou em outro agente de IA. Ele escolherá o SDK adequado e integrará o CapMonster Cloud ao seu projeto."
+  note="Registre-se e recarregue o saldo no painel. Salve a chave de API na variável de ambiente `CAPMONSTER_API_KEY`. Não envie a chave no chat nem a adicione ao código."
 />
 
 ## Passo 1. Crie uma conta
@@ -111,14 +111,6 @@ A solução repete o que o usuário faz: escolhe as imagens certas e clica nelas
 - a [extensão](../../docs/extension) de navegador faz isso sozinha;
 - a API devolve onde clicar, e o seu código executa os cliques.
 
-Escolha este método se:
-
-- o site usa uma implementação de captcha fora do padrão;
-- os parâmetros do captcha são criptografados ou inseridos dinamicamente;
-- a função de envio está escondida no fundo dos scripts.
+Escolha este método se o site usa um captcha fora do padrão ou uma lógica complexa para enviar a resposta: os parâmetros são criptografados ou inseridos dinamicamente, a função de envio está escondida no fundo dos scripts, e é mais simples passar o captcha como um usuário faz. O resultado depende de quão naturais são as ações no seu navegador: movimentos do mouse e pausas entre os cliques.
 
 Os cliques também funcionam no [ZennoPoster](https://zennolab.com/en/products/zennoposter/): [instale a extensão](extension/install-instruction.mdx) em um projeto com motor Chromium e informe a chave de API. Para enviar um token pelo ZennoPoster, veja os [exemplos](external-services/zennoposter.mdx).
-
-:::tip Bônus para usuários da ZennoLab
-Se você já utiliza outros produtos da ZennoLab e anteriormente realizou compras ou assinou planos, sua conta pode ter direito a US$ 5 no saldo do CapMonster Cloud. Para mais informações sobre as condições, consulte a seção [Bônus e programa de fidelidade](./bonuses.mdx).
-:::

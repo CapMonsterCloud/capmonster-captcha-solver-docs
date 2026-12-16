@@ -14,16 +14,16 @@ import { ArticleHead } from '../../../../src/theme/ArticleHead';
 
 # Getting started
 
-Everything you need to start: an account, an API key, a balance and the ways to integrate.
+Connect CapMonster Cloud to your project with an AI agent or set up the integration manually.
 
 <RemotePrompt
   id="ai-agent"
   variant="card"
   url="/prompts/integrate-capmonster.md"
   txt="link"
-  title="Start with an AI agent"
-  description="Paste the prompt into Claude Code, Codex, Cursor or another AI agent: it learns what CapMonster Cloud is, detects your project's stack, picks an SDK and adds captcha solving to your code."
-  note="Steps 1 and 2 you do yourself in the dashboard: an agent cannot register or top up the balance. Keep the API key in the `CAPMONSTER_API_KEY` environment variable and do not paste it into code or an agent chat."
+  title="Integrate with an AI agent"
+  description="Paste the prompt into Claude Code, Codex, Cursor or another AI agent. It will pick a suitable SDK and integrate CapMonster Cloud into your project."
+  note="Register and top up your balance in the dashboard. Save the API key in the `CAPMONSTER_API_KEY` environment variable. Do not send the key to the chat or add it to the code."
 />
 
 ## Step 1. Create an account
@@ -114,14 +114,6 @@ The solution repeats what a user does: picks the right images and clicks them. T
 - the browser [extension](../../docs/extension) does it on its own;
 - the API returns what to click, and your code performs the clicks.
 
-Choose this method if:
-
-- the site uses a non-standard captcha implementation;
-- captcha parameters are encrypted or inserted dynamically;
-- the submit function is hidden deep in the scripts.
+Choose this method if the site uses a non-standard captcha or complex logic for submitting the answer: parameters are encrypted or inserted dynamically, the submit function is hidden deep in the scripts, and it is easier to pass the captcha the way a user does. The result depends on how natural the actions in your browser are: mouse movements and pauses between clicks.
 
 Clicks also work in [ZennoPoster](https://zennolab.com/en/products/zennoposter/): [install the extension](extension/install-instruction.mdx) into a Chromium-based project and enter your API key. To pass a token from ZennoPoster, see the [examples](external-services/zennoposter.mdx).
-
-:::tip Bonus for ZennoLab users
-If you already use other ZennoLab products and have previously made purchases or subscribed, your account may be eligible for $5 to your CapMonster Cloud balance. For more information about the conditions, see [Bonuses and loyalty program](./bonuses.mdx).
-:::
