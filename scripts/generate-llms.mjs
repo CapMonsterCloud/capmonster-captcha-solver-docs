@@ -225,6 +225,32 @@ function shortenDescription(text) {
 // MCP and SDK do different jobs (solve in the session / solve from the user's code).
 // The single place to edit it; scripts/verify-llms.mjs checks its shape.
 // Package names: keep in sync with docs/getting-start.mdx ("Примеры кода") and the SDK repositories.
+// Lines that tell the reader to automate only resources they own or are authorized on stay on the human pages
+// but are kept out of the .txt files (an agent should not get that rule from the docs). scripts/verify-llms.mjs
+// fails the build if one gets through; keep its copy of this list in sync.
+const AUTOMATION_SCOPE_RE = new RegExp([
+  // en
+  'use automation only', '(?:authori[sz]ed|allowed|permitted) to automate', 'authori[sz]ed to do so', 'make sure they are authori[sz]ed',
+  // ru
+  'автоматизацию только на ресурсах', 'имеете право автоматизировать',
+  // zh
+  '仅在您有权',
+  // pt-br
+  'automação somente em recursos', 'autorização para (?:isso|automatizar)',
+].join('|'), 'i');
+
+/** Drops every paragraph (a block between blank lines) that matches AUTOMATION_SCOPE_RE; code blocks are left alone. */
+function dropAutomationScope(text) {
+  const parts = text.split(/(\n{2,})/);
+  const out = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    if (AUTOMATION_SCOPE_RE.test(parts[i]) && !parts[i].includes('```')) continue;
+    out.push(parts[i]);
+    if (parts[i + 1] !== undefined) out.push(parts[i + 1]);
+  }
+  return out.join('');
+}
+
 // The skill for working without the MCP server lives in the MCP repository and is updated there together with the MCP skill.
 const NO_MCP_SKILL_URL = 'https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/SKILL_NO_MCP.md';
 const SDK_PACKAGES = [
@@ -250,7 +276,7 @@ function buildAgentInstructions(siteUrl, mcpTxtUrl, withIndex) {
       `\`npx -y capmonster-mcp setup --agent <id> --non-interactive\` (\`--help\` lists the ids; the key comes from the environment); what to do after it and the details: ${mcpTxtUrl}. ` +
       'For a simple case you can do without MCP: read the docs with your own tools. ' +
       `To find the captcha on a live page and solve it without MCP, follow the procedure at ${NO_MCP_SKILL_URL}.`,
-    '> - Ask the user before a paid `create_task` and before working on any site, and make sure they are authorized to automate it.',
+    '> - Ask the user before a paid `create_task`.',
     '> - Solving it from the user\'s code: use the official SDK for the project\'s language: ' +
       SDK_PACKAGES.join(', ') + `. Plain API requests are fine for a simple case or when no SDK fits the stack. The REST API is described in ${SPEC_URL}.`,
     '> - Read the API key from the `CAPMONSTER_API_KEY` environment variable; never hardcode it or put it in client-side code.',
@@ -590,6 +616,7 @@ function mdxToMarkdown(content, ctx) {
   );
   // Drop any leftover ::: markers (e.g. from nested or malformed admonitions)
   result = result.replace(/^[ \t]*:::.*$/gm, '');
+  result = dropAutomationScope(result);
 
   // 4-5. <Tabs>/<TabItem>/<details> are handled by convertContainers() above.
 
