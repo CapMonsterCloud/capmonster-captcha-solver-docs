@@ -79,12 +79,14 @@ If you are using a proxy with IP authorization, make sure to whitelist the addre
   Unique task identifier obtained from the website.<br />
   Example: `3dd28253be6cc0c54d95f7f98c517e68744597cc6e66109619d1ac975c39181c`
   > **Important:** parameter names differ between Altcha versions: in Altcha v2 (challenge format v2) this field corresponds to `nonce` from the `parameters` object (`nonce` = `challenge`)!<br />
+  > For challenge format v2, pass the whole `parameters` object and `signature` to `metadata` as-is, see the section [Altcha v2: challenge format with the `parameters` object](#altcha-v2-challenge-format-with-the-parameters-object).<br />
 
   ---
 
   <ParamItem title="iterations (inside metadata)" required="required" type="string" />
   Number of iterations or the maximum number for calculations.
   > **Important:** parameter names differ between Altcha versions: `cost` = `iterations` (Altcha v2), `maxnumber` = `iterations` (Altcha v1)!<br />
+  > For challenge format v2, pass the whole `parameters` object and `signature` to `metadata` as-is, see the section [Altcha v2: challenge format with the `parameters` object](#altcha-v2-challenge-format-with-the-parameters-object).<br />
   
   Example: `5000`
 
@@ -291,12 +293,12 @@ Below are examples of extracting Altcha parameters needed to submit a solving ta
 After obtaining the required parameters, you need to pass them into the `metadata` object when creating a task in CapMonster Cloud. Example structure:
 
 ```javascript
-metadata: {
+const metadata = {
   challenge: "<challenge or nonce value>", 
   iterations: "<maxnumber or cost value>", // must be enclosed in quotes, like all other parameters
   salt: "<salt value>",             
   signature: "<signature value>",  
-}
+};
 ```
 
 ### Altcha v2: challenge format with the `parameters` object
@@ -318,16 +320,28 @@ In newer Altcha implementations (challenge format v2) the captcha parameters req
 }
 ```
 
-These response fields are passed to `metadata` as follows:
+Pass the entire server response to `metadata` as-is: the whole `parameters` object and the `signature` field, without splitting them into separate fields. Example of the `metadata` object:
 
-| Field in the site response | Field in `metadata` |
-|---|---|
-| `parameters.nonce` | `challenge` |
-| `parameters.cost` | `iterations` |
-| `parameters.salt` | `salt` |
-| `signature` (top level) | `signature` |
+```json
+{
+  "metadata": {
+    "parameters": {
+      "algorithm": "PBKDF2/SHA-256",
+      "cost": 5000,
+      "expiresAt": 1795535860,
+      "keyLength": 32,
+      "keyPrefix": "00",
+      "nonce": "b6ae67260248a78d005047ece3fca744",
+      "salt": "05762169d8feb9251b66660faffcd041"
+    },
+    "signature": "5e47c17fed56fff87e03b264cece06c00bbc88c8f0af56cc839c5483e848d334"
+  }
+}
+```
 
-The remaining fields (`algorithm`, `keyLength`, `keyPrefix`, `expiresAt` and others) are not passed to `metadata`: the four fields from the table are enough to create a task.
+:::warning
+Do not reduce `metadata` to the four fields (`challenge`, `iterations`, `salt`, `signature`) by mapping `nonce`, `cost` and `salt` from the `parameters` object into them: the solver will set `keyPrefix: "00"` instead of the value from the response and will not include `expiresAt` in the token, and the site will reject such a token.
+:::
 
 ### Altcha codeChallenge: image with the code
 
