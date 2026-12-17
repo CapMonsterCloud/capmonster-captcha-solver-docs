@@ -89,6 +89,8 @@ const BLOCK_MAX_LINES = 8;
 const BLOCK_MUST_CONTAIN = [
   'CAPMONSTER_API_KEY', UA_SOURCE_URL, `${SITE_URL}${cfg.urlPrefix}/mcp/getting-started.txt`,
   'npx -y capmonster-mcp setup', 'https://api.capmonster.cloud/openapi.json',
+  // the skill for working without MCP (lives in the MCP repository)
+  'capmonster-mcp-captcha-solver/main/capmonster_agent/SKILL_NO_MCP.md',
   // official SDK package names (keep in sync with docs/getting-start.mdx)
   'capmonstercloudclient', '@zennolab_com/capmonstercloud-client', 'Zennolab.CapMonsterCloud.Client',
   'github.com/CapMonsterCloud/capmonster-go-captcha-solver', 'capmonstercloud/capmonster-client', 'capmonstercloud-client',

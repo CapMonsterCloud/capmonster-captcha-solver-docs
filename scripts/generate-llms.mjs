@@ -225,6 +225,8 @@ function shortenDescription(text) {
 // MCP and SDK do different jobs (solve in the session / solve from the user's code).
 // The single place to edit it; scripts/verify-llms.mjs checks its shape.
 // Package names: keep in sync with docs/getting-start.mdx ("Примеры кода") and the SDK repositories.
+// The skill for working without the MCP server lives in the MCP repository and is updated there together with the MCP skill.
+const NO_MCP_SKILL_URL = 'https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/SKILL_NO_MCP.md';
 const SDK_PACKAGES = [
   'Python `capmonstercloudclient` (PyPI)',
   'Node.js `@zennolab_com/capmonstercloud-client` (npm)',
@@ -246,7 +248,8 @@ function buildAgentInstructions(siteUrl, mcpTxtUrl, withIndex) {
     '> - CapMonster MCP is an optional helper for writing the integration: it gives you a browser, the documentation and the task parameters. ' +
       'If its tools are connected, use them and do not set them up again. If they are not, set them up only when the task needs them and the user agrees: ' +
       `\`npx -y capmonster-mcp setup --agent <id> --non-interactive\` (\`--help\` lists the ids; the key comes from the environment); what to do after it and the details: ${mcpTxtUrl}. ` +
-      'For a simple case you can do without MCP: read the docs with your own tools.',
+      'For a simple case you can do without MCP: read the docs with your own tools. ' +
+      `To find the captcha on a live page and solve it without MCP, follow the procedure at ${NO_MCP_SKILL_URL}.`,
     '> - Ask the user before a paid `create_task` and before working on any site, and make sure they are authorized to automate it.',
     '> - Solving it from the user\'s code: use the official SDK for the project\'s language: ' +
       SDK_PACKAGES.join(', ') + `. Plain API requests are fine for a simple case or when no SDK fits the stack. The REST API is described in ${SPEC_URL}.`,
