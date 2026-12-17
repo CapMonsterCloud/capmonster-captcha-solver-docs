@@ -99,6 +99,7 @@ const PRICES_TIMEOUT_MS = 10_000;
 // Text for React components that carry content but have no MDX body.
 // Keep in sync with:
 //   src/components/McpNotice/index.js      (mcpTitle / mcpText / mcpLink)
+//   src/components/TypePrompt/index.js     (typePromptTitle / typePromptText / mcpAside)
 //   src/locales/<locale>.json              (moreBlogInfo, hundred* strings)
 const COMPONENT_TEXT = {
   en: {
@@ -106,6 +107,9 @@ const COMPONENT_TEXT = {
     mcpText: 'CapMonster Cloud MCP can also be used to detect and solve CAPTCHA.',
     mcpLink: 'Learn more about MCP',
     promptIntro: 'Prompt for the AI agent',
+    typePromptTitle: 'Solve {name} with an AI agent',
+    typePromptText: 'Paste the prompt into Claude Code, Codex, Cursor or another AI agent: it reads this page, takes the parameters from your site and adds the solving to your code.',
+    mcpAside: 'or use CapMonster Cloud MCP',
     moreBlogInfo: 'More on the topic in our blog',
     fullPriceText: 'View full price',
     pricesPageUrl: 'https://capmonster.cloud/en/prices/',
@@ -123,6 +127,9 @@ const COMPONENT_TEXT = {
     mcpText: 'Для распознавания и решения CAPTCHA также можно использовать CapMonster Cloud MCP.',
     mcpLink: 'Подробнее о работе с MCP',
     promptIntro: 'Промпт для ИИ-агента',
+    typePromptTitle: 'Решите {name} с помощью AI-агента',
+    typePromptText: 'Вставьте промпт в Claude Code, Codex, Cursor или другого AI-агента: он прочитает эту страницу, возьмёт параметры с вашего сайта и встроит решение в ваш код.',
+    mcpAside: 'или используйте CapMonster Cloud MCP',
     moreBlogInfo: 'Ещё больше по теме в нашем блоге',
     fullPriceText: 'Посмотреть полный прайс',
     pricesPageUrl: 'https://capmonster.cloud/ru/prices/',
@@ -537,6 +544,16 @@ function mdxToMarkdown(content, ctx) {
     const token = STASH(`${fence}text\n${text.trim()}\n${fence}`);
     fences.add(Number(token.match(/\d+/)[0]));
     return `${before}\n${ctx.text.promptIntro} (${url}):\n\n${token}\n${after}`;
+  });
+
+  // 1e. <TypePrompt name="X" slug="y" />: card with a generated prompt per captcha type (scripts/generate-type-prompts.mjs).
+  //     The .txt carries the title, the description, the link to the prompt and the MCP pointer; the buttons stay in the HTML.
+  result = result.replace(/<TypePrompt\b([^>]*?)\/>/g, (whole, attrs) => {
+    const name = (attrs.match(/\bname=["']([^"']+)["']/) || [])[1];
+    const slug = (attrs.match(/\bslug=["']([^"']+)["']/) || [])[1];
+    if (!name || !slug) return whole;
+    const t = ctx.text;
+    return `\n## ${t.typePromptTitle.replace('{name}', name)}\n\n${t.typePromptText}\n\n${t.promptIntro}: ${ctx.siteUrl}/prompts/types/${slug}.md\n\n[${t.mcpAside}](${ctx.mcpUrl})\n`;
   });
 
   // 2. <ParamItem title="X" required type="Y" /> -> **X** (Y, required):

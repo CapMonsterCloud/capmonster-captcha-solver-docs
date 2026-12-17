@@ -278,3 +278,12 @@
   background: transparent;
   border: 0;
 }
+
+.cardAside {
+  color: var(--card-muted);
+  font-size: 13px;
+}
+
+.cardAside a {
+  color: var(--card-accent);
+}
