@@ -293,12 +293,12 @@ Below are examples of extracting Altcha parameters needed to submit a solving ta
 After obtaining the required parameters, you need to pass them into the `metadata` object when creating a task in CapMonster Cloud. Example structure:
 
 ```javascript
-metadata: {
+const metadata = {
   challenge: "<challenge or nonce value>", 
   iterations: "<maxnumber or cost value>", // must be enclosed in quotes, like all other parameters
   salt: "<salt value>",             
   signature: "<signature value>",  
-}
+};
 ```
 
 ### Altcha v2: challenge format with the `parameters` object
