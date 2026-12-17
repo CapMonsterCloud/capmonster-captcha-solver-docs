@@ -10,6 +10,8 @@ import TabItem from '@theme/TabItem';
 import RemotePrompt from '@site/src/components/RemotePrompt';
 import BlogLink from '@theme/BlogLink';
 import TxtAlternate from '@site/src/components/TxtAlternate';
+import HumanOnly from '@site/src/components/HumanOnly';
+import AgentNote from '@site/src/components/AgentNote';
 
 <TxtAlternate />
 
@@ -108,6 +110,8 @@ npx -y capmonster-mcp setup
 
 <TabItem value="python" label="Python / PyPI">
 
+<HumanOnly>
+
 ```json
 {
   "mcpServers": {
@@ -125,6 +129,14 @@ npx -y capmonster-mcp setup
   }
 }
 ```
+
+</HumanOnly>
+
+<AgentNote>
+
+条目相同，但在 `capmonster` 中设置 `"command": "uvx"` 和 `"args": ["capmonster-mcp"]`。
+
+</AgentNote>
 
 </TabItem>
 </Tabs>
@@ -179,10 +191,14 @@ args = ["-y", "capmonster-mcp-patchright"]
 
 在不创建付费任务的情况下检查账户：调用 `get_balance` 和 `get_supported_tasks`，或让代理执行：
 
+<div className="wrap-code">
+
 ```text
 调用 get_balance 和 get_supported_tasks，
 只告诉我连接是否正常。
 ```
+
+</div>
 
 代理应报告您的余额以及支持的 CAPTCHA 类型列表。您也可以运行 `check_setup` prompt，参见[预置场景](/docs/mcp#ready-made-scenarios-mcp-prompts)。如果出现问题，请参阅[故障排除](/docs/mcp/troubleshooting)。
 
@@ -211,10 +227,14 @@ args = ["-y", "capmonster-mcp-patchright"]
 
 通过 `patchright` 工具打开 `https://example.com`，或让代理执行：
 
+<div className="wrap-code">
+
 ```text
 在浏览器中打开 https://example.com，
 只告诉我是否正常。
 ```
+
+</div>
 
 浏览器服务器需要 Google Chrome。如果页面无法打开，请参阅[故障排除](/docs/mcp/troubleshooting)。
 
@@ -222,12 +242,16 @@ args = ["-y", "capmonster-mcp-patchright"]
 
 在公开的 reCAPTCHA 演示页面上进行测试解决会消耗少量余额，因此仅在需要时运行。Prompt：
 
+<div className="wrap-code">
+
 ```text
 使用 CapMonster Cloud 解决
 https://www.google.com/recaptcha/api2/demo
 上的 CAPTCHA，提交表单，
 并告诉我页面显示了什么。
 ```
+
+</div>
 
 代理会打开页面，通过 CapMonster Cloud 解决 CAPTCHA 并提交表单。当页面显示 **Verification Success… Hooray!** 时，任务即告完成。
 

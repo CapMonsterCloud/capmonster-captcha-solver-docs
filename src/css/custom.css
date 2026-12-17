@@ -589,6 +589,21 @@ a[class*='cardContainer'] {
   border-left: 3px solid #7d6eff;
 }
 
+/* A prompt in a code block is prose: it wraps instead of scrolling sideways */
+.wrap-code pre,
+.wrap-code code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Two section tabs (Prompt setup / Manual setup) share the width on a phone, the long label wraps */
+@media (max-width: 480px) {
+  .setup-tabs li {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
 /* 5 tabs (JavaScript / Python / C# / Rust / Go) do not fit a phone with the default padding */
 @media (max-width: 480px) {
   .full-width-tabs li {

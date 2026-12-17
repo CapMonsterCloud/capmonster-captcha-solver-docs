@@ -518,6 +518,8 @@ function mdxToMarkdown(content, ctx) {
   // 1b. MDX and HTML comments first: a commented-out <TabItem> must not unbalance the containers below.
   result = result.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
   result = result.replace(/<!--[\s\S]*?-->/g, '');
+  // <HumanOnly> is content for people (for example a second copy of a config that an <AgentNote> sums up in a line): not in the .txt.
+  result = result.replace(/<HumanOnly>[\s\S]*?<\/HumanOnly>/g, '');
 
   // 1c. Tabs, details, method blocks, image wrappers: nesting-aware, dedented, tab names become headings.
   result = convertContainers(result, 0, stash);

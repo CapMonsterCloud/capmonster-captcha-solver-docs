@@ -10,6 +10,8 @@ import TabItem from '@theme/TabItem';
 import RemotePrompt from '@site/src/components/RemotePrompt';
 import BlogLink from '@theme/BlogLink';
 import TxtAlternate from '@site/src/components/TxtAlternate';
+import HumanOnly from '@site/src/components/HumanOnly';
+import AgentNote from '@site/src/components/AgentNote';
 
 <TxtAlternate />
 
@@ -108,6 +110,8 @@ npx -y capmonster-mcp setup
 
 <TabItem value="python" label="Python / PyPI">
 
+<HumanOnly>
+
 ```json
 {
   "mcpServers": {
@@ -125,6 +129,14 @@ npx -y capmonster-mcp setup
   }
 }
 ```
+
+</HumanOnly>
+
+<AgentNote>
+
+Те же две записи, но у `capmonster` укажите `"command": "uvx"` и `"args": ["capmonster-mcp"]`.
+
+</AgentNote>
 
 </TabItem>
 </Tabs>
@@ -179,10 +191,14 @@ args = ["-y", "capmonster-mcp-patchright"]
 
 Проверьте аккаунт, не создавая платную задачу: вызовите `get_balance` и `get_supported_tasks` или попросите об этом агента:
 
+<div className="wrap-code">
+
 ```text
 Вызови get_balance и get_supported_tasks
 и скажи только, работает ли подключение.
 ```
+
+</div>
 
 Агент должен сообщить ваш баланс и список поддерживаемых типов CAPTCHA. Можно также запустить prompt `check_setup`, см. [Готовые сценарии](/docs/mcp#ready-made-scenarios-mcp-prompts). Если что-то не работает, см. [Устранение неполадок](/docs/mcp/troubleshooting).
 
@@ -211,10 +227,14 @@ args = ["-y", "capmonster-mcp-patchright"]
 
 Откройте https://example.com через инструменты `patchright` или попросите об этом агента:
 
+<div className="wrap-code">
+
 ```text
 Открой https://example.com в браузере
 и скажи только, получилось ли.
 ```
+
+</div>
 
 Браузерному серверу нужен Google Chrome. Если страница не открывается, см. [Устранение неполадок](/docs/mcp/troubleshooting).
 
@@ -222,12 +242,16 @@ args = ["-y", "capmonster-mcp-patchright"]
 
 Тестовое решение на публичной демо-странице reCAPTCHA тратит немного средств с баланса, поэтому запускайте его, только если оно нужно. Prompt:
 
+<div className="wrap-code">
+
 ```text
 Реши CAPTCHA на странице
 https://www.google.com/recaptcha/api2/demo
 через CapMonster Cloud, отправь форму
 и скажи, что написано на странице.
 ```
+
+</div>
 
 Агент откроет страницу, решит CAPTCHA через CapMonster Cloud и отправит форму. Задача выполнена, когда на странице появится **Verification Success… Hooray!**
 
