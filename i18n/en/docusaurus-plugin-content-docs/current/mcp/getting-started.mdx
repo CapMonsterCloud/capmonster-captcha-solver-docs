@@ -11,6 +11,8 @@ import TabItem from '@theme/TabItem';
 import RemotePrompt from '@site/src/components/RemotePrompt';
 import BlogLink from '@theme/BlogLink';
 import TxtAlternate from '@site/src/components/TxtAlternate';
+import HumanOnly from '@site/src/components/HumanOnly';
+import AgentNote from '@site/src/components/AgentNote';
 
 <TxtAlternate />
 
@@ -109,6 +111,8 @@ All clients use the same two entries. Choose the implementation of `capmonster-m
 
 <TabItem value="python" label="Python / PyPI">
 
+<HumanOnly>
+
 ```json
 {
   "mcpServers": {
@@ -126,6 +130,14 @@ All clients use the same two entries. Choose the implementation of `capmonster-m
   }
 }
 ```
+
+</HumanOnly>
+
+<AgentNote>
+
+The same two entries, but in `capmonster` set `"command": "uvx"` and `"args": ["capmonster-mcp"]`.
+
+</AgentNote>
 
 </TabItem>
 </Tabs>
@@ -180,10 +192,14 @@ For the Python version, set `command = "uvx"` and `args = ["capmonster-mcp"]` in
 
 Check the account without creating a paid task: call `get_balance` and `get_supported_tasks` yourself or ask the agent:
 
+<div className="wrap-code">
+
 ```text
 Call get_balance and get_supported_tasks
 and tell me only whether the connection works.
 ```
+
+</div>
 
 The agent should report your balance and the list of supported CAPTCHA types. You can also run the `check_setup` prompt, see [Ready-made scenarios](/docs/mcp#ready-made-scenarios-mcp-prompts). If something does not work, see [Troubleshooting](/docs/mcp/troubleshooting).
 
@@ -212,10 +228,14 @@ If the agent will solve CAPTCHAs on web pages (step 4 does), also check the brow
 
 Open https://example.com with the `patchright` tools or ask the agent:
 
+<div className="wrap-code">
+
 ```text
 Open https://example.com in the browser
 and tell me only whether it works.
 ```
+
+</div>
 
 The browser server needs Google Chrome. If the page does not open, see [Troubleshooting](/docs/mcp/troubleshooting).
 
@@ -223,12 +243,16 @@ The browser server needs Google Chrome. If the page does not open, see [Troubles
 
 A test solve on the public reCAPTCHA demo page uses a small amount of your balance, so run it only when you want one. The prompt:
 
+<div className="wrap-code">
+
 ```text
 Solve the CAPTCHA on
 https://www.google.com/recaptcha/api2/demo
 with CapMonster Cloud, submit the form
 and tell me what the page says.
 ```
+
+</div>
 
 The agent opens the page, solves the CAPTCHA through CapMonster Cloud and submits the form. The task is done when the page shows **Verification Success… Hooray!**
 
