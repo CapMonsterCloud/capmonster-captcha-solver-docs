@@ -321,12 +321,12 @@ https://ru.api.capmonster.cloud/getTaskResult
 После получения необходимых параметров их нужно передать в объект `metadata` при создании задачи в CapMonster Cloud. Пример структуры:
 
 ```javascript
-metadata: {
+const metadata = {
   challenge: "<значение challenge или nonce>", 
   iterations: "<значение maxnumber или cost>", // необходимо оформлять в кавычках, как и остальные параметры
   salt: "<значение salt>",             
   signature: "<значение signature>",  
-}
+};
   ```
 
 ### Altcha v2: формат challenge с объектом `parameters`
