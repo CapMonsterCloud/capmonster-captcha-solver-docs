@@ -50,8 +50,8 @@ Novos usuários podem pedir ao suporte US$ 0,1 de saldo para teste, e usuários 
 ## Passo 3. Escolha como integrar
 
 - **Com um agente de IA.** [Copie o prompt](#ai-agent) no início desta página.
-- **Com um SDK ou a API.** Use um [SDK oficial](#exemplos-de-código) ou envie as requisições à [API](../category/api/) você mesmo: o fluxo das requisições está descrito [abaixo](#api).
-- **Com a extensão.** Veja a [extensão](../../docs/extension).
+- **Com um SDK ou a API.** Use um [SDK oficial](#exemplos-de-código) ou envie as requisições à [API](api/methods/create-task.mdx) você mesmo: o fluxo das requisições está descrito [abaixo](#api).
+- **Com a extensão.** Veja a [extensão](extension/extension-main.mdx).
 
 ## SDKs oficiais {#exemplos-de-código}
 
@@ -110,7 +110,7 @@ Este método serve se você está disposto a analisar o código e as requisiçõ
 
 A solução repete o que o usuário faz: escolhe as imagens certas e clica nelas. É assim que se passam o reCAPTCHA e outros captchas com imagens:
 
-- a [extensão](../../docs/extension) de navegador faz isso sozinha;
+- a [extensão](extension/extension-main.mdx) de navegador faz isso sozinha;
 - a API devolve onde clicar, e o seu código executa os cliques.
 
 Escolha este método se o site usa um captcha fora do padrão ou uma lógica complexa para enviar a resposta: os parâmetros são criptografados ou inseridos dinamicamente, a função de envio está escondida no fundo dos scripts, e é mais simples passar o captcha como um usuário faz. O resultado depende de quão naturais são as ações no seu navegador: movimentos do mouse e pausas entre os cliques.

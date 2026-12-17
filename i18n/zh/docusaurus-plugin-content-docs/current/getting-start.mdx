@@ -51,8 +51,8 @@ import { ArticleHead } from '../../../../src/theme/ArticleHead';
 ## 第三步：选择集成方式
 
 - **通过 AI 代理。** [复制本页顶部的提示词（prompt）](#ai-agent)。
-- **通过 SDK 或 API。** 使用[官方 SDK](#代码示例)，或自行向 [API](../category/api/) 发送请求：请求流程见[下文](#api)。
-- **通过扩展。** 参阅[扩展](../../docs/extension)。
+- **通过 SDK 或 API。** 使用[官方 SDK](#代码示例)，或自行向 [API](api/methods/create-task.mdx) 发送请求：请求流程见[下文](#api)。
+- **通过扩展。** 参阅[扩展](extension/extension-main.mdx)。
 
 ## 官方 SDK {#代码示例}
 
@@ -112,7 +112,7 @@ CapMonster Cloud 为您识别验证码，您再将结果提交给网站：
 
 这种方式模仿用户操作：选出正确的图片并点击。reCAPTCHA 及其他图像验证码就是这样通过的：
 
-- 浏览器[扩展](../../docs/extension)会自动完成；
+- 浏览器[扩展](extension/extension-main.mdx)会自动完成；
 - API 返回需要点击的位置，由您的代码执行点击。
 
 如果网站使用非标准的验证码，或提交答案的逻辑很复杂（参数被加密或动态注入，提交函数深藏在脚本中），像用户一样直接点击会更简单，此时可选择这种方式。结果取决于您浏览器中的操作是否自然：鼠标移动和点击之间的停顿。
