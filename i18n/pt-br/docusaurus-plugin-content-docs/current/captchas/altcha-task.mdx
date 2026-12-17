@@ -295,12 +295,12 @@ A seguir estão exemplos de como extrair os parâmetros do Altcha necessários p
 Após obter os parâmetros necessários, você precisa passá‑los para o objeto `metadata` ao criar uma tarefa no CapMonster Cloud. Estrutura de exemplo:
 
 ```javascript
-metadata: {
+const metadata = {
   challenge: "<valor do challenge ou do nonce>", 
   iterations: "<valor do maxnumber ou do cost>", // deve estar entre aspas, assim como os demais parâmetros
   salt: "<valor do salt>",             
   signature: "<valor do signature>",  
-}
+};
 ```
 
 ### Altcha v2: formato do challenge com o objeto `parameters`
