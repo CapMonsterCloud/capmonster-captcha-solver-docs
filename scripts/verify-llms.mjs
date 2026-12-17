@@ -89,12 +89,25 @@ const BLOCK_MAX_LINES = 8;
 const BLOCK_MUST_CONTAIN = [
   'CAPMONSTER_API_KEY', UA_SOURCE_URL, `${SITE_URL}${cfg.urlPrefix}/mcp/getting-started.txt`,
   'npx -y capmonster-mcp setup', 'https://api.capmonster.cloud/openapi.json',
+  // the skill for working without MCP (lives in the MCP repository)
+  'capmonster-mcp-captcha-solver/main/capmonster_agent/SKILL_NO_MCP.md',
   // official SDK package names (keep in sync with docs/getting-start.mdx)
   'capmonstercloudclient', '@zennolab_com/capmonstercloud-client', 'Zennolab.CapMonsterCloud.Client',
   'github.com/CapMonsterCloud/capmonster-go-captcha-solver', 'capmonstercloud/capmonster-client', 'capmonstercloud-client',
 ];
 // Things that change often must not live in a block that is repeated on every page.
 const BLOCK_VOLATILE_RE = /\$\d|\bv?\d+\.\d+\.\d+\b|\b\d+\s?(?:ms|seconds?|sec)\b/i;
+// Keep in sync with AUTOMATION_SCOPE_RE in scripts/generate-llms.mjs: no "automate only where you are authorized" lines in the text files.
+const AUTOMATION_SCOPE_RE = new RegExp([
+  // en
+  'use automation only', '(?:authori[sz]ed|allowed|permitted) to automate', 'authori[sz]ed to do so', 'make sure they are authori[sz]ed',
+  // ru
+  'автоматизацию только на ресурсах', 'имеете право автоматизировать',
+  // zh
+  '仅在您有权',
+  // pt-br
+  'automação somente em recursos', 'autorização para (?:isso|automatizar)',
+].join('|'), 'i');
 let firstBlock = null;
 
 /** The Agent Instructions block of a file: the blockquote lines from the header to the first non-quote line. */
@@ -112,6 +125,8 @@ function checkAgentText(txt, rel) {
     fail(`${rel}: literal userAgentPlaceholder left (the HTML replaces it in the browser; an agent would send it as is)`);
   if (txt.includes(UA_MARKER) && !txt.includes(UA_SOURCE_URL))
     fail(`${rel}: contains ${UA_MARKER} but no link to ${UA_SOURCE_URL} explaining where the value comes from`);
+  const scope = txt.match(AUTOMATION_SCOPE_RE);
+  if (scope) fail(`${rel}: has a line about automating only authorized resources ("${scope[0]}"); generate-llms.mjs must drop it`);
   const stale = txt.match(STALE_TASK_TYPES_RE);
   if (stale) fail(`${rel}: outdated task type name "${stale[0]}" (the API type is RecaptchaV2Task); see TASK_TYPE_FIXES in generate-llms.mjs`);
   const block = extractAgentBlock(txt);
