@@ -294,12 +294,12 @@ CapMonster Cloud 默认通过内置代理工作——这些代理已包含在费
 获取所需参数后，在 CapMonster Cloud 中创建任务时，需要将它们传递到 `metadata` 对象中。结构示例：
 
 ```javascript
-metadata: {
+const metadata = {
   challenge: "<challenge 或 nonce 的值>", 
   iterations: "<maxnumber 或 cost 的值>", // 与其他参数一样，必须使用引号
   salt: "<salt 的值>",             
   signature: "<signature 的值>",  
-}
+};
 ```
 
 ### Altcha v2：使用 `parameters` 对象的 challenge 格式
