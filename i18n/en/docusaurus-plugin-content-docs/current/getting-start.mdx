@@ -53,8 +53,8 @@ New users can ask support for $0.1 of test balance, and regular users get an add
 ## Step 3. Choose how to integrate
 
 - **With an AI agent.** [Copy the prompt](#ai-agent) at the top of this page.
-- **With an SDK or the API.** Use an [official SDK](#code-examples) or send requests to the [API](../category/api/) yourself: the request flow is described [below](#api).
-- **With the browser extension.** See the [extension](../../docs/extension).
+- **With an SDK or the API.** Use an [official SDK](#code-examples) or send requests to the [API](api/methods/create-task.mdx) yourself: the request flow is described [below](#api).
+- **With the browser extension.** See the [extension](extension/extension-main.mdx).
 
 ## Official SDKs {#code-examples}
 
@@ -113,7 +113,7 @@ This method fits if you are ready to look into the page code and network request
 
 The solution repeats what a user does: picks the right images and clicks them. This is how reCAPTCHA and other image captchas are passed:
 
-- the browser [extension](../../docs/extension) does it on its own;
+- the browser [extension](extension/extension-main.mdx) does it on its own;
 - the API returns what to click, and your code performs the clicks.
 
 Choose this method if the site uses a non-standard captcha or complex logic for submitting the answer: parameters are encrypted or inserted dynamically, the submit function is hidden deep in the scripts, and it is easier to pass the captcha the way a user does. The result depends on how natural the actions in your browser are: mouse movements and pauses between clicks.
