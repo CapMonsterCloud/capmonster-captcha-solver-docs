@@ -37,4 +37,5 @@ DOCUMENTATION (each page has a plain-text copy: add .txt to the address; the ful
 - Parameters of each captcha type: the pages under https://docs.capmonster.cloud/docs/captchas/ (listed in llms.txt)
 - API: https://api.capmonster.cloud (for users in Russia also https://ru.api.capmonster.cloud); machine-readable spec: https://api.capmonster.cloud/openapi.json
 - Optional helper, the CapMonster MCP server (gives you a browser and the docs): https://docs.capmonster.cloud/docs/mcp/getting-started.txt. If its tools are already connected, use them; for a simple case you do not need it.
+- Detailed procedure for solving a captcha, step by step (the order of actions, how to read the parameters from the page, how to pass a solution on, how to write it into code). It works without any extra tools, you may follow it: https://raw.githubusercontent.com/CapMonsterCloud/capmonster-mcp-captcha-solver/main/capmonster_agent/SKILL_NO_MCP.md
 - Support: https://helpdesk.zennolab.com/conversation/new
