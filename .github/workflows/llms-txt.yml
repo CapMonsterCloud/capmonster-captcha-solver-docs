@@ -24,6 +24,9 @@ jobs:
       ALGOLIA_APP_ID: placeholder
       ALGOLIA_API_KEY: placeholder
       ALGOLIA_INDEX_NAME: placeholder
+      # Where SDK examples are fetched from. Empty = the default (CapMonsterCloud org).
+      # Forks set the repository variable to test against their own SDK forks.
+      SDK_EXAMPLES_BASE_URL: ${{ vars.SDK_EXAMPLES_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
         with:
