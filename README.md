@@ -108,12 +108,23 @@ The live site is built and published by **Cloudflare Pages** (project `capmonste
 
 The Cloudflare build runs `npm run build`, which is:
 
-1. `node scripts/generate-llms.mjs` — generates the plain-text documentation for AI agents (see below);
-2. `docusaurus build` — builds the site into `build/`.
+1. `node scripts/fetch-sdk-examples.mjs` — downloads the SDK code examples (see below);
+2. `node scripts/generate-llms.mjs` — generates the plain-text documentation for AI agents (see below);
+3. `docusaurus build` — builds the site into `build/`.
 
 Search (Algolia) credentials are provided as environment variables in the Cloudflare Pages project settings. **Never commit them to this repository** — it is public.
 
 The `Dockerfile` is a legacy artifact from a previous hosting setup and is not used by the current deployment.
+
+### 🧩 SDK code examples
+
+The SDK tabs (JavaScript, Python, C#, Rust, Go, PHP) in the captcha articles are **not written in the articles**. Each article has one tag, `<SdkExamples slug="<article path under docs/captchas>" />`, and the code comes from the `examples/` directory of the SDK repositories, which are the single source of truth (they are compiled and linted there).
+
+- Every SDK repository keeps a manifest `examples/index.json`: `{ "<article slug>": "<path of the example file>" }`. Variants use `slug#variant` (for example `hunt-task#xhd`), the JS browser example uses `slug@browser`.
+- `npm run fetch-sdk-examples` reads the manifests and files from `raw.githubusercontent.com/CapMonsterCloud/<repo>/main/` (3 retries) and writes `src/data/sdk-examples.generated.json` (git-ignored). A repository without a manifest only skips its tab with a warning; a network or server failure fails the build, so that the site is never published with missing examples by accident.
+- The same data feeds the text version for AI agents: `generate-llms.mjs` expands the tag into plain markdown.
+- Local work: `SDK_EXAMPLES_LOCAL='{"python":"/path/to/python/checkout", ...}'` reads checkouts from disk; `npm start` tolerates missing manifests. Tests: `npm run test:sdk-examples`.
+- To change an example, open a PR in the SDK repository. A merged change is picked up on the next Cloudflare build (the SDK repositories trigger it by a deploy hook; a nightly rebuild is the fallback).
 
 ### 🤖 Text version for AI agents (llms.txt / MCP)
 
