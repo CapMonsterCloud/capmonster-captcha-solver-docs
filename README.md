@@ -124,7 +124,7 @@ The SDK tabs (JavaScript, Python, C#, Rust, Go, PHP) in the captcha articles are
 - `npm run fetch-sdk-examples` reads the manifests and files from `raw.githubusercontent.com/CapMonsterCloud/<repo>/main/` (3 retries) and writes `src/data/sdk-examples.generated.json` (git-ignored). A repository without a manifest only skips its tab with a warning; a network or server failure fails the build, so that the site is never published with missing examples by accident.
 - The same data feeds the text version for AI agents: `generate-llms.mjs` expands the tag into plain markdown.
 - Local work: `SDK_EXAMPLES_LOCAL='{"python":"/path/to/python/checkout", ...}'` reads checkouts from disk; `npm start` tolerates missing manifests. Tests: `npm run test:sdk-examples`.
-- To change an example, open a PR in the SDK repository. A merged change is picked up on the next Cloudflare build (the SDK repositories trigger it by a deploy hook; a nightly rebuild is the fallback).
+- To change an example, open a PR in the SDK repository. A merged change is picked up on the next Cloudflare build: the `sdk_update_bot` service checks the `examples/` directories of the SDK repositories every 30 minutes and, when they changed, calls the Cloudflare Pages Deploy Hook of this project (one rebuild for any number of merged PRs).
 
 ### 🤖 Text version for AI agents (llms.txt / MCP)
 

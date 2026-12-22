@@ -2,6 +2,8 @@ import React from 'react';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import CodeBlock from '@theme/CodeBlock';
+// The themed <details> that MDX uses for <details> in the articles (styled arrow, separator, animation); a plain <details> looks different.
+import Details from '@theme/MDXComponents/Details';
 import BlogLink from '@theme/BlogLink';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import data from '@site/src/data/sdk-examples.generated.json';
@@ -43,12 +45,13 @@ export default function SdkExamples({ slug, variants, blogJs, blogPython, blogCs
     <Tabs className="full-width-tabs filled-tabs request-tabs" groupId="captcha-type">
       {tabs.map((tab, i) => (
         <TabItem key={tab.lang.id} value={tab.lang.id} label={tab.lang.label} default={i === 0} className="method-panel">
-          {tab.line && <p>{renderInline(tab.line)}</p>}
-          {tab.blocks.map((b) => (
-            <details key={b.summary}>
+          {tab.blocks.map((b, bi) => (
+            <Details key={b.summary}>
               <summary>{b.summary}</summary>
+              {/* as in the original articles: the line about the SDK is inside the block, above the code */}
+              {bi === 0 && tab.line && <p>{renderInline(tab.line)}</p>}
               <CodeBlock language={tab.lang.fence}>{b.code}</CodeBlock>
-            </details>
+            </Details>
           ))}
           {tab.blogUrl && <BlogLink url={tab.blogUrl} />}
         </TabItem>
