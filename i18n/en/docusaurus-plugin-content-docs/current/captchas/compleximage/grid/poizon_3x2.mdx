@@ -1,0 +1,199 @@
+---
+sidebar_label: poizon_3x2
+title: 'Recognition and solving poizon_3x2 | API'
+llms_description: "ComplexImageTask module poizon_3x2 (drag the image that matches a word into the empty cell of a 3x2 grid): seven Base64 images in a fixed order, request parameters, createTask and getTaskResult examples."
+description: 'Use the ComplexImageTask method for automatic recognition and solving poizon_3x2 (3x2 grid: choose the image that matches a word) via the CapMonster Cloud API.'
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import { ArticleHead } from '@site/src/theme/ArticleHead';
+import TypePrompt from '@site/src/components/TypePrompt';
+
+<ArticleHead slug="captchas/compleximage/grid/poizon_3x2" />
+
+# poizon_3x2
+
+<TypePrompt name="ComplexImage poizon_3x2" slug="compleximage/grid/poizon_3x2" />
+
+:::warning **Attention!**
+Using proxy servers is not required for this task.
+:::
+<br />
+
+The poizon_3x2 task is a grid of six cells (3 columns, 2 rows) and a picture with a word. One cell is empty. The solution is the number of the cell whose image matches the word. That image must be dragged into the empty area.
+
+The request must contain seven Base64 images: the picture with the word and six grid cells.
+
+The images must be provided in the following order:
+
+1. The picture with the word.
+2. Six grid cells, left to right and top to bottom: the top row first, then the bottom row.
+
+Pass the empty cell (the one the image is dragged into) in its place too. Its number stays the same even if you skip its content.
+
+The cells are numbered from 1 to 6:
+
+```text
+1 2 3
+4 5 6
+```
+
+The empty cell differs from the others in format (PNG instead of WEBP), size (200×200 instead of 80×80) and alpha channel.
+
+## Request parameters
+
+<br />
+<span style={{ fontSize: "15px", fontWeight: 700 }}>
+> IMPORTANT: obtain the base64 images directly before creating the task to avoid errors during solving (see section [How to get base64](#how-to-get-base64)).
+</span>
+<br />
+
+<div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **ComplexImageTask**
+
+    ---
+
+    <ParamItem title="class" required type="string" />
+    **recognition**
+
+    ---
+
+    <ParamItem title="imagesBase64" required type="array" />
+    An array of exactly 7 Base64-encoded images (without the `data:image/png;base64,` prefix): the picture with the word first, then the six grid cells in display order. Any image format is accepted (webp, png, jpeg). The order matters.
+
+    ---
+
+    <ParamItem title="Task (inside metadata)" required type="string" />
+    Task name: `poizon_3x2`
+
+</div>
+
+## Create task method
+
+<div className="method-panel">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/createTask
+		```
+	</MethodItem>
+	<MethodDescription>
+      **Request example**
+            ```json
+
+      {
+
+        "clientKey": "API_KEY",
+
+        "task": {
+
+          "type": "ComplexImageTask",
+
+          "class": "recognition",
+
+          "imagesBase64": [
+
+            "word_image_Base64",
+
+            "cell_1_Base64",
+
+            "cell_2_Base64",
+
+            "cell_3_Base64",
+
+            "cell_4_Base64",
+
+            "cell_5_Base64",
+
+            "cell_6_Base64"
+
+          ],
+
+          "metadata": {
+
+            "Task": "poizon_3x2"
+
+          }
+
+        }
+
+      }
+
+      ```
+    	**Response example**
+    	    	```json
+
+    	{
+
+    	  "errorId":0,
+
+    	  "taskId":407533072
+
+    	}
+
+    	```
+    </MethodDescription>
+
+</div>
+
+## Get task result method
+
+<p className="doc-timeout">Recommended timeout: 10 s.</p>
+
+<div className="method-panel-full">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/getTaskResult
+		```
+	</MethodItem>
+	<MethodDescription>
+		**Request example**
+				```json
+
+		{
+
+		  "clientKey":"API_KEY",
+
+		  "taskId": 407533072
+
+		}
+
+		```
+      **Response example**<br/>
+      `"answer":[3]`, where the value is the number of the cell (from 1 to 6) that holds the image matching the word. The number follows the grid order, and the empty cell counts in the numbering. Drag this image into the empty area.
+            ```json
+
+      {
+
+        "errorId":0,
+
+        "status":"ready",
+
+        "solution":
+
+        {
+
+          "answer":[3],
+
+          "metadata":{"AnswerType":"NumericArray"}
+
+        }
+
+      }
+
+      ```
+	</MethodDescription>
+</div>
+
+## How to get Base64
+
+Images on pages can be represented either as a URL or already encoded in Base64 format. To find the required value, right-click the captcha image, select **Inspect**, and carefully examine the **Elements** section or network requests - there you can find either the image URL or the encoded content.
+
+1. Open your website where the captcha is displayed in the browser.
+2. Right-click the captcha element and select **Inspect**.
+
+![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
