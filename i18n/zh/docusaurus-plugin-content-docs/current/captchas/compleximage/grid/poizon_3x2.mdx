@@ -82,58 +82,33 @@ poizon_3x2 任务由六个网格元素（3 列 2 行）和一张带单词的图�
 	</MethodItem>
 	<MethodDescription>
       **请求示例**
-            ```json
-
+      ```json
       {
-
         "clientKey": "API_KEY",
-
         "task": {
-
           "type": "ComplexImageTask",
-
           "class": "recognition",
-
           "imagesBase64": [
-
             "word_image_Base64",
-
             "cell_1_Base64",
-
             "cell_2_Base64",
-
             "cell_3_Base64",
-
             "cell_4_Base64",
-
             "cell_5_Base64",
-
             "cell_6_Base64"
-
           ],
-
           "metadata": {
-
             "Task": "poizon_3x2"
-
           }
-
         }
-
       }
-
       ```
     	**响应示例**
-    	    	```json
-
+    	```json
     	{
-
     	  "errorId":0,
-
     	  "taskId":407533072
-
     	}
-
     	```
     </MethodDescription>
 
@@ -152,38 +127,23 @@ poizon_3x2 任务由六个网格元素（3 列 2 行）和一张带单词的图�
 	<MethodDescription>
 		**请求示例**
 				```json
-
 		{
-
 		  "clientKey":"API_KEY",
-
 		  "taskId": 407533072
-
 		}
-
 		```
       **响应示例**<br/>
       `"answer":[3]`，其中的值是图像与单词匹配的网格元素编号（1-6）。编号按网格顺序计算，空元素也计入编号。需要把这张图像拖到空白区域。
-            ```json
-
+      ```json
       {
-
         "errorId":0,
-
         "status":"ready",
-
         "solution":
-
         {
-
           "answer":[3],
-
           "metadata":{"AnswerType":"NumericArray"}
-
         }
-
       }
-
       ```
 	</MethodDescription>
 </div>

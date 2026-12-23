@@ -83,58 +83,33 @@ The empty cell differs from the others in format (PNG instead of WEBP), size (20
 	</MethodItem>
 	<MethodDescription>
       **Request example**
-            ```json
-
+      ```json
       {
-
         "clientKey": "API_KEY",
-
         "task": {
-
           "type": "ComplexImageTask",
-
           "class": "recognition",
-
           "imagesBase64": [
-
             "word_image_Base64",
-
             "cell_1_Base64",
-
             "cell_2_Base64",
-
             "cell_3_Base64",
-
             "cell_4_Base64",
-
             "cell_5_Base64",
-
             "cell_6_Base64"
-
           ],
-
           "metadata": {
-
             "Task": "poizon_3x2"
-
           }
-
         }
-
       }
-
       ```
     	**Response example**
-    	    	```json
-
+    	```json
     	{
-
     	  "errorId":0,
-
     	  "taskId":407533072
-
     	}
-
     	```
     </MethodDescription>
 
@@ -153,38 +128,23 @@ The empty cell differs from the others in format (PNG instead of WEBP), size (20
 	<MethodDescription>
 		**Request example**
 				```json
-
 		{
-
 		  "clientKey":"API_KEY",
-
 		  "taskId": 407533072
-
 		}
-
 		```
       **Response example**<br/>
       `"answer":[3]`, where the value is the number of the cell (from 1 to 6) that holds the image matching the word. The number follows the grid order, and the empty cell counts in the numbering. Drag this image into the empty area.
-            ```json
-
+      ```json
       {
-
         "errorId":0,
-
         "status":"ready",
-
         "solution":
-
         {
-
           "answer":[3],
-
           "metadata":{"AnswerType":"NumericArray"}
-
         }
-
       }
-
       ```
 	</MethodDescription>
 </div>

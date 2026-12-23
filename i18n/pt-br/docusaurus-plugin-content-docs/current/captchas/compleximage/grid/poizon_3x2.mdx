@@ -82,58 +82,33 @@ A célula vazia se diferencia das demais pelo formato (PNG em vez de WEBP), pelo
 	</MethodItem>
 	<MethodDescription>
       **Exemplo de requisição**
-            ```json
-
+      ```json
       {
-
         "clientKey": "API_KEY",
-
         "task": {
-
           "type": "ComplexImageTask",
-
           "class": "recognition",
-
           "imagesBase64": [
-
             "word_image_Base64",
-
             "cell_1_Base64",
-
             "cell_2_Base64",
-
             "cell_3_Base64",
-
             "cell_4_Base64",
-
             "cell_5_Base64",
-
             "cell_6_Base64"
-
           ],
-
           "metadata": {
-
             "Task": "poizon_3x2"
-
           }
-
         }
-
       }
-
       ```
     	**Exemplo de resposta**
-    	    	```json
-
+    	```json
     	{
-
     	  "errorId":0,
-
     	  "taskId":407533072
-
     	}
-
     	```
     </MethodDescription>
 
@@ -152,38 +127,23 @@ A célula vazia se diferencia das demais pelo formato (PNG em vez de WEBP), pelo
 	<MethodDescription>
 		**Exemplo de requisição**
 				```json
-
 		{
-
 		  "clientKey":"API_KEY",
-
 		  "taskId": 407533072
-
 		}
-
 		```
       **Exemplo de resposta**<br/>
       `"answer":[3]`, onde o valor é o número da célula (1-6) com a imagem que corresponde à palavra. O número segue a ordem da grade, e a célula vazia conta na numeração. Arraste essa imagem para a área vazia.
-            ```json
-
+      ```json
       {
-
         "errorId":0,
-
         "status":"ready",
-
         "solution":
-
         {
-
           "answer":[3],
-
           "metadata":{"AnswerType":"NumericArray"}
-
         }
-
       }
-
       ```
 	</MethodDescription>
 </div>

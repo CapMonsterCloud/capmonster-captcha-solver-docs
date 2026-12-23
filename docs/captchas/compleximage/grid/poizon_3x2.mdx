@@ -82,58 +82,33 @@ import TypePrompt from '@site/src/components/TypePrompt';
 	</MethodItem>
 	<MethodDescription>
       **Пример запроса**
-            ```json
-
+      ```json
       {
-
         "clientKey": "API_KEY",
-
         "task": {
-
           "type": "ComplexImageTask",
-
           "class": "recognition",
-
           "imagesBase64": [
-
             "word_image_Base64",
-
             "cell_1_Base64",
-
             "cell_2_Base64",
-
             "cell_3_Base64",
-
             "cell_4_Base64",
-
             "cell_5_Base64",
-
             "cell_6_Base64"
-
           ],
-
           "metadata": {
-
             "Task": "poizon_3x2"
-
           }
-
         }
-
       }
-
       ```
     	**Пример ответа**
-    	    	```json
-
+    	```json
     	{
-
     	  "errorId":0,
-
     	  "taskId":407533072
-
     	}
-
     	```
     </MethodDescription>
 
@@ -152,38 +127,23 @@ import TypePrompt from '@site/src/components/TypePrompt';
 	<MethodDescription>
 		**Пример запроса**
 				```json
-
 		{
-
 		  "clientKey":"API_KEY",
-
 		  "taskId": 407533072
-
 		}
-
 		```
       **Пример ответа**<br/>
       `"answer":[3]` — номер ячейки (от 1 до 6) с изображением, которое соответствует слову. Номер считается по порядку сетки, пустая ячейка в нумерации учитывается. Это изображение нужно перетащить в пустую область.
-            ```json
-
+      ```json
       {
-
         "errorId":0,
-
         "status":"ready",
-
         "solution":
-
         {
-
           "answer":[3],
-
           "metadata":{"AnswerType":"NumericArray"}
-
         }
-
       }
-
       ```
 	</MethodDescription>
 </div>
