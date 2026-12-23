@@ -19,6 +19,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { expandSdkExamples } from '../src/components/SdkExamples/model.mjs';
 
 // --- CONFIG -----------------------------------------------------------
 
@@ -494,7 +495,14 @@ function mdxToMarkdown(content, ctx) {
     return `\x00STASH_${i}\x00`;
   };
 
-  let result = content;
+  // <SdkExamples slug="..." />: the SDK examples are not in the article, they come from the SDK repositories
+  // (scripts/fetch-sdk-examples.mjs). They are expanded into the MDX of a hand-written article (Tabs > TabItem > details > fence)
+  // before the code blocks are set aside, so everything below treats them like any other page.
+  let result = expandSdkExamples(content, {
+    data: ctx.sdkExamples,
+    locale: ctx.locale,
+    onMissing: (slug) => console.warn(`   warning: <SdkExamples slug="${slug}"> has no examples (run scripts/fetch-sdk-examples.mjs)`),
+  });
   // A fence indented by N spaces (inside <TabItem> or <MethodItem>) loses up to N spaces from each of its lines
   // (CommonMark), so the code looks the same in the HTML and here; the fence itself is re-indented later.
   result = result.replace(/```[\s\S]*?```/g, (m, offset, whole) => {
@@ -1078,6 +1086,9 @@ async function main() {
     // page URL on purpose: fixDocLinks() rewrites it to the .txt URL like any other doc link
     mcpUrl: `${siteUrl}${cfg.urlPrefix}/mcp/`,
     siteUrl,
+    locale: values.locale,
+    // the SDK examples copied by scripts/fetch-sdk-examples.mjs; without the file the pages that use <SdkExamples/> get no code
+    sdkExamples: await fs.readFile('src/data/sdk-examples.generated.json', 'utf-8').then(JSON.parse, () => ({ languages: {} })),
   };
 
   const pages = [];

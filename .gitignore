@@ -27,3 +27,6 @@ yarn-debug.log*
 yarn-error.log*
 .idea
 /static/prompts/types/
+
+# SDK examples copied from the SDK repositories at build time (scripts/fetch-sdk-examples.mjs)
+/src/data/sdk-examples.generated.json
