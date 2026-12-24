@@ -1,0 +1,227 @@
+---
+sidebar_position: 28
+sidebar_label: Akamai
+title: "Akamai 自动识别与绕过 | API"
+description: "了解如何使用 CapMonster Cloud API 绕过 Akamai 保护：_abck 和 sec_cpt 模式、请求参数和响应示例。"
+---
+
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '../../../../../src/theme/ArticleHead';
+import McpNotice from '@site/src/components/McpNotice';
+
+<ArticleHead slug="captchas/akamai-task" />
+
+# Akamai
+
+<PriceBlockWrap>
+  <PriceBlock title="Akamai" captchaId="friendly"/>
+</PriceBlockWrap>
+
+<McpNotice />
+
+Akamai 是一种反机器人保护，它评估客户端的行为，并在检测到可疑活动时提供带有验证的挑战页面（cookie `sec_cpt`）。CapMonster Cloud 以两种模式解决 Akamai：常规的 `_abck` cookie 验证模式和挑战页面模式（`sec_cpt`）。
+
+:::warning **注意！**
+
+* 对此任务请使用 **自定义代理**。
+
+* Akamai 任务中的代理必须支持**静态会话**。在所有阶段中必须使用相同的出口 IP：获取 cookies、解决任务、使用获取的 cookies。否则 Akamai 返回的 cookies 将与该 IP 不对应。
+
+* 解决完成后，你将获得 cookies，需要在后续请求目标网站时传递这些 cookies。
+:::
+## 请求参数
+<div className="bordered-panel">
+<ParamItem title="type" required type="string" />
+**CustomTask**
+
+---
+
+<ParamItem title="class" required type="string" />
+**akamai**
+
+---
+
+<ParamItem title="websiteURL" required="required" type="string" />
+Akamai challenge 所在主页面的地址。
+
+---
+
+<ParamItem title="cookies" required="optional" type="string" />
+Cookies 格式为 `a=1; b=2`。建议传递客户端首次访问网站时获得的 cookies：`_abck`、`bm_sz`、`ak_bmsc` 以及其他 Akamai cookies。
+
+---
+
+<ParamItem title="htmlPageBase64" required="optional" type="string" />
+挑战页面正文的 Base64。如果传递了该参数，则使用 `sec_cpt` 模式。
+
+---
+
+<ParamItem title="userAgent" type="string" />
+浏览器 User-Agent。请只传递 Windows 的最新 User-Agent。请使用 CapMonster Cloud 当前支持的值：`userAgentPlaceholder`<br />
+
+可通过以下地址获取最新值：[https://capmonster.cloud/api/useragent/actual](https://capmonster.cloud/api/useragent/actual)。
+
+---
+
+<ParamItem title="proxyType" required="required" type="string" />
+**http** - 常规 HTTP/HTTPS 代理；<br />
+**https** - 当 http 不可用时使用（某些自定义代理必填）；<br />
+**socks4** - SOCKS4 代理；<br />
+**socks5** - SOCKS5 代理。
+
+---
+
+<ParamItem title="proxyAddress" required="required" type="string" />
+<p>
+代理 IP 地址（IPv4/IPv6）。禁止使用：
+- 透明代理（可以看到客户端 IP）
+- 本地机器代理
+</p>
+
+---
+
+<ParamItem title="proxyPort" required="required" type="integer" />
+代理端口
+
+---
+
+<ParamItem title="proxyLogin" required="optional" type="string" />
+代理登录名 <br />
+**限制：** 不得包含字符 `;`、`|`、`)`
+
+---
+
+<ParamItem title="proxyPassword" required="optional" type="string" />
+代理密码
+</div>
+## 创建任务方法
+### 常规模式：等待有效的 `_abck`
+模拟用户行为，并等待 cookie `_abck` 进入 `~0~` 状态。
+<div className="method-panel">
+    <MethodItem>
+      ```http
+      https://api.capmonster.cloud/createTask
+      ```
+    </MethodItem>
+    <MethodDescription>
+      **请求示例**
+      ```json
+      {
+        "clientKey": "API_KEY",
+        "task": {
+          "type": "CustomTask",
+          "class": "akamai",
+          "websiteURL": "https://www.example.com/",
+          "userAgent": "userAgentPlaceholder",
+          "cookies": "_abck=37E1DD19CA3869A6236AFB97B5E9FB29~0~YAAQo/OfZgeSdVftxKKY6UXg~3218465; bm_sz=172E5449B70CD0BBEC426FBDAF73A5DE~YAAQ+9hplJ3T1U7V...~5797250~8599820; ak_bmsc=2F877FBF3CE4AC948CC2CE905AFDD474~000000000000000000000000000000~YAAQ9E+T7yvw7Zbs...",
+          "proxyType": "http",
+          "proxyAddress": "203.0.113.47",
+          "proxyPort": 8080,
+          "proxyLogin": "sess_4f2a91",
+          "proxyPassword": "7Xq_91zdLs"
+        }
+      }
+      ```
+      **响应示例**
+      ```json
+      {
+        "errorId": 0,
+        "taskId": 407533072
+      }
+      ```
+    </MethodDescription>
+</div>
+### `sec_cpt` 模式：挑战页面
+挑战页面是服务器在浏览器首次导航到受保护页面时返回的。请保存其正文，编码为 Base64 并传递到 `htmlPageBase64` 参数中。
+CapMonster Cloud 可解决以下挑战页面变体：
+* `provider=adaptive` - 重定向到带有复选框和 "continue" 按钮的页面；
+* `provider=crypto` - 页面需要等待 3-5 秒。
+<div className="method-panel">
+    <MethodItem>
+      ```http
+      https://api.capmonster.cloud/createTask
+      ```
+    </MethodItem>
+    <MethodDescription>
+      **请求示例**
+      ```json
+      {
+        "clientKey": "API_KEY",
+        "task": {
+          "type": "CustomTask",
+          "class": "akamai",
+          "websiteURL": "https://www.example.com/account/login",
+          "userAgent": "userAgentPlaceholder",
+          "cookies": "_abck=37E1DD19CA3869A6236AFB97B5E9FB29~0~YAAQo/OfZgeSdVftxKKY6UXg~3218465; bm_sz=172E5449B70CD0BBEC426FBDAF73A5DE~YAAQ+9hplJ3T1U7V...~5797250~8599820; ak_bmsc=2F877FBF3CE4AC948CC2CE905AFDD474~000000000000000000000000000000~YAAQ9E+T7yvw7Zbs...",
+          "htmlPageBase64": "PCFET0NUWVBFIGh0bWw+DQo8aHRtbD48aGVhZD4NCjxtZXRhIGh0dHAtZXF1aXY9IlByYWdtYSIgY29udGVudD0ibm8tY2FjaGUiLz4NCjxtZXRhIGh0dHAtZXF1aXY9IkV4cGlyZXMiIGNvbnRlbnQ9Ii0xIi8+...L2JvZHk+PC9odG1sPg==",
+          "proxyType": "http",
+          "proxyAddress": "203.0.113.47",
+          "proxyPort": 8080,
+          "proxyLogin": "sess_4f2a91",
+          "proxyPassword": "7Xq_91zdLs"
+        }
+      }
+      ```
+      **响应示例**
+      ```json
+      {
+        "errorId": 0,
+        "taskId": 407533072
+      }
+      ```
+    </MethodDescription>
+</div>
+### 两种模式的共同要求
+* 请以 `a=1; b=2` 格式的字符串传递 cookies。
+* `cookies` 字段为必填：请传递客户端首次访问网站时获得的 cookies。
+* Akamai cookies（`_abck`、`ak_bmsc`、`bm_*`、`sec_cpt`）设置在基础域名上，例如 `.example.com`。
+* 代理必须与获取挑战时以及使用所获 cookies 时使用的代理相同。否则 Akamai 返回的 cookies 将与该 IP 不对应。
+## 获取任务结果方法
+使用 [getTaskResult](../api/methods/get-task-result.mdx) 方法获取 Akamai 的解决方案。
+<div className="method-panel-full">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/getTaskResult
+		```
+	</MethodItem>
+	<MethodDescription>
+		**请求示例**
+		```json
+		{
+		  "clientKey": "API_KEY",
+		  "taskId": 407533072
+		}
+		```
+		**响应示例**
+		```json
+		{
+		  "errorId": 0,
+		  "cost": 0.0015,
+		  "status": "ready",
+		  "solution": {
+		    "Domains": {
+		      "www.example.com": {
+		        "Cookies": {
+		          "_abck": "B25D7291F0F7DF8CBC9D181B355950FD~0~YAAQQFywDEsos7BmEDNWG3...~9987962",
+		          "bm_sv": "BE1BF38FAA9B44449FB54FD83B33B3E5~YAAQuFGq6pmtUzZy...~1",
+		          "bm_sz": "8692278D6B9EDB696512021F3A122CE1~YAAQmAzgyWuYYZ2S...~2642382~5258066",
+		          "ak_bmsc": "52C85B168F0D7BBBDD169C2F4102C25F~000000000000000000000000000000~YAAQXzE9K86Q/elQ...",
+		          "sec_cpt": "60C0E9C21F36C449503AB5D8AB53E0B0~3~YAAQY8U6/M3xNvn+tw+V..."
+		        }
+		      }
+		    }
+		  }
+		}
+		```
+	</MethodDescription>
+</div>
+### 结果特点
+* 模式 1 仅返回 Akamai cookies：`_abck`、`ak_bmsc`、`bm_*` 和 `sec_cpt`。
+* 模式 2 返回该域名的所有 cookies。
+:::warning **暂时不支持！**
+求解需要等待 30 秒到 2 分钟的 `sec_cpt` 尚未实现。
+:::
