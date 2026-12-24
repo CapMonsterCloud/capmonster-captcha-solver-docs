@@ -1,0 +1,167 @@
+---
+sidebar_label: poizon_3x2
+title: 'Reconhecimento e solução poizon_3x2 | API'
+description: 'Use o método ComplexImageTask para reconhecimento automático e resolução do poizon_3x2 através da API do CapMonster Cloud.'
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '@site/src/theme/ArticleHead';
+import TypePrompt from '@site/src/components/TypePrompt';
+
+<ArticleHead slug="captchas/compleximage/grid/poizon_3x2" />
+
+# poizon_3x2
+
+![Captcha Poizon: grade de seis células em duas linhas, a primeira célula vazia e as demais com imagens; a tarefa abaixo da grade, em russo, pede para arrastar o sofá para a área branca.](../images/ComplexImageTask-Recognition/poizon_3x2.png)
+
+<PriceBlockWrap>
+  <PriceBlock title="poizon_3x2" captchaId="complex-rec_baidu" />
+</PriceBlockWrap>
+
+<TypePrompt name="ComplexImage poizon_3x2" slug="compleximage/grid/poizon_3x2" />
+
+:::warning **Atenção!**
+O uso de servidores proxy não é necessário para esta tarefa.
+:::
+
+A captcha mostra uma palavra e uma grade de seis células (duas linhas de três), uma delas vazia. A imagem que corresponde à palavra deve ser arrastada para a área branca. <br />
+No pedido, devem ser fornecidas 7 imagens no formato base64: a imagem com a palavra e as seis células da grade.
+
+## Ordem das imagens
+
+1. Envie primeiro a imagem com a palavra.
+2. Depois envie as seis células da esquerda para a direita e de cima para baixo: primeiro a linha superior, depois a inferior.
+
+As células são numeradas de 1 a 6 na mesma ordem. Envie também a célula vazia na sua posição: ela conta na numeração. Na página, a célula vazia difere das outras no formato (PNG, e não WEBP), no tamanho (200×200, e não 80×80) e no canal alfa.
+
+## Parâmetros da solicitação
+
+<br />
+<span style={{ fontSize: "15px", fontWeight: 700 }}>
+> IMPORTANTE: obtenha as imagens em base64 imediatamente antes de criar a tarefa para evitar erros durante a resolução (veja a seção [Como obter base64](#como-obter-base64)).
+</span>
+<br />
+
+<div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **ComplexImageTask**
+
+    ---
+
+    <ParamItem title="class" required type="string" />
+    **recognition**
+
+    ---
+
+    <ParamItem title="imagesBase64" required type="array" />
+    Exatamente 7 imagens codificadas em base64 (sem o prefixo `data:image/...;base64,`): a imagem com a palavra e depois as células 1–6. Formato das imagens: WEBP, PNG, JPEG ou outro.
+
+    ---
+
+    <ParamItem title="Task (dentro de metadata)" required type="string" />
+    Nome da tarefa: `"poizon_3x2"`
+
+</div>
+
+## Método para criar tarefa
+
+<div className="method-panel">
+<MethodItem>
+
+```http
+https://api.capmonster.cloud/createTask
+```
+
+</MethodItem>
+<MethodDescription>
+
+**Exemplo de requisição**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "ComplexImageTask",
+    "class": "recognition",
+    "imagesBase64": [
+      "word_image_to_base64",
+      "cell1_to_base64",
+      "cell2_to_base64",
+      "cell3_to_base64",
+      "cell4_to_base64",
+      "cell5_to_base64",
+      "cell6_to_base64"
+    ],
+    "metadata": {
+      "Task": "poizon_3x2"
+    }
+  }
+}
+```
+
+**Exemplo de resposta**
+```json
+{
+  "errorId": 0,
+  "taskId": 407533072
+}
+```
+
+</MethodDescription>
+</div>
+
+## Método para obter o resultado da tarefa
+
+<p className="doc-timeout">Tempo limite recomendado: 10 s.</p>
+
+<div className="method-panel-full">
+<MethodItem>
+
+```http
+https://api.capmonster.cloud/getTaskResult
+```
+
+</MethodItem>
+<MethodDescription>
+
+**Exemplo de requisição**
+```json
+{
+  "clientKey": "API_KEY",
+  "taskId": 407533072
+}
+```
+
+**Exemplo de resposta**
+
+`answer` contém o número da célula (de 1 a 6) com a imagem correspondente. Arraste essa imagem para a área branca. Na captura de tela acima, a palavra é «Диван» (sofá), e o sofá está na célula 6.
+
+```json
+{
+  "errorId": 0,
+  "status": "ready",
+  "solution": {
+    "answer": [6],
+    "metadata": {
+      "AnswerType": "NumericArray"
+    }
+  }
+}
+```
+
+</MethodDescription>
+</div>
+
+## Como obter Base64
+
+As imagens nas páginas podem ser representadas tanto como uma URL quanto já codificadas em formato Base64. Para encontrar o valor necessário, clique com o botão direito na imagem da captcha, selecione **Inspect (Inspecionar)** e examine cuidadosamente a seção **Elements** ou as requisições de rede — ali você poderá encontrar a URL da imagem ou o conteúdo já codificado.
+
+1. Abra o seu site onde a captcha é exibida no navegador.
+2. Clique com o botão direito no elemento da captcha e selecione **Inspect (Inspecionar)**.
+
+![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)

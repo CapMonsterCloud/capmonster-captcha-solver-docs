@@ -1,0 +1,167 @@
+---
+sidebar_label: poizon_3x2
+title: '识别与解决 poizon_3x2 | API'
+description: '使用 ComplexImageTask 方法，通过 CapMonster Cloud API 自动识别并解决 poizon_3x2 验证码。'
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '@site/src/theme/ArticleHead';
+import TypePrompt from '@site/src/components/TypePrompt';
+
+<ArticleHead slug="captchas/compleximage/grid/poizon_3x2" />
+
+# poizon_3x2
+
+![Poizon 验证码：两行共六个格子的网格，第一个格子为空，其余为图片；网格下方的俄语任务要求将沙发拖到白色区域。](../images/ComplexImageTask-Recognition/poizon_3x2.png)
+
+<PriceBlockWrap>
+  <PriceBlock title="poizon_3x2" captchaId="complex-rec_baidu" />
+</PriceBlockWrap>
+
+<TypePrompt name="ComplexImage poizon_3x2" slug="compleximage/grid/poizon_3x2" />
+
+:::warning **注意！**
+此任务不需要使用代理服务器。
+:::
+
+验证码包含一个词语和六个格子的网格（两行，每行三个），其中一个格子为空。需要将与词语匹配的图片拖到白色区域。<br />
+请求中需提供 7 张 base64 格式的图片：词语图片和六个网格格子。
+
+## 图片顺序
+
+1. 首先传递词语图片。
+2. 然后按从左到右、从上到下的顺序传递六个格子：先上排，后下排。
+
+格子按相同顺序从 1 到 6 编号。空格子也要按其位置传递：它计入编号。在页面上，空格子与其他格子的格式（PNG，而不是 WEBP）、尺寸（200×200，而不是 80×80）和 alpha 通道不同。
+
+## 请求参数
+
+<br />
+<span style={{ fontSize: "15px", fontWeight: 700 }}>
+> 重要提示：在创建任务之前请直接获取 base64 图片，以避免在解题过程中出现错误（参见章节 [如何获取 base64](#如何获取-base64)）。
+</span>
+<br />
+
+<div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **ComplexImageTask**
+
+    ---
+
+    <ParamItem title="class" required type="string" />
+    **recognition**
+
+    ---
+
+    <ParamItem title="imagesBase64" required type="array" />
+    正好 7 张 base64 编码的图片（不包含 `data:image/...;base64,` 前缀）：先是词语图片，然后是格子 1–6。图片格式：WEBP、PNG、JPEG 等。
+
+    ---
+
+    <ParamItem title="Task（位于 metadata 中）" required type="string" />
+    任务名称：`"poizon_3x2"`
+
+</div>
+
+## 创建任务方法
+
+<div className="method-panel">
+<MethodItem>
+
+```http
+https://api.capmonster.cloud/createTask
+```
+
+</MethodItem>
+<MethodDescription>
+
+**请求示例**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "ComplexImageTask",
+    "class": "recognition",
+    "imagesBase64": [
+      "word_image_to_base64",
+      "cell1_to_base64",
+      "cell2_to_base64",
+      "cell3_to_base64",
+      "cell4_to_base64",
+      "cell5_to_base64",
+      "cell6_to_base64"
+    ],
+    "metadata": {
+      "Task": "poizon_3x2"
+    }
+  }
+}
+```
+
+**响应示例**
+```json
+{
+  "errorId": 0,
+  "taskId": 407533072
+}
+```
+
+</MethodDescription>
+</div>
+
+## 获取任务结果方法
+
+<p className="doc-timeout">推荐超时时间：10 秒。</p>
+
+<div className="method-panel-full">
+<MethodItem>
+
+```http
+https://api.capmonster.cloud/getTaskResult
+```
+
+</MethodItem>
+<MethodDescription>
+
+**请求示例**
+```json
+{
+  "clientKey": "API_KEY",
+  "taskId": 407533072
+}
+```
+
+**响应示例**
+
+`answer` 是匹配图片所在格子的编号（1 到 6）。将该图片拖到白色区域。上方截图中的词语是 «Диван»（沙发），沙发位于第 6 格。
+
+```json
+{
+  "errorId": 0,
+  "status": "ready",
+  "solution": {
+    "answer": [6],
+    "metadata": {
+      "AnswerType": "NumericArray"
+    }
+  }
+}
+```
+
+</MethodDescription>
+</div>
+
+## 如何获取 Base64
+
+页面中的图片可以以 URL 形式存在，也可以已经被编码为 Base64 格式。要找到所需的值，请在验证码图片上右键，选择 **检查（Inspect）**，然后仔细查看 **Elements（元素）** 面板或网络请求 —— 在那里你可以找到图片 URL 或已编码的内容。
+
+1. 在浏览器中打开显示验证码的网站。
+2. 右键点击验证码元素并选择 **检查（Inspect）**。
+
+![base64ComplexImage](../images/ComplexImageTask-Recognition/base64.png)
