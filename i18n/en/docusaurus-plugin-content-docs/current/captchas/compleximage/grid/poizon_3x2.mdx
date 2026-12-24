@@ -1,0 +1,140 @@
+---
+sidebar_label: poizon_3x2
+title: 'Recognition and solving poizon_3x2 | API'
+description: 'Use the ComplexImageTask method for automatic recognition and solving of poizon_3x2 (3x2 grid: drag the image that matches the word) via the CapMonster Cloud API.'
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '@site/src/theme/ArticleHead';
+import TypePrompt from '@site/src/components/TypePrompt';
+
+<ArticleHead slug="captchas/compleximage/grid/poizon_3x2" />
+
+# poizon_3x2
+
+<PriceBlockWrap>
+  <PriceBlock captchaId="complex-rec_baidu" />
+</PriceBlockWrap>
+
+<TypePrompt name="ComplexImage poizon_3x2" slug="compleximage/grid/poizon_3x2" />
+
+The request contains exactly 7 images in base64 format: the image with the word and the six cells of the grid. <br />
+The task name is passed inside `metadata`.
+
+## Request parameters
+
+<div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **ComplexImageTask**
+
+    ---
+
+    <ParamItem title="class" required type="string" />
+    **recognition**
+
+    ---
+
+    <ParamItem title="imagesBase64" required type="array" />
+    An array of exactly 7 Base64-encoded images (without the `data:image/...;base64,` prefix). Any image format is accepted (webp, png, jpeg). The order matters, see [Image order](#image-order).
+
+    ---
+
+    <ParamItem title="Task (inside metadata)" required type="string" />
+    Task name: `"poizon_3x2"`
+
+</div>
+
+### Image order
+
+1. The first image is the image with the word.
+2. Then come the six grid cells from left to right, top to bottom: the top row first, then the bottom row.
+3. Pass the empty cell (the one the image must be dragged into) at its place too. Its number stays the same, even if you skip its content.
+
+The cells are numbered from 1 to 6, left to right, top to bottom. The empty cell differs from the others in format (PNG instead of WEBP), size (200×200 instead of 80×80) and alpha channel.
+
+## Create task method
+
+<div className="method-panel">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/createTask
+		```
+	</MethodItem>
+	<MethodDescription>
+      **Request example**
+      ```json
+      {
+        "clientKey": "API_KEY",
+        "task":
+        {
+          "type": "ComplexImageTask",
+          "class": "recognition",
+          "imagesBase64": [
+            "word_image_to_base64",
+            "cell1_to_base64",
+            "cell2_to_base64",
+            "cell3_to_base64",
+            "cell4_to_base64",
+            "cell5_to_base64",
+            "cell6_to_base64"
+          ],
+          "metadata": {
+            "Task": "poizon_3x2"
+          }
+        }
+      }
+      ```
+
+    	**Response example**
+    	```json
+    	{
+    	  "errorId":0,
+    	  "taskId":143998457
+    	}
+    	```
+    </MethodDescription>
+
+</div>
+
+## Get task result method
+
+<p className="doc-timeout">Recommended timeout: 10 s.</p>
+
+<div className="method-panel-full">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/getTaskResult
+		```
+	</MethodItem>
+	<MethodDescription>
+		**Request example**
+		```json
+		{
+		  "clientKey":"API_KEY",
+		  "taskId": 143998457
+		}
+		```
+		**Response example:** <br/>
+		`answer` contains the number (1 to 6) of the cell with the matching image. The empty cell is counted in the numbering. Drag this image into the white area. In the example above the word is "Диван" (sofa) and the sofa is in cell 6, so `answer` is `[6]`.
+```json
+{
+  "errorId": 0,
+  "status": "ready",
+  "solution": {
+    "answer": [6],
+    "metadata": {
+      "AnswerType": "NumericArray"
+    }
+  }
+}
+```
+
+</MethodDescription>
+
+</div>

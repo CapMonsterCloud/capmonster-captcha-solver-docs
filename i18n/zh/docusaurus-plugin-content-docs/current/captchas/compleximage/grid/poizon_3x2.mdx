@@ -1,0 +1,139 @@
+---
+sidebar_label: poizon_3x2
+title: '识别与解决 poizon_3x2 | API'
+description: '使用 ComplexImageTask 方法，通过 CapMonster Cloud API 自动识别并解决 poizon_3x2（3x2 网格：拖动与词语匹配的图片）。'
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '@site/src/theme/ArticleHead';
+import TypePrompt from '@site/src/components/TypePrompt';
+
+<ArticleHead slug="captchas/compleximage/grid/poizon_3x2" />
+
+# poizon_3x2
+
+<PriceBlockWrap>
+  <PriceBlock captchaId="complex-rec_baidu" />
+</PriceBlockWrap>
+
+<TypePrompt name="ComplexImage poizon_3x2" slug="compleximage/grid/poizon_3x2" />
+
+请求中必须传递恰好 7 张 base64 格式的图片：一张带词语的图片和网格的六个单元格。<br />
+任务名称在 `metadata` 中传递。
+
+## 请求参数
+
+<div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **ComplexImageTask**
+
+    ---
+
+    <ParamItem title="class" required type="string" />
+    **recognition**
+
+    ---
+
+    <ParamItem title="imagesBase64" required type="array" />
+    恰好 7 张 base64 编码的图像数组（不包含 `data:image/...;base64,` 前缀）。图片格式不限（webp、png、jpeg）。顺序很重要，参见 [图片顺序](#图片顺序)。
+
+    ---
+
+    <ParamItem title="Task（位于 metadata 中）" required type="string" />
+    任务名称：`"poizon_3x2"`
+
+</div>
+
+### 图片顺序
+
+1. 第一张是带词语的图片。
+2. 然后是网格的六个单元格，顺序为从左到右、从上到下：先上面一行，再下面一行。
+3. 空单元格（需要把图片拖入其中）也要按其位置传递。即使不传其内容，它的编号也保持不变。
+
+单元格编号为 1 到 6，从左到右、从上到下。空单元格与其他单元格的区别在于格式（PNG，而不是 WEBP）、尺寸（200×200，而不是 80×80）和 alpha 通道。
+
+## 创建任务方法
+
+<div className="method-panel">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/createTask
+		```
+	</MethodItem>
+	<MethodDescription>
+      **请求示例**
+      ```json
+      {
+        "clientKey": "API_KEY",
+        "task":
+        {
+          "type": "ComplexImageTask",
+          "class": "recognition",
+          "imagesBase64": [
+            "word_image_to_base64",
+            "cell1_to_base64",
+            "cell2_to_base64",
+            "cell3_to_base64",
+            "cell4_to_base64",
+            "cell5_to_base64",
+            "cell6_to_base64"
+          ],
+          "metadata": {
+            "Task": "poizon_3x2"
+          }
+        }
+      }
+      ```
+
+    	**响应示例**
+    	```json
+    	{
+    	  "errorId":0,
+    	  "taskId":143998457
+    	}
+    	```
+    </MethodDescription>
+
+</div>
+
+## 获取任务结果方法
+
+<p className="doc-timeout">推荐超时时间：10 秒。</p>
+
+<div className="method-panel-full">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/getTaskResult
+		```
+	</MethodItem>
+	<MethodDescription>
+		**请求示例**
+		```json
+		{
+		  "clientKey":"API_KEY",
+		  "taskId": 143998457
+		}
+		```
+		**响应示例：**<br/>
+		`answer` 包含匹配图片所在单元格的编号（1 到 6）。编号中包含空单元格。需要把这张图片拖到白色区域。上例中的词语是“Диван”（沙发），沙发位于第 6 个单元格，因此 `answer` 为 `[6]`。
+```json
+{
+  "errorId": 0,
+  "status": "ready",
+  "solution": {
+    "answer": [6],
+    "metadata": {
+      "AnswerType": "NumericArray"
+    }
+  }
+}
+```
+</MethodDescription>
+
+</div>

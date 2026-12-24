@@ -1,0 +1,145 @@
+---
+sidebar_label: poizon_3x2
+title: 'Распознавание и решение poizon_3x2 | API'
+description: 'Используйте метод ComplexImageTask для автоматического распознавания и решения poizon_3x2 (сетка 3x2: перетащить картинку, соответствующую слову) через API Capmonster Cloud.'
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '../../../../src/theme/ArticleHead';
+import TypePrompt from '@site/src/components/TypePrompt';
+
+<ArticleHead slug="captchas/compleximage/grid/poizon_3x2" />
+
+# poizon_3x2
+
+<PriceBlockWrap>
+  <PriceBlock captchaId="complex-rec_baidu" />
+</PriceBlockWrap>
+
+<TypePrompt name="ComplexImage poizon_3x2" slug="compleximage/grid/poizon_3x2" />
+
+В запросе необходимо передать ровно 7 изображений в формате base64: картинку со словом и шесть клеток сетки. <br />
+Название задания передаётся внутри `metadata`.
+
+---
+
+## Параметры запроса
+
+<div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **ComplexImageTask**
+
+    ---
+
+    <ParamItem title="class" required type="string" />
+    **recognition**
+
+    ---
+
+    <ParamItem title="imagesBase64" required type="array" />
+    Массив ровно из 7 изображений в кодировке base64 (без префикса `data:image/...;base64,`). Формат любой (webp, png, jpeg). Порядок важен, см. [Порядок изображений](#порядок-изображений).
+
+    ---
+
+    <ParamItem title="Task (внутри metadata)" required type="string" />
+    Название задания: `"poizon_3x2"`
+
+</div>
+
+### Порядок изображений
+
+1. Первой идёт картинка со словом.
+2. Затем шесть клеток сетки в порядке «слева направо, сверху вниз»: сначала верхний ряд, потом нижний.
+3. Пустую клетку (в неё нужно перетащить картинку) тоже передавайте на её месте. Её номер сохраняется, даже если вы пропустите её содержимое.
+
+Клетки нумеруются от 1 до 6: слева направо, сверху вниз. Пустая клетка отличается от остальных форматом (PNG, а не WEBP), размером (200×200, а не 80×80) и альфа-каналом.
+
+---
+
+## Создание задачи
+
+<div className="method-panel">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/createTask
+		```
+	</MethodItem>
+	<MethodDescription>
+      **Пример запроса**
+      ```json
+      {
+        "clientKey": "API_KEY",
+        "task":
+        {
+          "type": "ComplexImageTask",
+          "class": "recognition",
+          "imagesBase64": [
+            "word_image_to_base64",
+            "cell1_to_base64",
+            "cell2_to_base64",
+            "cell3_to_base64",
+            "cell4_to_base64",
+            "cell5_to_base64",
+            "cell6_to_base64"
+          ],
+          "metadata": {
+            "Task": "poizon_3x2"
+          }
+        }
+      }
+      ```
+
+    	**Пример ответа**
+    	```json
+    	{
+    	  "errorId":0,
+    	  "taskId":143998457
+    	}
+    	```
+    </MethodDescription>
+
+</div>
+
+---
+
+## Получение результата задачи
+
+<p className="doc-timeout">Рекомендуемый таймаут: 10 с.</p>
+
+<div className="method-panel-full">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/getTaskResult
+		```
+	</MethodItem>
+	<MethodDescription>
+		**Пример запроса**
+		```json
+		{
+		  "clientKey":"API_KEY",
+		  "taskId": 143998457
+		}
+		```
+		**Пример ответа:**<br/>
+		`answer` содержит номер клетки (от 1 до 6), в которой лежит подходящая картинка. Пустая клетка в нумерации учитывается. Эту картинку нужно перетащить в белую область. В примере выше слово «Диван», диван лежит в клетке 6, поэтому `answer` равен `[6]`.
+```json
+{
+  "errorId": 0,
+  "status": "ready",
+  "solution": {
+    "answer": [6],
+    "metadata": {
+      "AnswerType": "NumericArray"
+    }
+  }
+}
+```
+</MethodDescription>
+
+</div>

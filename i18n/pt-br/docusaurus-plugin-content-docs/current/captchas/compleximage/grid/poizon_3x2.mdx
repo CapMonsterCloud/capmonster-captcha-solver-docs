@@ -1,0 +1,139 @@
+---
+sidebar_label: poizon_3x2
+title: 'Reconhecimento e solução poizon_3x2 | API'
+description: 'Use o método ComplexImageTask para reconhecimento automático e resolução do poizon_3x2 (grade 3x2: arrastar a imagem que corresponde à palavra) através da API do CapMonster Cloud.'
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '@site/src/theme/ArticleHead';
+import TypePrompt from '@site/src/components/TypePrompt';
+
+<ArticleHead slug="captchas/compleximage/grid/poizon_3x2" />
+
+# poizon_3x2
+
+<PriceBlockWrap>
+  <PriceBlock captchaId="complex-rec_baidu" />
+</PriceBlockWrap>
+
+<TypePrompt name="ComplexImage poizon_3x2" slug="compleximage/grid/poizon_3x2" />
+
+O pedido deve conter exatamente 7 imagens no formato base64: a imagem com a palavra e as seis células da grade. <br />
+O nome da tarefa é passado dentro de `metadata`.
+
+## Parâmetros da solicitação
+
+<div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **ComplexImageTask**
+
+    ---
+
+    <ParamItem title="class" required type="string" />
+    **recognition**
+
+    ---
+
+    <ParamItem title="imagesBase64" required type="array" />
+    Array de exatamente 7 imagens codificadas em base64 (sem o prefixo `data:image/...;base64,`). Qualquer formato é aceito (webp, png, jpeg). A ordem importa, veja [Ordem das imagens](#ordem-das-imagens).
+
+    ---
+
+    <ParamItem title="Task (dentro de metadata)" required type="string" />
+    Nome da tarefa: `"poizon_3x2"`
+
+</div>
+
+### Ordem das imagens
+
+1. A primeira é a imagem com a palavra.
+2. Depois vêm as seis células da grade, da esquerda para a direita e de cima para baixo: primeiro a linha superior, depois a inferior.
+3. Envie também a célula vazia (aquela para onde a imagem deve ser arrastada) na posição dela. O número dela se mantém, mesmo que você omita o conteúdo.
+
+As células são numeradas de 1 a 6, da esquerda para a direita e de cima para baixo. A célula vazia difere das demais no formato (PNG em vez de WEBP), no tamanho (200×200 em vez de 80×80) e no canal alfa.
+
+## Método para criar tarefa
+
+<div className="method-panel">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/createTask
+		```
+	</MethodItem>
+	<MethodDescription>
+      **Exemplo de requisição**
+      ```json
+      {
+        "clientKey": "API_KEY",
+        "task":
+        {
+          "type": "ComplexImageTask",
+          "class": "recognition",
+          "imagesBase64": [
+            "word_image_to_base64",
+            "cell1_to_base64",
+            "cell2_to_base64",
+            "cell3_to_base64",
+            "cell4_to_base64",
+            "cell5_to_base64",
+            "cell6_to_base64"
+          ],
+          "metadata": {
+            "Task": "poizon_3x2"
+          }
+        }
+      }
+      ```
+
+    	**Exemplo de resposta**
+    	```json
+    	{
+    	  "errorId":0,
+    	  "taskId":143998457
+    	}
+    	```
+    </MethodDescription>
+
+</div>
+
+## Método para obter o resultado da tarefa
+
+<p className="doc-timeout">Tempo limite recomendado: 10 s.</p>
+
+<div className="method-panel-full">
+	<MethodItem>
+		```http
+		https://api.capmonster.cloud/getTaskResult
+		```
+	</MethodItem>
+	<MethodDescription>
+		**Exemplo de requisição**
+		```json
+		{
+		  "clientKey":"API_KEY",
+		  "taskId": 143998457
+		}
+		```
+		**Exemplo de resposta:**<br/>
+		`answer` contém o número da célula (de 1 a 6) com a imagem correspondente. A célula vazia conta na numeração. Arraste essa imagem para a área branca. No exemplo acima, a palavra é "Диван" (sofá) e o sofá está na célula 6, portanto `answer` é `[6]`.
+```json
+{
+  "errorId": 0,
+  "status": "ready",
+  "solution": {
+    "answer": [6],
+    "metadata": {
+      "AnswerType": "NumericArray"
+    }
+  }
+}
+```
+</MethodDescription>
+
+</div>
