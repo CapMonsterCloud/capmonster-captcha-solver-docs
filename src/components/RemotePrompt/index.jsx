@@ -83,13 +83,20 @@ export default function RemotePrompt({ url, copyLabel, copiedLabel, loadingLabel
   return (
     <div className={styles.remotePrompt}>
       <div className={styles.actions}>
-        <button type="button" className={styles.copyButton} onClick={copyPrompt} disabled={!prompt}>
+        <button
+          type="button"
+          data-gtm-id="docs-ai-prompt-copy-btn"
+          className={styles.copyButton}
+          onClick={copyPrompt}
+          disabled={!prompt}
+        >
           {copied ? labels.copied : prompt ? labels.copy : labels.loading}
         </button>
 
         {prompt && (
           <button
             type="button"
+            data-gtm-id={expanded ? undefined : 'docs-ai-prompt-show-btn'}
             className={styles.toggleButton}
             onClick={() => setExpanded(value => !value)}
             aria-expanded={expanded}
