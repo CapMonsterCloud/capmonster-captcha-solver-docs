@@ -8,6 +8,8 @@ description: "Узнайте, как обойти капчу Akamai через A
 import ParamItem from '@theme/ParamItem';
 import MethodItem from '@theme/MethodItem';
 import MethodDescription from '@theme/MethodDescription'
+import ImageWrap from '@theme/ImageWrap';
+import ImagesLayout from '@theme/ImagesLayout';
 import PriceBlock from '@theme/PriceBlock';
 import PriceBlockWrap from '@theme/PriceBlockWrap';
 import { ArticleHead } from '../../src/theme/ArticleHead';
@@ -166,6 +168,13 @@ CapMonster Cloud решает следующие варианты challenge-ст
 * `provider=adaptive` - редирект на страницу с чекбоксом и кнопкой "continue";
 * `provider=crypto` - на странице нужно подождать 3-5 секунд.
 
+
+
+<ImagesLayout gap="16px" columns={2}>
+  <ImageWrap title="Пример sec_cpt с provider=adaptive (редирект на страницу с checkbox и кнопкой continue)">![Пример sec_cpt с provider=adaptive: чекбокс и кнопка continue](./images/akamai-task/sec-cpt-adaptive.png)</ImageWrap>
+  <ImageWrap title="Пример sec_cpt с provider=crypto (на странице нужно подождать 3-5 секунд)">![Пример sec_cpt с provider=crypto: страница с ожиданием 3-5 секунд](./images/akamai-task/sec-cpt-crypto.png)</ImageWrap>
+</ImagesLayout>
+
 <div className="method-panel">
     <MethodDescription>
       **Пример запроса**
@@ -267,6 +276,8 @@ https://ru.api.capmonster.cloud/getTaskResult
 
 :::warning **Временно не поддерживается!**
 Решение `sec_cpt`, в котором требуется ожидание от 30 секунд до 2 минут, пока не реализовано.
+
+![sec_cpt в котором ожидание от 30 до 2 минут требуется](./images/akamai-task/sec-cpt-long-wait.png)
 :::
 
 ## Используйте библиотеку SDK
