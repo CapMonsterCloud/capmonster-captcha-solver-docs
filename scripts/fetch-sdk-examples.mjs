@@ -11,7 +11,7 @@
  * that does not depend on the package version.
  *
  * What is an error and what is a warning:
- *   - the manifest or a file cannot be fetched (network, 5xx) after 3 attempts -> the build fails: a silent gap would drop
+ *   - the manifest or a file cannot be fetched (network, 5xx) after 6 attempts (~30 s) -> the build fails: a silent gap would drop
  *     the examples from the .txt files, which agents read;
  *   - the manifest does not exist yet (404) -> warning, the SDK has no tab (an SDK that has not adopted the manifest yet);
  *   - a file named in the manifest does not exist (404), or a key points to no article -> warning, that tab is skipped.
@@ -38,7 +38,7 @@ const { values } = parseArgs({
 const BASE = (process.env.SDK_EXAMPLES_BASE_URL || 'https://raw.githubusercontent.com/CapMonsterCloud').replace(/\/$/, '');
 const BRANCH = process.env.SDK_EXAMPLES_BRANCH || 'main';
 const LOCAL = process.env.SDK_EXAMPLES_LOCAL ? JSON.parse(process.env.SDK_EXAMPLES_LOCAL) : {};
-const ATTEMPTS = 3;
+const ATTEMPTS = 6;      // GitHub raw sometimes answers 503 for a while: 6 attempts, 2+4+6+8+10 = 30 s of waiting in total
 const warnings = [];
 const warn = (msg) => { warnings.push(msg); console.warn(`  warning: ${msg}`); };
 
@@ -67,7 +67,7 @@ async function readRemote(lang, rel) {
     } catch (e) {
       if (e instanceof Missing) throw e;
       last = e;
-      if (attempt < ATTEMPTS) await sleep(1000 * attempt);
+      if (attempt < ATTEMPTS) await sleep(2000 * attempt);
     }
   }
   throw new Error(`${last.message} (after ${ATTEMPTS} attempts)`);
