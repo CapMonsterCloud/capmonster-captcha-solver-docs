@@ -58,7 +58,7 @@ Cookies 格式为 `a=1; b=2`。建议传递客户端首次访问网站时获得�
 
 ---
 
-<ParamItem title="htmlPageBase64" required="optional" type="string" />
+<ParamItem title="htmlPageBase64（位于 metadata 中）" required="optional" type="string" />
 挑战页面正文的 Base64。如果传递了该参数，则使用 `sec_cpt` 模式。
 
 ---
@@ -139,7 +139,7 @@ Cookies 格式为 `a=1; b=2`。建议传递客户端首次访问网站时获得�
     </MethodDescription>
 </div>
 ### `sec_cpt` 模式：挑战页面
-挑战页面是服务器在浏览器首次导航到受保护页面时返回的。请保存其正文，编码为 Base64 并传递到 `htmlPageBase64` 参数中。
+挑战页面是服务器在浏览器首次导航到受保护页面时返回的。请保存其正文，编码为 Base64 并传递到 `metadata.htmlPageBase64` 中。
 CapMonster Cloud 可解决以下挑战页面变体：
 * `provider=adaptive` - 重定向到带有复选框和 "continue" 按钮的页面；
 * `provider=crypto` - 页面需要等待 3-5 秒。
@@ -167,7 +167,9 @@ CapMonster Cloud 可解决以下挑战页面变体：
           "websiteURL": "https://www.example.com/account/login",
           "userAgent": "userAgentPlaceholder",
           "cookies": "_abck=37E1DD19CA3869A6236AFB97B5E9FB29~0~YAAQo/OfZgeSdVftxKKY6UXg~3218465; bm_sz=172E5449B70CD0BBEC426FBDAF73A5DE~YAAQ+9hplJ3T1U7V...~5797250~8599820; ak_bmsc=2F877FBF3CE4AC948CC2CE905AFDD474~000000000000000000000000000000~YAAQ9E+T7yvw7Zbs...",
-          "htmlPageBase64": "PCFET0NUWVBFIGh0bWw+DQo8aHRtbD48aGVhZD4NCjxtZXRhIGh0dHAtZXF1aXY9IlByYWdtYSIgY29udGVudD0ibm8tY2FjaGUiLz4NCjxtZXRhIGh0dHAtZXF1aXY9IkV4cGlyZXMiIGNvbnRlbnQ9Ii0xIi8+...L2JvZHk+PC9odG1sPg==",
+          "metadata": {
+            "htmlPageBase64": "PCFET0NUWVBFIGh0bWw+DQo8aHRtbD48aGVhZD4NCjxtZXRhIGh0dHAtZXF1aXY9IlByYWdtYSIgY29udGVudD0ibm8tY2FjaGUiLz4NCjxtZXRhIGh0dHAtZXF1aXY9IkV4cGlyZXMiIGNvbnRlbnQ9Ii0xIi8+...L2JvZHk+PC9odG1sPg==",
+          },
           "proxyType": "http",
           "proxyAddress": "203.0.113.47",
           "proxyPort": 8080,
