@@ -1,0 +1,283 @@
+---
+sidebar_position: 28
+sidebar_label: Akamai
+title: "Автоматическое распознавание и обход Akamai | API"
+description: "Узнайте, как обойти капчу Akamai через API сервиса CapMonster Cloud: режимы валидации _abck и решения sec_cpt, параметры запроса и примеры ответа."
+---
+
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import MethodDescription from '@theme/MethodDescription'
+import ImageWrap from '@theme/ImageWrap';
+import ImagesLayout from '@theme/ImagesLayout';
+import PriceBlock from '@theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import { ArticleHead } from '../../src/theme/ArticleHead';
+import McpNotice from '@site/src/components/McpNotice';
+import SdkExamples from '@site/src/components/SdkExamples';
+
+<ArticleHead slug="captchas/akamai-task" />
+
+# Akamai
+
+<PriceBlockWrap>
+  <PriceBlock title="Akamai" captchaId="akamai"/>
+</PriceBlockWrap>
+
+<McpNotice />
+
+Akamai - антибот-защита сайтов, которая оценивает поведение клиента и при подозрительной активности выдает challenge-страницу с проверкой (cookie `sec_cpt`). CapMonster Cloud решает Akamai в двух режимах: обычный режим валидации cookie `_abck` и режим challenge-страницы (`sec_cpt`).
+
+:::warning **Внимание!**
+* Для выполнения данной задачи используйте **ваши собственные прокси**.
+
+* Прокси в задачах Akamai должен поддерживать **статическую сессию**. Один и тот же выходной IP должен использоваться на всех этапах: получение cookies, решение задачи, использование полученных cookies. Иначе ответ Akamai не подойдет к IP.
+
+* После решения вы получите cookies, которые необходимо передавать в последующих запросах к целевому сайту.
+:::
+
+## Параметры запроса
+
+<div className="bordered-panel">
+<ParamItem title="type" required type="string" />
+**CustomTask**
+
+---
+
+<ParamItem title="class" required type="string" />
+**akamai**
+
+---
+
+<ParamItem title="websiteURL" required="required" type="string" />
+Адрес основной страницы, на которой находится Akamai challenge.
+
+---
+
+<ParamItem title="cookies" required type="string" />
+Cookies в формате `a=1; b=2`. Рекомендуется передавать cookies, полученные при первом заходе клиента на сайт: `_abck`, `bm_sz`, `ak_bmsc` и другие Akamai cookies.
+
+---
+
+<ParamItem title="htmlPageBase64 (внутри metadata)" required="optional" type="string" />
+Base64 тела challenge-страницы. Если параметр передан, используется режим `sec_cpt`.
+
+---
+
+<ParamItem title="userAgent" type="string" />
+User-Agent браузера. Передавайте только актуальный User-Agent от ОС Windows. Используйте текущее значение, поддерживаемое CapMonster Cloud: `userAgentPlaceholder`
+
+    Получить актуальное значение можно по адресу: [https://capmonster.cloud/api/useragent/actual](https://capmonster.cloud/api/useragent/actual).
+
+---
+
+<ParamItem title="proxyType" required="required" type="string" />
+**http** - обычный http/https прокси;<br />
+**https** - попробуйте эту опцию только если "http" не работает (требуется для некоторых кастомных прокси);<br />
+**socks4** - socks4 прокси;<br />
+**socks5** - socks5 прокси.
+
+---
+
+<ParamItem title="proxyAddress" required="required" type="string" />
+<p>
+    IP адрес прокси IPv4/IPv6. Не допускается:
+    - использование прозрачных прокси (там где можно видеть IP клиента);
+    - использование прокси на локальных машинах.
+</p>
+
+---
+
+<ParamItem title="proxyPort" required="required" type="integer" />
+Порт прокси.
+
+---
+
+<ParamItem title="proxyLogin" required="optional" type="string" />
+Логин прокси-сервера. <br />
+**Ограничения:** не должен содержать символы `; `, `|`, `)`
+
+---
+
+<ParamItem title="proxyPassword" required="optional" type="string" />
+Пароль прокси-сервера.
+
+</div>
+
+## Метод создания задачи
+
+<MethodItem>
+
+```http
+https://api.capmonster.cloud/createTask
+```
+
+</MethodItem>
+<br />
+
+:::info Альтернативный адрес метода
+Для пользователей из России также доступен:
+
+```text
+https://ru.api.capmonster.cloud/createTask
+```
+
+Подробнее в разделе [createTask](/docs/api/methods/create-task/).
+:::
+
+### Обычный режим: ожидание валидного `_abck`
+
+Имитирует поведение пользователя и ждет, пока cookie `_abck` перейдет в состояние `~0~`.
+
+<div className="method-panel">
+    <MethodDescription>
+      **Пример запроса**
+      ```json
+      {
+        "clientKey": "API_KEY",
+        "task": {
+          "type": "CustomTask",
+          "class": "akamai",
+          "websiteURL": "https://www.example.com/",
+          "userAgent": "userAgentPlaceholder",
+          "cookies": "_abck=37E1DD19CA3869A6236AFB97B5E9FB29~0~YAAQo/OfZgeSdVftxKKY6UXg~3218465; bm_sz=172E5449B70CD0BBEC426FBDAF73A5DE~YAAQ+9hplJ3T1U7V...~5797250~8599820; ak_bmsc=2F877FBF3CE4AC948CC2CE905AFDD474~000000000000000000000000000000~YAAQ9E+T7yvw7Zbs...",
+          "proxyType": "your-proxy-type",
+          "proxyAddress": "your-proxy-address",
+          "proxyPort": 1234,
+          "proxyLogin": "your-proxy-login",
+          "proxyPassword": "your-proxy-password"
+        }
+      }
+      ```
+      **Пример ответа**
+      ```json
+      {
+        "errorId": 0,
+        "taskId": 407533072
+      }
+      ```
+    </MethodDescription>
+</div>
+
+### Режим `sec_cpt`: challenge-страница
+
+Challenge-страница выдается сервером в ответ на первую навигацию браузера по защищенной странице. Сохраните ее тело, закодируйте в Base64 и передайте в `metadata.htmlPageBase64`.
+
+CapMonster Cloud решает следующие варианты challenge-страницы:
+
+* `provider=adaptive` - редирект на страницу с чекбоксом и кнопкой "continue";
+* `provider=crypto` - на странице нужно подождать 3-5 секунд.
+
+
+
+<ImagesLayout gap="16px" columns={2}>
+  <ImageWrap title="Пример sec_cpt с provider=adaptive (редирект на страницу с checkbox и кнопкой continue)">![Пример sec_cpt с provider=adaptive: чекбокс и кнопка continue](./images/akamai-task/sec-cpt-adaptive.png)</ImageWrap>
+  <ImageWrap title="Пример sec_cpt с provider=crypto (на странице нужно подождать 3-5 секунд)">![Пример sec_cpt с provider=crypto: страница с ожиданием 3-5 секунд](./images/akamai-task/sec-cpt-crypto.png)</ImageWrap>
+</ImagesLayout>
+
+<div className="method-panel">
+    <MethodDescription>
+      **Пример запроса**
+      ```json
+      {
+        "clientKey": "API_KEY",
+        "task": {
+          "type": "CustomTask",
+          "class": "akamai",
+          "websiteURL": "https://www.example.com/account/login",
+          "userAgent": "userAgentPlaceholder",
+          "cookies": "_abck=37E1DD19CA3869A6236AFB97B5E9FB29~0~YAAQo/OfZgeSdVftxKKY6UXg~3218465; bm_sz=172E5449B70CD0BBEC426FBDAF73A5DE~YAAQ+9hplJ3T1U7V...~5797250~8599820; ak_bmsc=2F877FBF3CE4AC948CC2CE905AFDD474~000000000000000000000000000000~YAAQ9E+T7yvw7Zbs...",
+          "metadata": {
+            "htmlPageBase64": "PCFET0NUWVBFIGh0bWw+DQo8aHRtbD48aGVhZD4NCjxtZXRhIGh0dHAtZXF1aXY9IlByYWdtYSIgY29udGVudD0ibm8tY2FjaGUiLz4NCjxtZXRhIGh0dHAtZXF1aXY9IkV4cGlyZXMiIGNvbnRlbnQ9Ii0xIi8+...L2JvZHk+PC9odG1sPg==",
+          },
+          "proxyType": "your-proxy-type",
+          "proxyAddress": "your-proxy-address",
+          "proxyPort": 1234,
+          "proxyLogin": "your-proxy-login",
+          "proxyPassword": "your-proxy-password"
+        }
+      }
+      ```
+      **Пример ответа**
+      ```json
+      {
+        "errorId": 0,
+        "taskId": 407533072
+      }
+      ```
+    </MethodDescription>
+</div>
+
+### Общие требования для обоих режимов
+
+* Cookies передавайте строкой формата `a=1; b=2`.
+* Поле `cookies` обязательно: передавайте cookies, полученные при первом заходе клиента на сайт.
+* Akamai cookies (`_abck`, `ak_bmsc`, `bm_*`, `sec_cpt`) ставятся на базовый домен, например `.example.com`.
+* Прокси должен быть тем же, через который получается challenge и через который будут использоваться полученные cookies. Иначе ответ Akamai не подойдет к IP.
+
+## Метод получения результата задачи
+
+Используйте метод [getTaskResult](../api/methods/get-task-result.mdx), чтобы получить решение Akamai.
+
+<MethodItem>
+
+```http
+https://api.capmonster.cloud/getTaskResult
+```
+
+</MethodItem>
+<br />
+
+:::info Альтернативный адрес метода
+Для пользователей из России также доступен:
+
+```text
+https://ru.api.capmonster.cloud/getTaskResult
+```
+
+Подробнее в разделе [getTaskResult](/docs/api/methods/get-task-result/).
+:::
+
+<div className="method-panel-full">
+	<MethodDescription>
+		**Пример запроса**
+		```json
+		{
+		  "clientKey": "API_KEY",
+		  "taskId": 407533072
+		}
+		```
+		**Пример ответа**
+		```json
+		{
+		  "errorId": 0,
+		  "cost": 0.0015,
+		  "status": "ready",
+		  "solution": {
+		    "domains": {
+		      "www.example.com": {
+		        "cookies": {
+		          "_abck": "B25D7291F0F7DF8CBC9D181B355950FD~0~YAAQQFywDEsos7BmEDNWG3...~9987962",
+		          "bm_sv": "BE1BF38FAA9B44449FB54FD83B33B3E5~YAAQuFGq6pmtUzZy...~1",
+		          "bm_sz": "8692278D6B9EDB696512021F3A122CE1~YAAQmAzgyWuYYZ2S...~2642382~5258066",
+		          "ak_bmsc": "52C85B168F0D7BBBDD169C2F4102C25F~000000000000000000000000000000~YAAQXzE9K86Q/elQ...",
+		          "sec_cpt": "60C0E9C21F36C449503AB5D8AB53E0B0~3~YAAQY8U6/M3xNvn+tw+V..."
+		        }
+		      }
+		    }
+		  }
+		}
+		```
+	</MethodDescription>
+</div>
+
+### Особенности результата
+
+* Режим 1 возвращает только Akamai cookies: `_abck`, `ak_bmsc`, `bm_*` и `sec_cpt`.
+* Режим 2 возвращает все cookies домена.
+
+![sec_cpt в котором ожидание от 30 до 2 минут требуется](./images/akamai-task/sec-cpt-long-wait.png)
+
+## Используйте библиотеку SDK
+
+<SdkExamples slug="akamai-task" />
