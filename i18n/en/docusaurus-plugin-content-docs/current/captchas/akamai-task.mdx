@@ -59,7 +59,7 @@ Cookies in the format `a=1; b=2`. It is recommended to pass the cookies obtained
 
 ---
 
-<ParamItem title="htmlPageBase64" required="optional" type="string" />
+<ParamItem title="htmlPageBase64 (inside metadata)" required="optional" type="string" />
 Base64 of the challenge page body. If the parameter is passed, the `sec_cpt` mode is used.
 
 ---
@@ -140,7 +140,7 @@ Imitates user behavior and waits until the `_abck` cookie reaches the `~0~` stat
     </MethodDescription>
 </div>
 ### The `sec_cpt` mode: challenge page
-The challenge page is served by the server in response to the first browser navigation to the protected page. Save its body, encode it in Base64, and pass it in the `htmlPageBase64` parameter.
+The challenge page is served by the server in response to the first browser navigation to the protected page. Save its body, encode it in Base64, and pass it in `metadata.htmlPageBase64`.
 CapMonster Cloud solves the following challenge page variants:
 * `provider=adaptive` - a redirect to a page with a checkbox and a "continue" button;
 * `provider=crypto` - the page requires waiting 3-5 seconds.
@@ -168,7 +168,9 @@ CapMonster Cloud solves the following challenge page variants:
           "websiteURL": "https://www.example.com/account/login",
           "userAgent": "userAgentPlaceholder",
           "cookies": "_abck=37E1DD19CA3869A6236AFB97B5E9FB29~0~YAAQo/OfZgeSdVftxKKY6UXg~3218465; bm_sz=172E5449B70CD0BBEC426FBDAF73A5DE~YAAQ+9hplJ3T1U7V...~5797250~8599820; ak_bmsc=2F877FBF3CE4AC948CC2CE905AFDD474~000000000000000000000000000000~YAAQ9E+T7yvw7Zbs...",
-          "htmlPageBase64": "PCFET0NUWVBFIGh0bWw+DQo8aHRtbD48aGVhZD4NCjxtZXRhIGh0dHAtZXF1aXY9IlByYWdtYSIgY29udGVudD0ibm8tY2FjaGUiLz4NCjxtZXRhIGh0dHAtZXF1aXY9IkV4cGlyZXMiIGNvbnRlbnQ9Ii0xIi8+...L2JvZHk+PC9odG1sPg==",
+          "metadata": {
+            "htmlPageBase64": "PCFET0NUWVBFIGh0bWw+DQo8aHRtbD48aGVhZD4NCjxtZXRhIGh0dHAtZXF1aXY9IlByYWdtYSIgY29udGVudD0ibm8tY2FjaGUiLz4NCjxtZXRhIGh0dHAtZXF1aXY9IkV4cGlyZXMiIGNvbnRlbnQ9Ii0xIi8+...L2JvZHk+PC9odG1sPg==",
+          },
           "proxyType": "http",
           "proxyAddress": "203.0.113.47",
           "proxyPort": 8080,
