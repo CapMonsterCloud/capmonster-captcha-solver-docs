@@ -59,7 +59,7 @@ Cookies в формате `a=1; b=2`. Рекомендуется передав�
 
 ---
 
-<ParamItem title="htmlPageBase64" required="optional" type="string" />
+<ParamItem title="htmlPageBase64 (внутри metadata)" required="optional" type="string" />
 Base64 тела challenge-страницы. Если параметр передан, используется режим `sec_cpt`.
 
 ---
@@ -161,7 +161,7 @@ https://ru.api.capmonster.cloud/createTask
 
 ### Режим `sec_cpt`: challenge-страница
 
-Challenge-страница выдается сервером в ответ на первую навигацию браузера по защищенной странице. Сохраните ее тело, закодируйте в Base64 и передайте в параметре `htmlPageBase64`.
+Challenge-страница выдается сервером в ответ на первую навигацию браузера по защищенной странице. Сохраните ее тело, закодируйте в Base64 и передайте в `metadata.htmlPageBase64`.
 
 CapMonster Cloud решает следующие варианты challenge-страницы:
 
@@ -187,7 +187,9 @@ CapMonster Cloud решает следующие варианты challenge-ст
           "websiteURL": "https://www.example.com/account/login",
           "userAgent": "userAgentPlaceholder",
           "cookies": "_abck=37E1DD19CA3869A6236AFB97B5E9FB29~0~YAAQo/OfZgeSdVftxKKY6UXg~3218465; bm_sz=172E5449B70CD0BBEC426FBDAF73A5DE~YAAQ+9hplJ3T1U7V...~5797250~8599820; ak_bmsc=2F877FBF3CE4AC948CC2CE905AFDD474~000000000000000000000000000000~YAAQ9E+T7yvw7Zbs...",
-          "htmlPageBase64": "PCFET0NUWVBFIGh0bWw+DQo8aHRtbD48aGVhZD4NCjxtZXRhIGh0dHAtZXF1aXY9IlByYWdtYSIgY29udGVudD0ibm8tY2FjaGUiLz4NCjxtZXRhIGh0dHAtZXF1aXY9IkV4cGlyZXMiIGNvbnRlbnQ9Ii0xIi8+...L2JvZHk+PC9odG1sPg==",
+          "metadata": {
+            "htmlPageBase64": "PCFET0NUWVBFIGh0bWw+DQo8aHRtbD48aGVhZD4NCjxtZXRhIGh0dHAtZXF1aXY9IlByYWdtYSIgY29udGVudD0ibm8tY2FjaGUiLz4NCjxtZXRhIGh0dHAtZXF1aXY9IkV4cGlyZXMiIGNvbnRlbnQ9Ii0xIi8+...L2JvZHk+PC9odG1sPg==",
+          },
           "proxyType": "http",
           "proxyAddress": "203.0.113.47",
           "proxyPort": 8080,
