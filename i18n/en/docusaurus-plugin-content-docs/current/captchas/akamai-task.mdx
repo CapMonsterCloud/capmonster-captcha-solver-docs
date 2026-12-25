@@ -9,6 +9,8 @@ llms_description: "Akamai anti-bot bypass via the CapMonster Cloud API (CustomTa
 import ParamItem from '@theme/ParamItem';
 import MethodItem from '@theme/MethodItem';
 import MethodDescription from '@theme/MethodDescription'
+import ImageWrap from '@theme/ImageWrap';
+import ImagesLayout from '@theme/ImagesLayout';
 import PriceBlock from '@theme/PriceBlock';
 import PriceBlockWrap from '@theme/PriceBlockWrap';
 import { ArticleHead } from '../../../../../src/theme/ArticleHead';
@@ -142,6 +144,13 @@ The challenge page is served by the server in response to the first browser navi
 CapMonster Cloud solves the following challenge page variants:
 * `provider=adaptive` - a redirect to a page with a checkbox and a "continue" button;
 * `provider=crypto` - the page requires waiting 3-5 seconds.
+
+
+<ImagesLayout gap="16px" columns={2}>
+  <ImageWrap title="Example of sec_cpt with provider=adaptive (a redirect to a page with a checkbox and a continue button)">![sec_cpt with provider=adaptive: a checkbox and a continue button](./images/akamai-task/sec-cpt-adaptive.png)</ImageWrap>
+  <ImageWrap title="Example of sec_cpt with provider=crypto (the page requires waiting 3-5 seconds)">![sec_cpt with provider=crypto: a page with a 3-5 second wait](./images/akamai-task/sec-cpt-crypto.png)</ImageWrap>
+</ImagesLayout>
+
 <div className="method-panel">
     <MethodItem>
       ```http
@@ -226,6 +235,8 @@ Use the [getTaskResult](../api/methods/get-task-result.mdx) method to get the Ak
 * Mode 2 returns all cookies of the domain.
 :::warning **Temporarily not supported!**
 Solving `sec_cpt` that requires waiting from 30 seconds to 2 minutes is not implemented yet.
+
+![sec_cpt that requires waiting from 30 seconds to 2 minutes](./images/akamai-task/sec-cpt-long-wait.png)
 :::
 
 ## Use the SDK library
