@@ -8,6 +8,8 @@ description: "了解如何使用 CapMonster Cloud API 绕过 Akamai 保护：_ab
 import ParamItem from '@theme/ParamItem';
 import MethodItem from '@theme/MethodItem';
 import MethodDescription from '@theme/MethodDescription'
+import ImageWrap from '@theme/ImageWrap';
+import ImagesLayout from '@theme/ImagesLayout';
 import PriceBlock from '@theme/PriceBlock';
 import PriceBlockWrap from '@theme/PriceBlockWrap';
 import { ArticleHead } from '../../../../../src/theme/ArticleHead';
@@ -141,6 +143,13 @@ Cookies 格式为 `a=1; b=2`。建议传递客户端首次访问网站时获得�
 CapMonster Cloud 可解决以下挑战页面变体：
 * `provider=adaptive` - 重定向到带有复选框和 "continue" 按钮的页面；
 * `provider=crypto` - 页面需要等待 3-5 秒。
+
+
+<ImagesLayout gap="16px" columns={2}>
+  <ImageWrap title="sec_cpt 的 provider=adaptive 示例（重定向到带有复选框和 continue 按钮的页面）">![provider=adaptive 的 sec_cpt：复选框和 continue 按钮](./images/akamai-task/sec-cpt-adaptive.png)</ImageWrap>
+  <ImageWrap title="sec_cpt 的 provider=crypto 示例（页面需要等待 3-5 秒）">![provider=crypto 的 sec_cpt：需要等待 3-5 秒的页面](./images/akamai-task/sec-cpt-crypto.png)</ImageWrap>
+</ImagesLayout>
+
 <div className="method-panel">
     <MethodItem>
       ```http
@@ -225,6 +234,8 @@ CapMonster Cloud 可解决以下挑战页面变体：
 * 模式 2 返回该域名的所有 cookies。
 :::warning **暂时不支持！**
 求解需要等待 30 秒到 2 分钟的 `sec_cpt` 尚未实现。
+
+![需要等待 30 秒到 2 分钟的 sec_cpt](./images/akamai-task/sec-cpt-long-wait.png)
 :::
 
 ## 使用 SDK 库
