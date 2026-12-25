@@ -8,6 +8,8 @@ description: "Saiba como contornar a proteção Akamai usando a API do CapMonste
 import ParamItem from '@theme/ParamItem';
 import MethodItem from '@theme/MethodItem';
 import MethodDescription from '@theme/MethodDescription'
+import ImageWrap from '@theme/ImageWrap';
+import ImagesLayout from '@theme/ImagesLayout';
 import PriceBlock from '@theme/PriceBlock';
 import PriceBlockWrap from '@theme/PriceBlockWrap';
 import { ArticleHead } from '../../../../../src/theme/ArticleHead';
@@ -141,6 +143,13 @@ A página de challenge é retornada pelo servidor em resposta à primeira navega
 O CapMonster Cloud resolve as seguintes variantes da página de challenge:
 * `provider=adaptive` - redirecionamento para uma página com caixa de seleção e botão "continue";
 * `provider=crypto` - a página exige aguardar 3-5 segundos.
+
+
+<ImagesLayout gap="16px" columns={2}>
+  <ImageWrap title="Exemplo de sec_cpt com provider=adaptive (redirecionamento para uma página com caixa de seleção e botão continue)">![sec_cpt com provider=adaptive: caixa de seleção e botão continue](./images/akamai-task/sec-cpt-adaptive.png)</ImageWrap>
+  <ImageWrap title="Exemplo de sec_cpt com provider=crypto (a página exige aguardar 3-5 segundos)">![sec_cpt com provider=crypto: página com espera de 3-5 segundos](./images/akamai-task/sec-cpt-crypto.png)</ImageWrap>
+</ImagesLayout>
+
 <div className="method-panel">
     <MethodItem>
       ```http
@@ -225,6 +234,8 @@ Use o método [getTaskResult](../api/methods/get-task-result.mdx) para obter a s
 * O modo 2 retorna todos os cookies do domínio.
 :::warning **Temporariamente não suportado!**
 A resolução de `sec_cpt` que exige aguardar de 30 segundos a 2 minutos ainda não foi implementada.
+
+![sec_cpt que exige aguardar de 30 segundos a 2 minutos](./images/akamai-task/sec-cpt-long-wait.png)
 :::
 
 ## Usar biblioteca SDK
