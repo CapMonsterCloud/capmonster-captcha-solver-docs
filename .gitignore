@@ -25,3 +25,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .idea
+
+# SDK examples copied from the SDK repositories at build time (scripts/fetch-sdk-examples.mjs)
+/src/data/sdk-examples.generated.json
