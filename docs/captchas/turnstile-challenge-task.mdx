@@ -102,6 +102,11 @@ CapMonster Cloud может возвращать результат решени
   
   ---
   
+  <ParamItem title="chlOptScript" type="string" />
+  Строка в формате base64, содержащая тег `<script>` вместе с его содержимым со страницы Cloudflare Challenge: скрипт, в котором задаётся объект `window._cf_chl_opt`. Используется только при `cloudflareTaskType: "token"`. Если поле не передано, задача решается по параметрам `pageAction`, `data` и `pageData`.
+
+  ---
+
   <ParamItem title="apiJsUrl" type="string" />
   Строка, которая содержит ссылку на скрипт капчи.
 
@@ -528,10 +533,18 @@ https://ru.api.capmonster.cloud/getTaskResult
         const page = await browser.newPage();
 
         let params = null;
+        let chlOptScript = null;
 
         try {
           while (!params) {
             await page.goto("https://yourwebsite.com/page-with-cf-challenge");
+
+            const scriptHtml = await page.evaluate(() => {
+              const s = [...document.scripts].find((s) => s.textContent.includes("window._cf_chl_opt"));
+              return s ? s.outerHTML : null;
+            });
+            // Тег <script> целиком вместе с содержимым, в base64
+            chlOptScript = scriptHtml ? Buffer.from(scriptHtml, "utf-8").toString("base64") : null;
 
             await page.evaluate(() => {
               window.turnstile = new Proxy(window.turnstile, {
@@ -566,6 +579,7 @@ https://ru.api.capmonster.cloud/getTaskResult
             }
           }
 
+          params.chlOptScript = chlOptScript;
           console.log("Turnstile Params:", params);
         } finally {
           await browser.close();
@@ -638,6 +652,7 @@ https://ru.api.capmonster.cloud/getTaskResult
 
       ```python
       import asyncio
+      import base64
       from playwright.async_api import async_playwright
 
       async def extract_turnstile_params():
@@ -649,6 +664,17 @@ https://ru.api.capmonster.cloud/getTaskResult
 
               while not params:
                   await page.goto("https://yourwebsite.com/page-with-cf-challenge")
+
+                  # Тег <script> целиком вместе с содержимым, в base64
+                  script_html = await page.evaluate("""
+                      [...document.scripts]
+                        .find(s => s.textContent.includes('window._cf_chl_opt'))
+                        ?.outerHTML || null
+                  """)
+                  script_html_base64 = (
+                      base64.b64encode(script_html.encode("utf-8")).decode("ascii")
+                      if script_html else None
+                  )
 
                   await page.evaluate("""
                       window.turnstile = new Proxy(window.turnstile, {
@@ -679,6 +705,7 @@ https://ru.api.capmonster.cloud/getTaskResult
                   if not params:
                       await page.wait_for_timeout(3000)
 
+              params["chlOptScript"] = script_html_base64
               print("Turnstile Params:", params)
 
               await browser.close()
@@ -754,6 +781,7 @@ https://ru.api.capmonster.cloud/getTaskResult
 
       ```csharp
       using Microsoft.Playwright;
+      using System.Text;
       using System.Text.Json;
 
       class Program
@@ -768,10 +796,19 @@ https://ru.api.capmonster.cloud/getTaskResult
 
               var page = await browser.NewPageAsync();
               object? parameters = null;
+              string? chlOptScript = null;
 
               while (parameters == null)
               {
                   await page.GotoAsync("https://yourwebsite.com/page-with-cf-challenge");
+
+                  // Тег <script> целиком вместе с содержимым, в base64
+                  var scriptHtml = await page.EvaluateAsync<string?>(@"() => [...document.scripts]
+                      .find(s => s.textContent.includes('window._cf_chl_opt'))
+                      ?.outerHTML || null");
+                  chlOptScript = scriptHtml != null
+                      ? Convert.ToBase64String(Encoding.UTF8.GetBytes(scriptHtml))
+                      : null;
 
                   await page.EvaluateAsync(@"() => {
                       window.turnstile = new Proxy(window.turnstile, {
@@ -807,6 +844,7 @@ https://ru.api.capmonster.cloud/getTaskResult
 
               Console.WriteLine("Turnstile Params:");
               Console.WriteLine(JsonSerializer.Serialize(parameters, new JsonSerializerOptions { WriteIndented = true }));
+              Console.WriteLine($"chlOptScript: {chlOptScript}");
 
               await browser.CloseAsync();
           }
@@ -883,11 +921,12 @@ https://ru.api.capmonster.cloud/getTaskResult
 ```rust
 // https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
 // Извлечение параметров через chromiumoxide (CDP-клиент, аналог Playwright для Rust).
-// Добавьте в Cargo.toml: chromiumoxide, tokio, futures, serde_json.
+// Добавьте в Cargo.toml: chromiumoxide, tokio, futures, serde_json, base64.
 
 use chromiumoxide::Browser;
 use chromiumoxide::browser::BrowserConfig;
 use futures::StreamExt;
+use base64::{engine::general_purpose::STANDARD, Engine};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -902,8 +941,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let page = browser.new_page("about:blank").await?;
 
     let mut params: Option<serde_json::Value> = None;
+    let mut chl_opt_script: Option<String> = None;
     while params.is_none() {
         page.goto("https://yourwebsite.com/page-with-cf-challenge").await?;
+
+        // Тег <script> целиком вместе с содержимым, в base64
+        let script_html: Option<String> = page
+            .evaluate(r#"[...document.scripts]
+                .find(s => s.textContent.includes('window._cf_chl_opt'))
+                ?.outerHTML || null"#)
+            .await?
+            .into_value()?;
+        chl_opt_script = script_html.map(|s| STANDARD.encode(s.as_bytes()));
 
         page.evaluate(
             r#"window.turnstile = new Proxy(window.turnstile, {
@@ -934,7 +983,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    println!("Turnstile Params: {}", params.unwrap());
+    let mut params = params.unwrap();
+    params["chlOptScript"] = serde_json::json!(chl_opt_script);
+    println!("Turnstile Params: {}", params);
 
     browser.close().await?;
     Ok(())
