@@ -101,6 +101,11 @@ Você pode obter o valor mais recente em: [https://capmonster.cloud/api/useragen
   
   ---
   
+  <ParamItem title="chlOptScript" type="string" />
+  String em base64 que contém a tag `<script>` com seu conteúdo da página do Cloudflare Challenge, o script que define o objeto `window._cf_chl_opt`. Usado somente com `cloudflareTaskType: "token"`. Se omitido, a tarefa é resolvida pelos parâmetros `pageAction`, `data` e `pageData`.
+
+  ---
+
   <ParamItem title="apiJsUrl" type="string" />
   String que contém o link para o script do captcha.
 
@@ -527,10 +532,18 @@ Os trechos de código fornecidos são exemplos básicos para aprendizado sobre c
         const page = await browser.newPage();
 
         let params = null;
+        let chlOptScript = null;
 
         try {
           while (!params) {
             await page.goto("https://yourwebsite.com/page-with-cf-challenge");
+
+            const scriptHtml = await page.evaluate(() => {
+              const s = [...document.scripts].find((s) => s.textContent.includes("window._cf_chl_opt"));
+              return s ? s.outerHTML : null;
+            });
+            // Tag <script> inteira com o conteúdo, em base64
+            chlOptScript = scriptHtml ? Buffer.from(scriptHtml, "utf-8").toString("base64") : null;
 
             await page.evaluate(() => {
               window.turnstile = new Proxy(window.turnstile, {
@@ -565,6 +578,7 @@ Os trechos de código fornecidos são exemplos básicos para aprendizado sobre c
             }
           }
 
+          params.chlOptScript = chlOptScript;
           console.log("Parâmetros Turnstile:", params);
         } finally {
           await browser.close();
@@ -636,6 +650,7 @@ Os trechos de código fornecidos são exemplos básicos para aprendizado sobre c
 
       ```python
       import asyncio
+      import base64
       from playwright.async_api import async_playwright
 
       async def extract_turnstile_params():
@@ -647,6 +662,17 @@ Os trechos de código fornecidos são exemplos básicos para aprendizado sobre c
 
               while not params:
                   await page.goto("https://yourwebsite.com/page-with-cf-challenge")
+
+                  # Tag <script> inteira com o conteúdo, em base64
+                  script_html = await page.evaluate("""
+                      [...document.scripts]
+                        .find(s => s.textContent.includes('window._cf_chl_opt'))
+                        ?.outerHTML || null
+                  """)
+                  script_html_base64 = (
+                      base64.b64encode(script_html.encode("utf-8")).decode("ascii")
+                      if script_html else None
+                  )
 
                   await page.evaluate("""
                       window.turnstile = new Proxy(window.turnstile, {
@@ -677,6 +703,7 @@ Os trechos de código fornecidos são exemplos básicos para aprendizado sobre c
                   if not params:
                       await page.wait_for_timeout(3000)
 
+              params["chlOptScript"] = script_html_base64
               print("Parâmetros Turnstile:", params)
 
               await browser.close()
@@ -752,6 +779,7 @@ Os trechos de código fornecidos são exemplos básicos para aprendizado sobre c
 
       ```csharp
       using Microsoft.Playwright;
+      using System.Text;
       using System.Text.Json;
 
       class Program
@@ -766,10 +794,19 @@ Os trechos de código fornecidos são exemplos básicos para aprendizado sobre c
 
               var page = await browser.NewPageAsync();
               object? parameters = null;
+              string? chlOptScript = null;
 
               while (parameters == null)
               {
                   await page.GotoAsync("https://yourwebsite.com/page-with-cf-challenge");
+
+                  // Tag <script> inteira com o conteúdo, em base64
+                  var scriptHtml = await page.EvaluateAsync<string?>(@"() => [...document.scripts]
+                      .find(s => s.textContent.includes('window._cf_chl_opt'))
+                      ?.outerHTML || null");
+                  chlOptScript = scriptHtml != null
+                      ? Convert.ToBase64String(Encoding.UTF8.GetBytes(scriptHtml))
+                      : null;
 
                   await page.EvaluateAsync(@"() => {
                       window.turnstile = new Proxy(window.turnstile, {
@@ -805,6 +842,7 @@ Os trechos de código fornecidos são exemplos básicos para aprendizado sobre c
 
               Console.WriteLine("Parâmetros Turnstile:");
               Console.WriteLine(JsonSerializer.Serialize(parameters, new JsonSerializerOptions { WriteIndented = true }));
+              Console.WriteLine($"chlOptScript: {chlOptScript}");
 
               await browser.CloseAsync();
           }
@@ -881,11 +919,12 @@ Os trechos de código fornecidos são exemplos básicos para aprendizado sobre c
 ```rust
 // https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
 // Extração de parâmetros com chromiumoxide (cliente CDP, análogo do Playwright para Rust).
-// Adicione ao Cargo.toml: chromiumoxide, tokio, futures, serde_json.
+// Adicione ao Cargo.toml: chromiumoxide, tokio, futures, serde_json, base64.
 
 use chromiumoxide::Browser;
 use chromiumoxide::browser::BrowserConfig;
 use futures::StreamExt;
+use base64::{engine::general_purpose::STANDARD, Engine};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -900,8 +939,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let page = browser.new_page("about:blank").await?;
 
     let mut params: Option<serde_json::Value> = None;
+    let mut chl_opt_script: Option<String> = None;
     while params.is_none() {
         page.goto("https://yourwebsite.com/page-with-cf-challenge").await?;
+
+        // Tag <script> inteira com o conteúdo, em base64
+        let script_html: Option<String> = page
+            .evaluate(r#"[...document.scripts]
+                .find(s => s.textContent.includes('window._cf_chl_opt'))
+                ?.outerHTML || null"#)
+            .await?
+            .into_value()?;
+        chl_opt_script = script_html.map(|s| STANDARD.encode(s.as_bytes()));
 
         page.evaluate(
             r#"window.turnstile = new Proxy(window.turnstile, {
@@ -932,7 +981,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    println!("Turnstile Params: {}", params.unwrap());
+    let mut params = params.unwrap();
+    params["chlOptScript"] = serde_json::json!(chl_opt_script);
+    println!("Turnstile Params: {}", params);
 
     browser.close().await?;
     Ok(())

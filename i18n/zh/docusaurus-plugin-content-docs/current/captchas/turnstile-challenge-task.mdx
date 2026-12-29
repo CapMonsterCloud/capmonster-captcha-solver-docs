@@ -103,6 +103,11 @@ CapMonster Cloud 可以返回解决方案结果为 **token** 或 **cf_clearance 
   
   ---
   
+  <ParamItem title="chlOptScript" type="string" />
+  base64 格式的字符串，包含 Cloudflare Challenge 页面中的 `<script>` 标签及其内容，即设置 `window._cf_chl_opt` 对象的脚本。仅在 `cloudflareTaskType: "token"` 时使用。如果未传入，任务将根据 `pageAction`、`data` 和 `pageData` 参数解决。
+
+  ---
+
   <ParamItem title="apiJsUrl" type="string" />
   包含验证码脚本链接的字符串。
 
@@ -525,10 +530,18 @@ Cloudflare 的验证类型可能会以不同形式出现。
         const page = await browser.newPage();
 
     let params = null;
+    let chlOptScript = null;
 
     try {
       while (!params) {
         await page.goto("https://example.com");
+
+        const scriptHtml = await page.evaluate(() => {
+          const s = [...document.scripts].find((s) => s.textContent.includes("window._cf_chl_opt"));
+          return s ? s.outerHTML : null;
+        });
+        // 完整的 <script> 标签（含内容），base64 编码
+        chlOptScript = scriptHtml ? Buffer.from(scriptHtml, "utf-8").toString("base64") : null;
 
         await page.evaluate(() => {
           window.turnstile = new Proxy(window.turnstile, {
@@ -563,6 +576,7 @@ Cloudflare 的验证类型可能会以不同形式出现。
         }
       }
 
+      params.chlOptScript = chlOptScript;
       console.log("Turnstile Params:", params);
     } finally {
       await browser.close();
@@ -638,6 +652,7 @@ Cloudflare 的验证类型可能会以不同形式出现。
 
   ```python
   import asyncio
+  import base64
   from playwright.async_api import async_playwright
 
   async def extract_turnstile_params():
@@ -649,6 +664,17 @@ Cloudflare 的验证类型可能会以不同形式出现。
 
           while not params:
               await page.goto("https://example.com")
+
+              # 完整的 <script> 标签（含内容），base64 编码
+              script_html = await page.evaluate("""
+                  [...document.scripts]
+                    .find(s => s.textContent.includes('window._cf_chl_opt'))
+                    ?.outerHTML || null
+              """)
+              script_html_base64 = (
+                  base64.b64encode(script_html.encode("utf-8")).decode("ascii")
+                  if script_html else None
+              )
 
               await page.evaluate("""
                   window.turnstile = new Proxy(window.turnstile, {
@@ -679,6 +705,7 @@ Cloudflare 的验证类型可能会以不同形式出现。
               if not params:
                   await page.wait_for_timeout(3000)
 
+          params["chlOptScript"] = script_html_base64
           print("Turnstile Params:", params)
 
           await browser.close()
@@ -755,6 +782,7 @@ Cloudflare 的验证类型可能会以不同形式出现。
 
   ```csharp
   using Microsoft.Playwright;
+  using System.Text;
   using System.Text.Json;
 
   class Program
@@ -769,10 +797,19 @@ Cloudflare 的验证类型可能会以不同形式出现。
 
           var page = await browser.NewPageAsync();
           object? parameters = null;
+          string? chlOptScript = null;
 
           while (parameters == null)
           {
               await page.GotoAsync("https://example.com");
+
+              // 完整的 <script> 标签（含内容），base64 编码
+              var scriptHtml = await page.EvaluateAsync<string?>(@"() => [...document.scripts]
+                  .find(s => s.textContent.includes('window._cf_chl_opt'))
+                  ?.outerHTML || null");
+              chlOptScript = scriptHtml != null
+                  ? Convert.ToBase64String(Encoding.UTF8.GetBytes(scriptHtml))
+                  : null;
 
               await page.EvaluateAsync(@"() => {
                   // 拦截 window.turnstile.render 调用以提取参数
@@ -809,6 +846,7 @@ Cloudflare 的验证类型可能会以不同形式出现。
 
           Console.WriteLine("Turnstile Params:");
           Console.WriteLine(JsonSerializer.Serialize(parameters, new JsonSerializerOptions { WriteIndented = true }));
+          Console.WriteLine($"chlOptScript: {chlOptScript}");
 
           await browser.CloseAsync();
       }
@@ -887,11 +925,12 @@ Cloudflare 的验证类型可能会以不同形式出现。
 ```rust
 // https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
 // 通过 chromiumoxide 提取参数（CDP 客户端，Rust 的 Playwright 类似工具）。
-// 请在 Cargo.toml 中添加：chromiumoxide, tokio, futures, serde_json.
+// 请在 Cargo.toml 中添加：chromiumoxide, tokio, futures, serde_json, base64.
 
 use chromiumoxide::Browser;
 use chromiumoxide::browser::BrowserConfig;
 use futures::StreamExt;
+use base64::{engine::general_purpose::STANDARD, Engine};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -906,8 +945,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let page = browser.new_page("about:blank").await?;
 
     let mut params: Option<serde_json::Value> = None;
+    let mut chl_opt_script: Option<String> = None;
     while params.is_none() {
         page.goto("https://yourwebsite.com/page-with-cf-challenge").await?;
+
+        // 完整的 <script> 标签（含内容），base64 编码
+        let script_html: Option<String> = page
+            .evaluate(r#"[...document.scripts]
+                .find(s => s.textContent.includes('window._cf_chl_opt'))
+                ?.outerHTML || null"#)
+            .await?
+            .into_value()?;
+        chl_opt_script = script_html.map(|s| STANDARD.encode(s.as_bytes()));
 
         page.evaluate(
             r#"window.turnstile = new Proxy(window.turnstile, {
@@ -938,7 +987,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    println!("Turnstile Params: {}", params.unwrap());
+    let mut params = params.unwrap();
+    params["chlOptScript"] = serde_json::json!(chl_opt_script);
+    println!("Turnstile Params: {}", params);
 
     browser.close().await?;
     Ok(())
