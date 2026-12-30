@@ -32,6 +32,7 @@ const config: Config = {
   customFields: {
     APP_ENV: process.env.APP_ENV,
   },
+  plugins: [require.resolve('./docusaurus-plugin/src/devRedirects.js')],
   presets: [
     [
       'classic',
