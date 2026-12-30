@@ -1,0 +1,774 @@
+---
+sidebar_position: 0
+sidebar_label: reCAPTCHA v2
+title: "使用 CapMonster Cloud API 识别和解决 reCAPTCHA v2 — reCAPTCHAV2Task"
+description: "了解如何使用 CapMonster Cloud API 的 RecaptchaV2Task 解决 reCAPTCHA v2。"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ParamItem from '@theme/ParamItem';
+import MethodItem from '@theme/MethodItem';
+import ImageWrap from '@theme/ImageWrap';
+import ImagesLayout from '@theme/ImagesLayout';
+import MethodDescription from '@theme/MethodDescription'
+import PriceBlock from '../../../../../src/theme/PriceBlock';
+import PriceBlockWrap from '@theme/PriceBlockWrap';
+import BlogLink from '@theme/BlogLink';
+import { ArticleHead } from '../../../../../src/theme/ArticleHead';
+import McpNotice from '@site/src/components/McpNotice';
+
+<ArticleHead slug="captchas/recaptcha-v2-task" />
+
+# reCAPTCHA v2
+
+`RecaptchaV2Task`（原名 `NoCaptchaTask`）。
+
+<PriceBlockWrap>
+  <PriceBlock title="RecaptchaV2" captchaId="rc2"/>
+</PriceBlockWrap>
+
+<McpNotice />
+
+## 任务示例
+
+以下是 CapMonster Cloud 当前支持的 reCAPTCHA v2 示例：
+
+<ImagesLayout gap="16px" columns={3}>
+  <ImageWrap>![](./images/no-captcha/recaptchaV2.png)</ImageWrap>
+  <ImageWrap>![](./images/no-captcha/recaptchaV2_1.png)</ImageWrap>
+  <ImageWrap>![](./images/no-captcha/recaptchaV2_2.png)</ImageWrap>
+</ImagesLayout>
+
+该对象包含 Google reCAPTCHA v2 解决任务的数据。为确保解决此类验证码的普遍性，您需要使用在自动填写目标网站表单时使用的所有数据，包括代理、浏览器用户代理和 cookies。这将有助于避免在 Google 更改其验证码代码时出现任何问题。
+
+相比于普通的图像验证码，此类验证码可能需要更长时间来解决，但通过我们发送给您的 `g-recaptcha-response` 值，在解决您的 reCAPTCHA v2 后的下一个 60 秒内仍然有效，可以弥补这一问题。
+
+<BlogLink url="https://capmonster.cloud/zh/blog/re-1/how-to-bypass-recaptcha-v2-using-capmonster-cloud"/>
+
+:::warning **注意！**
+
+默认情况下，CapMonster Cloud 使用内置代理，适用于大多数网站。  
+但是，如果目标网站不接受令牌，请尝试使用[自定义代理](#创建任务方法)（*使用代理的 RecaptchaV2Task*）。在解决验证码和提交令牌到网站时，请确保使用**相同的代理**。
+
+* 如果使用基于 IP 的授权，请将 **65.21.190.34** 添加到白名单。
+
+* 如果 reCAPTCHA v2 令牌仍无法被接受，请联系[技术支持](https://helpdesk.zennolab.com/ru/conversation/new)。
+
+:::
+
+
+## 对象结构
+
+  <div className="bordered-panel">
+    <ParamItem title="type" required type="string" />
+    **RecaptchaV2Task**
+
+     ---
+
+    <ParamItem title="websiteURL" required type="string" />
+    带有验证码的网页地址。
+
+     ---
+
+    <ParamItem title="websiteKey" required type="string" />
+    目标页面上的 ReCaptcha2 标识密钥：`<div class="g-recaptcha" data-sitekey="THIS_ONE"></div>`<br />
+    
+  大致格式如下：`6Lcg7CMUAAAAANphynKgn9YAgA4tQ2KI_iqRyTwd`
+
+     ---
+
+    <ParamItem title="recaptchaDataSValue" type="string" />
+    某些 ReCaptcha2 小部件实现可能会在 ReCaptcha2 的 div 中包含额外的 "data-s" 参数。该参数是一次性令牌，每次解决 ReCaptcha2 时都必须重新获取。
+	<br />`<div class="g-recaptcha" data-sitekey="some sitekey" data-s="THIS_ONE"></div>`
+
+     ---
+
+    <ParamItem title="userAgent" type="string" />
+    浏览器 User-Agent。请使用 CapMonster Cloud 当前支持的值：`userAgentPlaceholder`<br />
+
+可通过以下地址获取最新值：[https://capmonster.cloud/api/useragent/actual](https://capmonster.cloud/api/useragent/actual)。
+
+     ---
+
+    <ParamItem title="cookies" type="string" />
+    <p>与目标页面交互时需要使用的附加 Cookie。</p>
+	<p>**格式**：cookiename1=cookievalue1; cookiename2=cookievalue2</p>
+
+     ---
+
+    <ParamItem title="isInvisible" type="bool" />
+    如果验证码为隐形验证码，即具有隐藏的确认字段且没有复选框，则为 true。检测到疑似机器人时会触发额外验证。
+
+     ---
+
+    <ParamItem title="proxyType" type="string" />
+    **http** - 普通的 http/https 代理；<br />**https** - 仅在 "http" 不起作用时尝试（某些自定义代理服务器要求）；<br />**socks4** - socks4 代理；<br />**socks5** - socks5 代理。
+
+     ---
+
+    <ParamItem title="proxyAddress" type="string" />
+    <p>
+	  代理 IP 地址 IPv4/IPv6。不允许：
+		- 使用透明代理（其中客户端 IP 可见）；
+		- 使用来自本地网络的代理。
+	</p>
+
+     ---
+
+    <ParamItem title="proxyPort" type="integer" />
+    代理端口。
+
+     ---
+
+    <ParamItem title="proxyLogin" type="string" />
+    代理登录。
+
+     ---
+
+    <ParamItem title="proxyPassword" type="string" />
+    代理密码。
+
+  </div>
+
+## 创建任务方法
+
+<Tabs className="full-width-tabs filled-tabs request-tabs" groupId="captcha-type">
+	<TabItem value="proxyless" label="RecaptchaV2Task（无代理）" default className="method-panel">
+		<MethodItem>
+			```http
+			https://api.capmonster.cloud/createTask
+			```
+		</MethodItem>
+		<MethodDescription>
+			**请求示例**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "RecaptchaV2Task",
+    "websiteURL": "https://yourwebsite.com/page-with-recaptcha",
+    "websiteKey": "your-website-key"
+  }
+}
+```
+			**响应示例**
+```json
+{
+  "errorId":0,
+  "taskId":407533072
+}
+```
+		</MethodDescription>
+	</TabItem>
+
+	<TabItem value="proxy" label="RecaptchaV2Task（使用代理时）" className="method-panel">
+		<MethodItem>
+			```http
+			https://api.capmonster.cloud/createTask
+			```
+		</MethodItem>
+		<MethodDescription>
+			**请求示例**
+```json
+{
+  "clientKey": "API_KEY",
+  "task": {
+    "type": "RecaptchaV2Task",
+    "websiteURL": "https://yourwebsite.com/page-with-recaptcha",
+    "websiteKey": "your-website-key",
+    "proxyType": "your-proxy-type",
+    "proxyAddress": "your-proxy-address",
+    "proxyPort": 1234,
+    "proxyLogin": "your-proxy-login",
+    "proxyPassword": "your-proxy-password",
+    "userAgent": "userAgentPlaceholder"
+  }
+}
+```
+			**响应示例**
+```json
+{
+  "errorId":0,
+  "taskId":407533072
+}
+```
+		</MethodDescription>
+	</TabItem>  
+</Tabs>
+
+## 获取任务结果方法
+
+:::warning **警告！**
+在某些网站上，确保 UserAgent 与解决验证码时使用的 UserAgent 相匹配非常重要。因此，如果 CapMonster Cloud 在返回令牌的同时提供了 UserAgent，**请始终**在提交表单或在目标页面确认解决方案时使用该 UserAgent。
+:::
+
+使用[getTaskResult](../api/methods/get-task-result.mdx)方法请求 ReCaptcha2 的答案。根据服务工作负载，您将在 100 毫秒内收到响应。
+
+<div className="method-panel-full">
+    <MethodItem>
+		```http
+		https://api.capmonster.cloud/getTaskResult
+		```
+	</MethodItem>
+	<MethodDescription>
+		**请求示例**
+```json
+{
+  "clientKey":"API_KEY",
+  "taskId": 407533072
+}
+```
+		**响应示例**
+```json
+{
+  "errorId": 0,
+  "cost": 0.0006,
+  "status": "ready",
+  "solution": {
+    "gRecaptchaResponse": "3AHJ_VuvYIBNBW5yyv0zRYJ75VkOKvhKj9_xGBJKnQimF72rfoq3Iy-DyGHMwLAo6a3"
+  }
+}
+```
+    对于某些网站，响应可能如下所示。提交解决方案时，请确保使用响应中提供的 UserAgent，即使它与您当前使用的浏览器或脚本不同。
+ 
+```json
+{
+  "errorId": 0,
+  "cost": 0.0006,
+  "status": "ready",
+  "solution": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36",
+    "gRecaptchaResponse": "0cAFcWeA5Y3...hF8UWA",
+    "cookies": {
+      "nocookies": "true"
+    }
+  }
+}
+```
+	</MethodDescription>
+</div>
+
+<br />
+
+|**属性**|**类型**|**描述**|
+| :- | :- | :- |
+|gRecaptchaResponse|String|应插入到 Recaptcha2 提交表单中的哈希值，格式如 `<textarea id="g-recaptcha-response" ..></textarea>`。长度为500到2190字节。|
+
+## 如何查找任务创建所需的所有参数
+
+### 手动方式
+
+1. 请在浏览器中访问您的网站，该网站包含验证码功能。
+2. 右键点击验证码元素，选择 **检查（Inspect）**。
+
+#### websiteKey（data-sitekey）
+
+**Elements** 选项卡：页面上的 `<div class="g-recaptcha">` 元素。复制 *data-sitekey* 属性值，例如：
+
+![sitekey](images/no-captcha/sitekey.png)
+
+**Networks** 选项卡：
+
+打开 **Networks** 选项卡并重新加载包含验证码的页面。找到类似的请求（**k** 的值就是 *data-sitekey*）：
+
+![sitekey1](images/no-captcha/sitekey1.png)
+
+#### recaptchaDataSValue（如果使用）
+
+如果页面中存在 *data-s* 属性，请在 HTML 中找到它：
+
+![datas](images/no-captcha/data-s.png)
+
+#### isInvisible
+
+**Networks** 选项卡：如果验证码是隐形验证码，元素中会包含 *size="invisible"* 属性，例如：
+
+![isinvisible](images/no-captcha/isinvisible.png)
+
+### 自动方法
+
+为了自动化获取所需参数，可以通过 **浏览器**（普通模式或 headless 模式，例如使用 **Playwright**）进行提取，或直接从 **HTTP 请求**中获取。由于动态参数的有效时间较短，建议在获取后尽快使用。
+
+:::warning **重要**
+所提供的代码片段仅作为获取必要参数的基础示例。具体实现方式取决于包含验证码的网站、本身的页面结构，以及所使用的 HTML 元素和选择器。
+:::
+
+<Tabs className="full-width-tabs filled-tabs request-tabs">
+  <TabItem value="js" label="JavaScript" default className="method-panel">
+    <details>
+      <summary>显示代码（浏览器端）</summary>
+
+      ```js
+      (() => {
+        const iframeEl = document.querySelector('iframe[src^="https://www.google.com/recaptcha/api2/anchor?"]');
+        const captchaUrl = iframeEl?.getAttribute('src');
+
+        if (captchaUrl) {
+          const urlParams = new URLSearchParams(captchaUrl.split('?')[1]);
+          
+          const sitekey = urlParams.get('k');
+          const size = urlParams.get('size');
+          
+          const isInvisible = size === 'invisible';
+
+          const sitekeyEl = document.querySelector('[data-sitekey]');
+          const datasEl = document.querySelector('[data-s]');
+          const datas = datasEl?.getAttribute('data-s');
+
+          console.log({
+            sitekey: sitekey || sitekeyEl?.getAttribute('data-sitekey'),
+            datas,
+            isInvisible
+          });
+        }
+      })();
+      ```
+    </details>
+
+    <details>
+      <summary>显示代码（Node.js）</summary>
+
+      ```js
+      import { chromium } from "playwright";
+
+      (async () => {
+        const browser = await chromium.launch({ headless: false });
+        const page = await browser.newPage();
+
+        await page.goto("https://example.com");
+
+        await page.waitForSelector('iframe[src^="https://www.google.com/recaptcha/api2/anchor?"]');
+
+        const captchaData = await page.evaluate(() => {
+          const iframeEl = document.querySelector('iframe[src^=
+          "https://www.google.com/recaptcha/api2/anchor?"]');
+          const captchaUrl = iframeEl?.getAttribute("src");
+
+          if (captchaUrl) {
+            const urlParams = new URLSearchParams(captchaUrl.split("?")[1]);
+            const sitekey = urlParams.get("k");
+            const size = urlParams.get("size");
+            const isInvisible = size === "invisible";
+
+            const sitekeyEl = document.querySelector("[data-sitekey]");
+            const datasEl = document.querySelector("[data-s]");
+            const datas = datasEl?.getAttribute("data-s");
+
+            return {
+              sitekey: sitekey || sitekeyEl?.getAttribute("data-sitekey"),
+              datas,
+              isInvisible,
+            };
+          }
+          return null;
+        });
+
+        console.log(captchaData);
+        await browser.close();
+      })();
+      ```
+    </details>
+  </TabItem>
+
+  <TabItem value="python" label="Python" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+      ```python
+      import asyncio
+      from urllib.parse import urlparse, parse_qs
+      from playwright.async_api import async_playwright
+
+      def parse_recaptcha_url(url):
+          parsed_url = urlparse(url)
+          params = parse_qs(parsed_url.query)
+          sitekey = params.get('k', [None])[0]
+          size = params.get('size', [None])[0]
+          return sitekey, size == 'invisible'
+
+      async def main():
+          async with async_playwright() as p:
+              browser = await p.chromium.launch(headless=True)
+              page = await browser.new_page()
+              await page.goto("https://example.com", timeout=60000)
+              captcha_url = await page.locator('iframe[
+              src^="https://www.google.com/recaptcha/api2/anchor?"]').get_attribute('src')
+              if captcha_url:
+                  sitekey, is_invisible = parse_recaptcha_url(captcha_url)
+                  print({"sitekey": sitekey, "isInvisible": is_invisible})
+              await browser.close()
+
+      asyncio.run(main())
+      ```
+    </details>
+  </TabItem>
+
+  <TabItem value="csharp" label="C#" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+      ```csharp
+      using Microsoft.Playwright;
+      using System;
+      using System.Linq;
+      using System.Threading.Tasks;
+      using System.Web;
+
+      class Program
+      {
+          static (string sitekey, bool isInvisible) ParseRecaptchaUrl(string url)
+          {
+              var uri = new Uri(url);
+              var queryParams = HttpUtility.ParseQueryString(uri.Query);
+              return (queryParams["k"], queryParams["size"] == "invisible");
+          }
+
+          static async Task Main(string[] args)
+          {
+              var playwright = await Playwright.CreateAsync();
+              var browser = await playwright.Chromium.LaunchAsync(
+                new BrowserTypeLaunchOptions { Headless = true });
+              var page = await browser.NewPageAsync();
+              await page.GotoAsync("https://example.com", new PageGotoOptions { Timeout = 60000 });
+              var captchaUrl = await page.Locator(
+                "iframe[src^='https://www.google.com/recaptcha/api2/anchor?']").GetAttributeAsync("src");
+              if (captchaUrl != null)
+              {
+                  var (sitekey, isInvisible) = ParseRecaptchaUrl(captchaUrl);
+                  Console.WriteLine($"{{\"sitekey\": \"{sitekey}\", \"isInvisible\": {isInvisible}}}");
+              }
+              await browser.CloseAsync();
+          }
+      }
+      ```
+    </details>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+```rust
+// https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+// 通过 chromiumoxide 提取参数（CDP 客户端，Rust 的 Playwright 类似工具）。
+// 请在 Cargo.toml 中添加：chromiumoxide, tokio, futures.
+
+use chromiumoxide::Browser;
+use chromiumoxide::browser::BrowserConfig;
+use futures::StreamExt;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let (mut browser, mut handler) = Browser::launch(BrowserConfig::builder().build()?).await?;
+    tokio::spawn(async move {
+        while let Some(event) = handler.next().await {
+            if event.is_err() {
+                break;
+            }
+        }
+    });
+    let page = browser.new_page("https://example.com").await?;
+
+    // reCAPTCHA 复选框 iframe：其 src 查询参数中有 k（sitekey）和 size（invisible）
+    let src: String = page
+        .evaluate(
+            r#"(() => {
+                const el = document.querySelector('iframe[src^="https://www.google.com/recaptcha/api2/anchor?"]');
+                return el ? el.src : '';
+            })()"#,
+        )
+        .await?
+        .into_value()?;
+
+    let query = src.split('?').nth(1).unwrap_or("");
+    let (mut sitekey, mut is_invisible) = (None, false);
+    for pair in query.split('&') {
+        let mut parts = pair.splitn(2, '=');
+        match (parts.next(), parts.next()) {
+            (Some("k"), Some(v)) => sitekey = Some(v.to_string()),
+            (Some("size"), Some("invisible")) => is_invisible = true,
+            _ => {}
+        }
+    }
+    println!("sitekey: {sitekey:?}, isInvisible: {is_invisible}");
+
+    browser.close().await?;
+    Ok(())
+}
+```
+
+    </details>
+  </TabItem>
+</Tabs>
+
+## 使用 SDK 库
+
+<Tabs className="full-width-tabs filled-tabs request-tabs" groupId="captcha-type">
+  <TabItem value="js" label="JavaScript / TypeScript" default className="method-panel">
+  <details>
+      <summary>显示代码（浏览器）</summary>
+```js
+// https://github.com/CapMonsterCloud/capmonster-nodejs-captcha-solver
+
+import {
+  CapMonsterCloudClientFactory,
+  ClientOptions,
+  RecaptchaV2Request
+} from "@zennolab_com/capmonstercloud-client";
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+  const API_KEY = "YOUR_API_KEY"; // 请指定您的 CapMonster Cloud API 密钥
+
+  const client = CapMonsterCloudClientFactory.Create(
+    new ClientOptions({ clientKey: API_KEY })
+  );
+
+  // 不使用代理的基础示例
+  // CapMonster Cloud 会自动使用自己的代理
+  let recaptcha2Request = new RecaptchaV2Request({
+    websiteURL: "https://yourwebsite.com/page-with-recaptcha",
+    websiteKey: "your-website-key",
+  });
+
+  // 使用您自己的代理的示例
+  // 如果您想使用自己的代理，请取消注释此代码块
+  /*
+  const proxy = {
+    proxyType: "http",
+    proxyAddress: "123.45.67.89",
+    proxyPort: 8080,
+    proxyLogin: "username",
+    proxyPassword: "password",
+  };
+
+  recaptcha2Request = new RecaptchaV2Request({
+    websiteURL: "https://yourwebsite.com/page-with-recaptcha",
+    websiteKey: "your-website-key",
+    proxy,
+  });
+  */
+
+  // 如有需要，可以检查余额
+  const balance = await client.getBalance();
+  console.log("Balance:", balance);
+
+  const result = await client.Solve(recaptcha2Request);
+  console.log("Solution:", result.solution);
+});
+```
+    </details>
+
+    <details>
+      <summary>显示代码（Node.js）</summary>
+```javascript
+// https://github.com/CapMonsterCloud/capmonster-nodejs-captcha-solver
+
+const {
+  CapMonsterCloudClientFactory,
+  ClientOptions,
+  RecaptchaV2Request,
+} = require("@zennolab_com/capmonstercloud-client");
+
+const API_KEY = "YOUR_API_KEY"; // 请指定您的 CapMonster Cloud API 密钥
+
+async function solveRecaptchaV2() {
+  const client = CapMonsterCloudClientFactory.Create(
+    new ClientOptions({ clientKey: API_KEY }),
+  );
+
+  // 不使用代理的基础示例
+  // CapMonster Cloud 会自动使用自己的代理
+  let recaptcha2Request = new RecaptchaV2Request({
+    websiteURL: "https://yourwebsite.com/page-with-recaptcha",
+    websiteKey: "your-website-key",
+  });
+
+  // 使用您自己的代理的示例
+  // 如果您想使用自己的代理，请取消注释此代码块
+  /*
+  const proxy = {
+    proxyType: "http",
+    proxyAddress: "123.45.67.89",
+    proxyPort: 8080,
+    proxyLogin: "username",
+    proxyPassword: "password",
+  };
+
+  recaptcha2Request = new RecaptchaV2Request({
+    websiteURL: "https://yourwebsite.com/page-with-recaptcha",
+    websiteKey: "your-website-key",
+    proxy,
+  });
+  */
+
+  // 如有需要，可以检查余额
+  const balance = await client.getBalance();
+  console.log("Balance:", balance);
+
+  const result = await client.Solve(recaptcha2Request);
+  console.log("Solution:", result.solution);
+}
+
+solveRecaptchaV2().catch(console.error);
+```
+    </details>
+
+    <BlogLink url="https://capmonster.cloud/zh/blog/re-1/javascript-recaptcha-v2"/>
+  </TabItem>
+
+  <TabItem value="python" label="Python" className="method-panel">
+  <details>
+      <summary>显示代码</summary>
+```python
+# https://github.com/CapMonsterCloud/capmonster-python-captcha-solver
+
+import asyncio
+
+from capmonstercloudclient import CapMonsterClient, ClientOptions
+from capmonstercloudclient.requests import RecaptchaV2Request
+# 如果您计划使用自己的代理，请导入 ProxyInfo
+from capmonstercloudclient.requests.proxy_info import ProxyInfo
+
+API_KEY = "YOUR_API_KEY"  # 请指定您的 CapMonster Cloud API 密钥
+
+
+async def solve_recaptcha_v2():
+    client = CapMonsterClient(
+        options=ClientOptions(api_key=API_KEY)
+    )
+
+    # 不使用代理的基础示例
+    # CapMonster Cloud 会自动使用自己的代理
+    recaptcha2_request = RecaptchaV2Request(
+        websiteUrl="https://yourwebsite.com/page-with-recaptcha",
+        websiteKey="your-website-key",
+    )
+
+    # 使用您自己的代理的示例
+    # 如果您想使用自己的代理，请取消注释此代码块
+    """
+    proxy = ProxyInfo(
+        proxyType="http",
+        proxyAddress="123.45.67.89",
+        proxyPort=8080,
+        proxyLogin="username",
+        proxyPassword="password",
+    )
+
+    recaptcha2_request = RecaptchaV2Request(
+        websiteUrl="https://yourwebsite.com/page-with-recaptcha",
+        websiteKey="your-website-key",
+        proxy=proxy,
+    )
+    """
+
+    # 如有需要，可以检查余额
+    balance = await client.get_balance()
+    print("Balance:", balance)
+
+    result = await client.solve_captcha(recaptcha2_request)
+    print("Solution:", result)
+
+
+asyncio.run(solve_recaptcha_v2())
+```
+    </details>
+    <BlogLink url="https://capmonster.cloud/zh/blog/re-1/python-recaptcha-v2"/>
+  </TabItem>
+
+  <TabItem value="csharp" label="C#" className="method-panel">
+  <details>
+      <summary>显示代码</summary>
+```csharp
+// https://github.com/CapMonsterCloud/capmonster-dotnet-captcha-solver
+
+using System;
+using System.Threading.Tasks;
+using Zennolab.CapMonsterCloud;
+using Zennolab.CapMonsterCloud.Requests;
+
+class Program
+{
+    static async Task Main(string[] args)
+    {
+        // 请指定您的 CapMonster Cloud API 密钥
+        var clientOptions = new ClientOptions
+        {
+            ClientKey = "YOUR_API_KEY"
+        };
+
+        var cmCloudClient = CapMonsterCloudClientFactory.Create(clientOptions);
+
+        // 不使用代理的基础示例
+        // CapMonster Cloud 会自动使用自己的代理
+        var recaptchaV2Request = new RecaptchaV2Request
+        {
+            WebsiteUrl = "https://yourwebsite.com/page-with-recaptcha",
+            WebsiteKey = "your-website-key"
+        };
+
+        // 使用您自己的代理的示例
+        // 如果您想使用自己的代理，请取消注释此代码块
+        /*
+        recaptchaV2Request = new RecaptchaV2Request
+        {
+            WebsiteUrl = "https://yourwebsite.com/page-with-recaptcha",
+            WebsiteKey = "your-website-key",
+
+            Proxy = new ProxyContainer(
+                "123.45.67.89",
+                8080,
+                ProxyType.Http,
+                "username",
+                "password"
+            )
+        };
+        */
+
+        // 如有需要，可以检查余额
+        var balance = await cmCloudClient.GetBalanceAsync();
+        Console.WriteLine("Balance: " + balance);
+
+        var recaptchaV2Result = await cmCloudClient.SolveAsync(recaptchaV2Request);
+        Console.WriteLine("Solution: " + recaptchaV2Result.Solution.Value);
+    }
+}
+```
+</details>
+
+    <BlogLink url="https://capmonster.cloud/zh/blog/re-1/c-recaptcha-v2"/>
+  </TabItem>
+
+  <TabItem value="rust" label="Rust" className="method-panel">
+    <details>
+      <summary>显示代码</summary>
+
+Rust 请使用官方 SDK：[crates.io](https://crates.io/crates/capmonstercloud-client) 和 [Github](https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver)。
+
+```rust
+// https://github.com/CapMonsterCloud/capmonster-rust-captcha-solver
+
+use capmonstercloud_client::requests::{RecaptchaV2Request};
+use capmonstercloud_client::{CapMonsterClient, ClientOptions};
+
+#[tokio::main]
+async fn main() -> capmonstercloud_client::Result<()> {
+    // 请填写您的 CapMonster Cloud API 密钥
+    let client = CapMonsterClient::new(ClientOptions::new("YOUR_API_KEY"))?;
+
+    let request = RecaptchaV2Request::new(
+        "https://yourwebsite.com/page-with-recaptcha",
+        "your-website-key",
+    );
+
+    let solution = client.solve_captcha(&request).await?;
+    println!("解决方案：{solution}");
+    Ok(())
+}
+```
+
+    </details>
+  </TabItem>
+</Tabs>
